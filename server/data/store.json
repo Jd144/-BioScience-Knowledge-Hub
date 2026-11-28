@@ -9,7 +9,7 @@
       "isInitialSetupPending": false,
       "createdAt": "2026-11-02T14:04:11.677Z",
       "failedLoginAttempts": 0,
-      "lastLoginAt": "2026-11-28T13:19:57.291Z"
+      "lastLoginAt": "2026-11-28T13:36:45.696Z"
     }
   ],
   "adminSessions": [
@@ -266,6 +266,14 @@
       "userId": "usr-superadmin-01",
       "createdAt": "2026-11-28T13:19:57.291Z",
       "expiresAt": "2026-11-29T13:19:57.291Z",
+      "ip": "127.0.0.1",
+      "userAgent": "node"
+    },
+    {
+      "token": "706cabf54cd76057e12a0368c3e05d4d640045193a301ee5716129ed330fbde6",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T13:36:45.696Z",
+      "expiresAt": "2026-11-29T13:36:45.696Z",
       "ip": "127.0.0.1",
       "userAgent": "node"
     }
@@ -1220,6 +1228,56 @@
     }
   ],
   "auditLogs": [
+    {
+      "id": "log-1795873015097-r8tv",
+      "timestamp": "2026-11-28T13:36:55.097Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "AI_COMMAND_UNDO",
+      "resource": "AI_COMMAND",
+      "details": {
+        "restoredSnapshotId": "undo-f194a9c788bd",
+        "revertedPrompt": "IISc Bengaluru ki ek nayi Biotechnology Internship add karo"
+      }
+    },
+    {
+      "id": "log-1795873015090-wacp",
+      "timestamp": "2026-11-28T13:36:55.090Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "AI_PROMPT_COMMAND_EXECUTED",
+      "resource": "MULTI_ENTITY",
+      "details": {
+        "prompt": "IISc Bengaluru ki ek nayi Biotechnology Internship add karo",
+        "appliedCount": 1,
+        "undoId": "undo-f194a9c788bd"
+      }
+    },
+    {
+      "id": "log-1795873005696-xukb",
+      "timestamp": "2026-11-28T13:36:45.696Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_SUCCESSFUL_WITH_2FA",
+      "resource": "AUTH",
+      "details": {
+        "verificationType": "SECRET_CODE_VERIFIED",
+        "userAgent": "node"
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795873005677-8a4i",
+      "timestamp": "2026-11-28T13:36:45.677Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_STEP1_VERIFIED",
+      "resource": "AUTH",
+      "details": {
+        "message": "Password verified. 2FA Secret Key / OTP prompt initiated."
+      },
+      "ip": "127.0.0.1"
+    },
     {
       "id": "log-1795871997291-umnn",
       "timestamp": "2026-11-28T13:19:57.291Z",
@@ -2646,7 +2704,7 @@
   },
   "aiConfig": {
     "operatingMode": "review_mode",
-    "activeProvider": "openrouter",
+    "activeProvider": "gemini",
     "providerPriorities": [
       "gemini",
       "openrouter",
@@ -2697,7 +2755,7 @@
       }
     },
     "monthlyBudgetINR": 0,
-    "monthlyUsageRequests": 5,
+    "monthlyUsageRequests": 8,
     "monthlyTokensUsed": 5881,
     "lastUsageResetMonth": "2026-11",
     "tavilyEnabled": false,
@@ -2791,6 +2849,46 @@
     }
   ],
   "aiActivityLogs": [
+    {
+      "id": "ai-log-1795873015097-0od1",
+      "timestamp": "2026-11-28T13:36:55.097Z",
+      "providerUsed": "charanjaydeep712@gmail.com",
+      "action": "AI_COMMAND_ROLLED_BACK",
+      "taskType": "AI_COMMAND",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "revertedPrompt": "IISc Bengaluru ki ek nayi Biotechnology Internship add karo",
+        "summary": "IISc Bengaluru ke liye ek nayi Biotechnology Internship add ki jayegi (Stipend: 15000 INR, Deadline: 2026-08-15)."
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1795873015090-bve9",
+      "timestamp": "2026-11-28T13:36:55.090Z",
+      "providerUsed": "charanjaydeep712@gmail.com",
+      "action": "AI_PROMPT_COMMAND_APPLIED",
+      "taskType": "AI_COMMAND",
+      "sourcesChecked": [],
+      "recordsFound": 1,
+      "status": "success",
+      "details": {
+        "prompt": "IISc Bengaluru ki ek nayi Biotechnology Internship add karo",
+        "summary": "IISc Bengaluru ke liye ek nayi Biotechnology Internship add ki jayegi (Stipend: 15000 INR, Deadline: 2026-08-15).",
+        "changes": [
+          {
+            "action": "add",
+            "target": "opportunity",
+            "status": "applied",
+            "itemId": "opp-cmd-1795873015090-01a2",
+            "itemTitle": "Biotechnology Internship",
+            "message": "Added internship: \"Biotechnology Internship\" (Indian Institute of Science (IISc), Bengaluru)"
+          }
+        ]
+      },
+      "costINR": 0
+    },
     {
       "id": "ai-log-1795871999537-nlbu",
       "timestamp": "2026-11-28T13:19:59.537Z",

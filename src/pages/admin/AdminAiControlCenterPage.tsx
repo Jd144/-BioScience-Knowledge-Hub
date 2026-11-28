@@ -31,7 +31,11 @@ import {
   Check,
   X,
   FileCheck2,
-  AlertCircle
+  AlertCircle,
+  Terminal,
+  RotateCcw,
+  Wand2,
+  Eye
 } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
@@ -119,13 +123,23 @@ interface AiLog {
 export const AdminAiControlCenterPage: React.FC = () => {
   const { token } = useAdminAuth();
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'research' | 'verification' | 'exams' | 'dispatches' | 'logs' | 'settings'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'deadlines' | 'command' | 'research' | 'verification' | 'exams' | 'dispatches' | 'logs' | 'settings'>('overview');
   const [statusData, setStatusData] = useState<AiStatusData | null>(null);
   const [providerHealth, setProviderHealth] = useState<ProviderHealth[]>([]);
   const [researchItems, setResearchItems] = useState<ResearchItem[]>([]);
   const [examProposals, setExamProposals] = useState<ExamProposal[]>([]);
   const [activityLogs, setActivityLogs] = useState<AiLog[]>([]);
   const [weeklyDispatches, setWeeklyDispatches] = useState<any[]>([]);
+  const [deadlinePreview, setDeadlinePreview] = useState<{
+    todayIST: string;
+    tomorrowIST: string;
+    scannedCount: number;
+    withinWindow: any[];
+    liveToday: any[];
+    allUpcoming: any[];
+    scheduledPopups: any[];
+  } | null>(null);
+  const [syncingDeadlines, setSyncingDeadlines] = useState(false);
 
   // Loading & Action states
   const [loading, setLoading] = useState(true);
@@ -133,6 +147,40 @@ export const AdminAiControlCenterPage: React.FC = () => {
   const [researching, setResearching] = useState(false);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  // AI Prompt Command Console states
+  const [commandPrompt, setCommandPrompt] = useState<string>('');
+  const [commandLoading, setCommandLoading] = useState(false);
+  const [commandResult, setCommandResult] = useState<{
+    dryRun: boolean;
+    plan: {
+      summary: string;
+      provider: string;
+      model: string;
+      operations: {
+        action: string;
+        target: string;
+        id?: string;
+        matchQuery?: string;
+        filterCondition?: string;
+        data?: Record<string, any>;
+        reason: string;
+      }[];
+    };
+    execution?: {
+      undoId: string | null;
+      appliedCount: number;
+      changes: {
+        action: string;
+        target: string;
+        status: 'applied' | 'skipped' | 'failed';
+        itemTitle?: string;
+        itemId?: string;
+        message: string;
+      }[];
+    };
+  } | null>(null);
+  const [undoHistory, setUndoHistory] = useState<{ id: string; timestamp: string; prompt: string; summary: string }[]>([]);
 
   // Research form controls
   const [researchCategory, setResearchCategory] = useState<string>('all');
@@ -200,6 +248,53 @@ export const AdminAiControlCenterPage: React.FC = () => {
     }
   }, []);
 
+  const fetchCommandHistory = useCallback(async () => {
+    try {
+      const res = await safeFetchJson<{ history: { id: string; timestamp: string; prompt: string; summary: string }[] }>('/api/admin/ai/command/history');
+      if (res.ok && res.data) {
+        setUndoHistory(res.data.history || []);
+      }
+    } catch (e) {
+      console.warn('Failed to fetch command history:', e);
+    }
+  }, []);
+
+  const fetchDeadlinesPreview = useCallback(async () => {
+    try {
+      const res = await safeFetchJson<any>('/api/admin/ai/deadlines/preview?windowDays=60');
+      if (res.ok && res.data) {
+        setDeadlinePreview(res.data);
+      }
+    } catch (e) {
+      console.warn('Failed to fetch deadlines preview:', e);
+    }
+  }, []);
+
+  const handleSyncDeadlines = async () => {
+    setSyncingDeadlines(true);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      const res = await safeFetchJson<any>('/api/admin/ai/deadlines/scan', {
+        method: 'POST',
+        body: JSON.stringify({ windowDays: 60, useAiCopy: true }),
+      });
+      if (res.ok && res.data) {
+        setActionSuccess(
+          `Deadline scan complete: ${res.data.liveTodayAlerts?.length || 0} live today (T-1), ${res.data.createdOrUpdatedPopups || 0} popup(s) created/updated.`
+        );
+        fetchDeadlinesPreview();
+        fetchLogs();
+      } else {
+        setActionError(res.error || 'Failed to sync deadline popups.');
+      }
+    } catch (e: any) {
+      setActionError(e?.message || 'Error scanning deadlines.');
+    } finally {
+      setSyncingDeadlines(false);
+    }
+  };
+
   // Initial load
   useEffect(() => {
     setLoading(true);
@@ -209,8 +304,10 @@ export const AdminAiControlCenterPage: React.FC = () => {
       fetchExamProposals(),
       fetchLogs(),
       fetchDispatches(),
+      fetchCommandHistory(),
+      fetchDeadlinesPreview(),
     ]).finally(() => setLoading(false));
-  }, [fetchStatus, fetchResearchQueue, fetchExamProposals, fetchLogs, fetchDispatches]);
+  }, [fetchStatus, fetchResearchQueue, fetchExamProposals, fetchLogs, fetchDispatches, fetchCommandHistory, fetchDeadlinesPreview]);
 
   // Ping Providers Health
   const handlePingProviders = async () => {
@@ -409,6 +506,119 @@ export const AdminAiControlCenterPage: React.FC = () => {
     }
   };
 
+  // Run Natural-Language AI Prompt Command
+  const handleRunAiCommand = async (dryRun: boolean) => {
+    if (!commandPrompt.trim()) {
+      setActionError('Please enter a prompt describing what data changes you want to make.');
+      return;
+    }
+    setCommandLoading(true);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      const res = await safeFetchJson<any>('/api/admin/ai/command', {
+        method: 'POST',
+        body: JSON.stringify({ prompt: commandPrompt.trim(), dryRun }),
+      });
+      if (res.ok && res.data) {
+        setCommandResult({
+          dryRun: Boolean(res.data.dryRun),
+          plan: res.data.plan,
+          execution: res.data.execution,
+        });
+        if (Array.isArray(res.data.undoHistory)) {
+          setUndoHistory(res.data.undoHistory);
+        }
+        if (res.data.dryRun) {
+          setActionSuccess(`Preview ready: ${res.data.plan?.operations?.length || 0} action(s) planned.`);
+        } else {
+          const applied = res.data.execution?.appliedCount || 0;
+          setActionSuccess(
+            applied > 0
+              ? `AI Command completed: ${applied} change(s) applied to live data.`
+              : res.data.plan?.summary || 'Command processed (no matching records changed).'
+          );
+          fetchStatus();
+          fetchResearchQueue();
+          fetchExamProposals();
+          fetchLogs();
+        }
+      } else {
+        setActionError(res.error || 'AI Command failed.');
+      }
+    } catch (e: any) {
+      setActionError(e.message || 'Error executing AI command.');
+    } finally {
+      setCommandLoading(false);
+    }
+  };
+
+  const handleConfirmPreviewedPlan = async () => {
+    if (!commandResult?.plan?.operations?.length) return;
+    setCommandLoading(true);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      const res = await safeFetchJson<any>('/api/admin/ai/command', {
+        method: 'POST',
+        body: JSON.stringify({
+          prompt: commandPrompt.trim(),
+          operations: commandResult.plan.operations,
+          summary: commandResult.plan.summary,
+        }),
+      });
+      if (res.ok && res.data) {
+        setCommandResult({
+          dryRun: false,
+          plan: res.data.plan,
+          execution: res.data.execution,
+        });
+        if (Array.isArray(res.data.undoHistory)) {
+          setUndoHistory(res.data.undoHistory);
+        }
+        setActionSuccess(`Applied ${res.data.execution?.appliedCount || 0} change(s) to website data!`);
+        fetchStatus();
+        fetchResearchQueue();
+        fetchExamProposals();
+        fetchLogs();
+      } else {
+        setActionError(res.error || 'Failed to apply previewed plan.');
+      }
+    } catch (e: any) {
+      setActionError(e.message || 'Failed to apply plan.');
+    } finally {
+      setCommandLoading(false);
+    }
+  };
+
+  const handleUndoCommand = async () => {
+    setCommandLoading(true);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      const res = await safeFetchJson<any>('/api/admin/ai/command/undo', {
+        method: 'POST',
+      });
+      if (res.ok && res.data) {
+        setActionSuccess(`Undid last AI command: "${res.data.prompt || 'previous change'}"`);
+        setCommandResult(null);
+        if (Array.isArray(res.data.undoHistory)) {
+          setUndoHistory(res.data.undoHistory);
+        }
+        fetchStatus();
+        fetchResearchQueue();
+        fetchExamProposals();
+        fetchLogs();
+      } else {
+        setActionError(res.error || 'Nothing to undo.');
+      }
+    } catch (e: any) {
+      setActionError(e.message || 'Failed to undo last AI command.');
+    } finally {
+      setCommandLoading(false);
+    }
+  };
+
   const filteredResearchItems = researchItems.filter((item) => {
     if (statusFilter !== 'all' && item.verificationStatus !== statusFilter) return false;
     if (searchQuery) {
@@ -491,6 +701,8 @@ export const AdminAiControlCenterPage: React.FC = () => {
       <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 overflow-x-auto pb-1 text-xs font-semibold">
         {[
           { id: 'overview', label: 'Overview & Providers', icon: Cpu },
+          { id: 'deadlines', label: `Deadline Alerts (${deadlinePreview?.liveToday?.length || 0} Live)`, icon: Clock },
+          { id: 'command', label: 'AI Prompt Command', icon: Terminal },
           { id: 'research', label: 'Research Control', icon: Search },
           { id: 'verification', label: `Verification Queue (${statusData?.metrics.pendingReview || 0})`, icon: FileCheck2 },
           { id: 'exams', label: `Exam Monitor (${statusData?.metrics.pendingExamProposals || 0})`, icon: GraduationCap },
@@ -717,6 +929,414 @@ export const AdminAiControlCenterPage: React.FC = () => {
               })}
             </div>
           </div>
+
+          {/* Quick Prompt Shortcut Banner */}
+          <div className="bg-slate-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold uppercase tracking-wider">
+                <Wand2 className="w-4 h-4" />
+                <span>Natural-Language Data Editor</span>
+              </div>
+              <p className="text-sm font-bold">
+                Prompt likhkar data add, update, delete ya wapis verify karein
+              </p>
+              <p className="text-xs text-slate-300">
+                Direct Hinglish/English me likhein — jaise "Expired jobs hata do" ya "GAT-B exam date update kar do".
+              </p>
+            </div>
+            <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+              <button
+                onClick={() => setActiveTab('deadlines')}
+                className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center gap-2 cursor-pointer transition-colors"
+              >
+                <Clock className="w-4 h-4" />
+                <span>Deadline Alerts ({deadlinePreview?.liveToday?.length || 0} Live)</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('command')}
+                className="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-2 cursor-pointer transition-colors"
+              >
+                <Terminal className="w-4 h-4" />
+                <span>Open AI Prompt Command</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ------------------------------------------------------------------------ */}
+      {/* TAB: AI FIELD-SCOPED DEADLINE POPUP ENGINE (T-1 DAY ALERTS) */}
+      {/* ------------------------------------------------------------------------ */}
+      {activeTab === 'deadlines' && (
+        <div className="space-y-6">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-amber-600 text-xs font-bold uppercase tracking-wider">
+                <Clock className="w-4 h-4" />
+                <span>T-1 Day Field-Scoped Deadline Popup Engine</span>
+              </div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Section-Only Deadline Reminders (Never Shown on Home Page)
+              </h2>
+              <p className="text-xs text-slate-500 max-w-2xl leading-relaxed">
+                Automatically scans Exams, Jobs, Internships, Admissions, Scholarships, Conferences, Hands-on Workshops, Awards &amp; Research Grants. Whenever a deadline is tomorrow (e.g. deadline 5/11/26 triggers on 4/11/26), a popup renders exclusively inside that item&apos;s section route and never on the Home page (<code className="font-mono">/</code>).
+              </p>
+              {deadlinePreview && (
+                <div className="text-[11px] font-mono text-slate-500 pt-1">
+                  Today (IST): <strong className="text-slate-800 dark:text-slate-200">{deadlinePreview.todayIST}</strong> • Next Day Target: <strong className="text-amber-600">{deadlinePreview.tomorrowIST}</strong> • Upcoming Items: <strong>{deadlinePreview.scannedCount}</strong>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSyncDeadlines}
+              disabled={syncingDeadlines}
+              className="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-400 text-white font-bold text-xs flex items-center gap-2 shrink-0 cursor-pointer shadow-xs"
+            >
+              <RefreshCw className={`w-4 h-4 ${syncingDeadlines ? 'animate-spin' : ''}`} />
+              <span>{syncingDeadlines ? 'Scanning & Syncing...' : 'Scan & Sync Deadline Popups'}</span>
+            </button>
+          </div>
+
+          {/* Upcoming Detected Deadlines Table */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Detected Upcoming Deadlines &amp; Scheduled T-1 Trigger Dates
+              </h3>
+              <span className="text-[11px] font-mono text-slate-400">
+                {deadlinePreview?.scheduledPopups?.length || 0} scheduled popup(s)
+              </span>
+            </div>
+
+            {!deadlinePreview || deadlinePreview.allUpcoming.length === 0 ? (
+              <div className="p-8 text-center text-xs text-slate-500 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700">
+                Abhi koi active future deadline detected nahi hui hai. Jab bhi koi Exam, Job, Internship, Admission, Scholarship, Conference, Workshop ya Award ki future deadline add/update hogi, uska popup T-1 day ke liye automatically schedule ho jayega.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs font-sans">
+                  <thead className="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase text-[10px] border-b border-slate-200 dark:border-slate-700">
+                    <tr>
+                      <th className="px-4 py-2.5 font-semibold">Field / Category</th>
+                      <th className="px-4 py-2.5 font-semibold">Item &amp; Organization</th>
+                      <th className="px-4 py-2.5 font-semibold">Official Deadline</th>
+                      <th className="px-4 py-2.5 font-semibold">Popup Trigger Day (T-1)</th>
+                      <th className="px-4 py-2.5 font-semibold">Allowed Section Routes</th>
+                      <th className="px-4 py-2.5 font-semibold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {deadlinePreview.allUpcoming.map((item) => (
+                      <tr key={item.sourceEntityKey} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <span className="px-2 py-0.5 rounded bg-cyan-50 text-cyan-800 border border-cyan-200 font-bold text-[10px]">
+                            {item.fieldCategory}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="font-bold text-slate-900 dark:text-white">{item.title}</div>
+                          <div className="text-[11px] text-slate-500">{item.organization}</div>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap font-mono font-semibold text-rose-600">
+                          {item.deadlineDate}
+                          <div className="text-[10px] text-slate-400 font-sans">
+                            {item.daysRemaining === 1 ? 'Tomorrow' : `${item.daysRemaining} days left`}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap font-mono text-slate-700 dark:text-slate-300">
+                          {item.triggerDate}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <div className="flex flex-wrap gap-1">
+                            {item.targetRoutes.map((r: string) => (
+                              <code key={r} className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-[10px]">
+                                {r}
+                              </code>
+                            ))}
+                          </div>
+                          <span className="text-[10px] text-rose-600 block mt-0.5">Home (/) excluded</span>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          {item.isLiveToday ? (
+                            <span className="px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                              LIVE TODAY
+                            </span>
+                          ) : (
+                            <span className="px-2 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
+                              SCHEDULED
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ------------------------------------------------------------------------ */}
+      {/* TAB: AI PROMPT COMMAND CONSOLE */}
+      {/* ------------------------------------------------------------------------ */}
+      {activeTab === 'command' && (
+        <div className="space-y-6">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Terminal className="w-5 h-5 text-cyan-600" />
+                  <span>AI Prompt Command Console</span>
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  English ya Hinglish me simple prompt likhein — AI aapke instructions ke hisaab se Opportunities, Research Queue, Articles, Exams, Popups, ya Banner me add, update, delete, publish aur re-verify kar dega.
+                </p>
+              </div>
+              {undoHistory.length > 0 && (
+                <button
+                  onClick={handleUndoCommand}
+                  disabled={commandLoading}
+                  className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Undo Last Change</span>
+                </button>
+              )}
+            </div>
+
+            {/* Quick Example Prompts */}
+            <div className="space-y-1.5">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                Quick Example Prompts (Click to fill):
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  {
+                    label: '+ Add Internship',
+                    text: 'IISc Bengaluru ki ek nayi Biotechnology Research Internship add karo, stipend 15000 INR/month, deadline 2026-08-15, status published.',
+                  },
+                  {
+                    label: '✎ Update Exam Note',
+                    text: 'GAT-B exam ka statusNote update karke "GAT-B 2026 registration and bulletin verified" kar do aur verificationDate aaj ki set karo.',
+                  },
+                  {
+                    label: '🗑 Delete Expired Jobs',
+                    text: 'Jo bhi opportunities deadline cross karke expire ho chuki hain unko delete kar do.',
+                  },
+                  {
+                    label: '✓ Re-Verify Research Queue',
+                    text: 'AI research queue ke sabhi unverified records ko wapis verify (re-verify) kar do.',
+                  },
+                  {
+                    label: '★ Add Announcement Popup',
+                    text: 'Ek announcement popup add karo jiska title "DBT-JRF 2026 Update" aur message "Official scholarship dates updated. Check Exams page." ho.',
+                  },
+                ].map((ex) => (
+                  <button
+                    key={ex.label}
+                    type="button"
+                    onClick={() => setCommandPrompt(ex.text)}
+                    className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-cyan-50 dark:bg-slate-800 dark:hover:bg-cyan-950/40 text-slate-700 dark:text-slate-200 hover:text-cyan-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold transition-colors cursor-pointer"
+                  >
+                    {ex.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Prompt Input */}
+            <div className="space-y-3">
+              <textarea
+                rows={4}
+                value={commandPrompt}
+                onChange={(e) => setCommandPrompt(e.target.value)}
+                placeholder="Yahan apna command likhein... Jaise: 'CSIR NET ka importantDatesText update kar do' ya 'Naya JRF job add karo AIIMS Delhi me deadline 2026-09-01' ya 'Purane expired items hata do'"
+                className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-[11px] text-slate-500">
+                  Har direct execution se pehle automatic backup snapshot save hota hai (1-click Undo available).
+                </span>
+
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => handleRunAiCommand(true)}
+                    disabled={commandLoading || !commandPrompt.trim()}
+                    className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-50 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-bold text-xs flex items-center gap-2 cursor-pointer"
+                  >
+                    <Eye className="w-4 h-4" />
+                    <span>Preview Plan First</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleRunAiCommand(false)}
+                    disabled={commandLoading || !commandPrompt.trim()}
+                    className="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-400 text-white font-bold text-xs flex items-center gap-2 shadow-xs cursor-pointer"
+                  >
+                    {commandLoading ? (
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Wand2 className="w-4 h-4" />
+                    )}
+                    <span>{commandLoading ? 'Processing Command...' : 'Execute & Update Data'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Command Plan / Execution Output */}
+          {commandResult && (
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-50 text-cyan-800 border border-cyan-200">
+                    {commandResult.dryRun ? 'PREVIEW MODE (NOT SAVED YET)' : 'EXECUTED ON LIVE DATA'}
+                  </span>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-1.5">
+                    {commandResult.plan.summary}
+                  </h3>
+                </div>
+                <span className="text-[10px] font-mono text-slate-500">
+                  AI: {commandResult.plan.provider} ({commandResult.plan.model})
+                </span>
+              </div>
+
+              {/* Planned Operations (Dry Run) */}
+              {commandResult.dryRun && (
+                <div className="space-y-3">
+                  {commandResult.plan.operations.length === 0 ? (
+                    <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                      Is prompt se koi valid data operation match nahi hua. Thoda aur clearly batayein kis item ko add, change, delete ya verify karna hai.
+                    </div>
+                  ) : (
+                    <>
+                      <div className="space-y-2">
+                        {commandResult.plan.operations.map((op, idx) => (
+                          <div
+                            key={idx}
+                            className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs space-y-1.5"
+                          >
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="px-2 py-0.5 rounded font-mono font-bold text-[10px] uppercase bg-slate-900 text-white dark:bg-white dark:text-slate-900">
+                                {op.action}
+                              </span>
+                              <span className="px-2 py-0.5 rounded font-mono font-bold text-[10px] uppercase bg-cyan-100 text-cyan-900">
+                                {op.target}
+                              </span>
+                              {(op.id || op.matchQuery || op.filterCondition) && (
+                                <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                                  Match: {op.id || op.matchQuery || op.filterCondition}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-slate-700 dark:text-slate-300">{op.reason}</p>
+                            {op.data && Object.keys(op.data).length > 0 && (
+                              <pre className="text-[10px] font-mono bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-700 overflow-x-auto text-slate-700 dark:text-slate-300">
+                                {JSON.stringify(op.data, null, 2)}
+                              </pre>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex justify-end pt-2">
+                        <button
+                          type="button"
+                          onClick={handleConfirmPreviewedPlan}
+                          disabled={commandLoading}
+                          className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-2 cursor-pointer"
+                        >
+                          <CheckCircle2 className="w-4 h-4" />
+                          <span>Confirm & Apply {commandResult.plan.operations.length} Change(s)</span>
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {/* Execution Results */}
+              {!commandResult.dryRun && commandResult.execution && (
+                <div className="space-y-2">
+                  {commandResult.execution.changes.length === 0 ? (
+                    <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                      Koi matching record update nahi hua. Prompt ko thoda specific likhkar dobara try karein.
+                    </div>
+                  ) : (
+                    commandResult.execution.changes.map((chg, idx) => (
+                      <div
+                        key={idx}
+                        className={`p-3 rounded-xl border text-xs flex items-center justify-between gap-3 ${
+                          chg.status === 'applied'
+                            ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900 text-emerald-900 dark:text-emerald-200'
+                            : chg.status === 'skipped'
+                            ? 'bg-amber-50/70 border-amber-200 text-amber-900'
+                            : 'bg-rose-50/70 border-rose-200 text-rose-900'
+                        }`}
+                      >
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono font-bold text-[10px] uppercase px-1.5 py-0.5 rounded bg-white/80 dark:bg-slate-900/60">
+                              {chg.action} • {chg.target}
+                            </span>
+                            <span className="font-bold">{chg.message}</span>
+                          </div>
+                          {chg.itemId && (
+                            <span className="text-[10px] font-mono opacity-75 block">ID: {chg.itemId}</span>
+                          )}
+                        </div>
+                        <span className="font-mono font-bold text-[10px] uppercase shrink-0">
+                          {chg.status}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Undo Snapshots History */}
+          {undoHistory.length > 0 && (
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-3">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Recent AI Prompt Changes (Rollback Points)</h3>
+              <div className="space-y-2">
+                {undoHistory.map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-xs flex items-center justify-between gap-3"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <p className="font-semibold text-slate-800 dark:text-slate-200 truncate">"{item.prompt}"</p>
+                      <p className="text-[11px] text-slate-500 truncate">{item.summary}</p>
+                    </div>
+                    <div className="text-right shrink-0 space-y-1">
+                      <span className="text-[10px] font-mono text-slate-400 block">
+                        {new Date(item.timestamp).toLocaleTimeString()}
+                      </span>
+                      {idx === 0 && (
+                        <button
+                          type="button"
+                          onClick={handleUndoCommand}
+                          disabled={commandLoading}
+                          className="text-[10px] font-bold text-amber-700 hover:underline cursor-pointer"
+                        >
+                          Undo This
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

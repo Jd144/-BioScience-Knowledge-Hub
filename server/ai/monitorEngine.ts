@@ -73,7 +73,15 @@ Has any official bulletin update or schedule change been released? If yes, provi
         { enableSearchGrounding: true }
       );
 
-      const parsed = JSON.parse(response.text);
+      const rawJson = (response.text || '[]')
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/```\s*$/i, '')
+        .trim();
+      const jsonStart = rawJson.indexOf('[');
+      const jsonEnd = rawJson.lastIndexOf(']');
+      const cleanJson = jsonStart !== -1 && jsonEnd > jsonStart ? rawJson.slice(jsonStart, jsonEnd + 1) : rawJson;
+      const parsed = JSON.parse(cleanJson);
       if (Array.isArray(parsed) && parsed.length > 0) {
         for (const item of parsed) {
           if (!item.field || !item.proposedValue) continue;

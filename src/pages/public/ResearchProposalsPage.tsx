@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useLanguage } from '../../context/LanguageContext.tsx';
+import { safeFetchJson } from '../../utils/safeApi.ts';
 import { RESEARCH_PROPOSAL_SCHEMES } from '../../data/researchCommunityData.ts';
 import {
   FileText,
@@ -15,10 +16,42 @@ export const ResearchProposalsPage: React.FC = () => {
   const { language, t } = useLanguage();
   const [selectedAgency, setSelectedAgency] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [liveSchemes, setLiveSchemes] = useState<any[]>([]);
+
+  useEffect(() => {
+    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities?type=research')
+      .then((res) => {
+        if (res.ok && res.data && Array.isArray(res.data.opportunities)) {
+          const mapped = res.data.opportunities.map((opp: any) => ({
+            id: opp.id,
+            schemeName: opp.title,
+            fundingAgency: opp.organization,
+            targetAudience: opp.qualification || opp.eligibility || 'Researchers & Faculty',
+            grantBudgetRange: opp.stipendOrSalary || 'As per official guidelines',
+            submissionDeadline: opp.applicationDeadline,
+            guidelinesSummary: opp.jobDescription,
+            officialCallUrl: opp.officialApplicationUrl || opp.officialNotificationUrl,
+            eligibilityCriteria: opp.eligibility ? [opp.eligibility] : ['Refer to official notification'],
+            isActive: !opp.archivedStatus,
+          }));
+          setLiveSchemes(mapped);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const combinedSchemes = useMemo(() => {
+    const map = new Map<string, any>();
+    liveSchemes.forEach((s) => map.set(s.id, s));
+    RESEARCH_PROPOSAL_SCHEMES.forEach((s) => {
+      if (!map.has(s.id)) map.set(s.id, s);
+    });
+    return Array.from(map.values());
+  }, [liveSchemes]);
 
   const agencies = ['All', 'BIRAC', 'SERB', 'Wellcome-DBT', 'DBT'];
 
-  const filteredSchemes = RESEARCH_PROPOSAL_SCHEMES.filter((scheme) => {
+  const filteredSchemes = combinedSchemes.filter((scheme) => {
     const matchesAgency = selectedAgency === 'All' || scheme.fundingAgency === selectedAgency;
     const q = searchQuery.toLowerCase();
     const matchesSearch =
@@ -124,7 +157,7 @@ export const ResearchProposalsPage: React.FC = () => {
                     Mandatory Eligibility Requirements:
                   </div>
                   <ul className="text-xs text-slate-600 space-y-1">
-                    {scheme.eligibilityCriteria.map((crit, idx) => (
+                    {scheme.eligibilityCriteria.map((crit: string, idx: number) => (
                       <li key={idx} className="flex items-start gap-1.5">
                         <CheckCircle2 className="w-3 h-3 text-cyan-600 mt-0.5 shrink-0" />
                         <span>{crit}</span>

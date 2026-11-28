@@ -223,6 +223,9 @@ export interface LabProtocol {
   }[];
   safetyPrecautions: string[];
   references: string[];
+  duration?: string;
+  biosafetyLevel?: string;
+  linkedInstruments?: string[];
 }
 
 // -----------------------------------------------------------------------------

@@ -184,6 +184,10 @@ export const AdminOpportunitiesPage: React.FC = () => {
             <option value="scholarship">Scholarships</option>
             <option value="admission">Admissions</option>
             <option value="research">Research Opportunities</option>
+            <option value="conference">Conferences / Symposia</option>
+            <option value="workshop">Hands-on Workshops</option>
+            <option value="award">Scientific Awards</option>
+            <option value="event">Academic Events</option>
           </select>
 
           {/* Status Filter */}
@@ -246,6 +250,10 @@ export const AdminOpportunitiesPage: React.FC = () => {
                     <option value="scholarship">Scholarship</option>
                     <option value="admission">Admissions / Ph.D.</option>
                     <option value="research">Research Proposal Call</option>
+                    <option value="conference">Conference / International Symposium</option>
+                    <option value="workshop">Hands-on Lab Workshop</option>
+                    <option value="award">Scientific Award / Honor</option>
+                    <option value="event">Academic Event</option>
                   </select>
                 </div>
 

@@ -7,6 +7,7 @@ import { adminRouter } from './server/adminRoutes.js';
 import { aiRouter } from './server/aiRoutes.js';
 import { publicRouter } from './server/publicRoutes.js';
 import { aiEngine } from './server/ai/aiEngine.js';
+import { deadlineMonitorEngine } from './server/ai/deadlineMonitorEngine.js';
 import { db } from './server/db.js';
 
 dotenv.config();
@@ -48,11 +49,28 @@ app.get('/api/maintenance/status', (req, res) => {
   });
 });
 
-// Public Active Website Popups Endpoint
-app.get('/api/popups/active', (req, res) => {
+// Public Active Website Popups Endpoint (supports optional ?route=/exams route check + auto-sync throttle)
+let lastPopupSyncMs = 0;
+app.get('/api/popups/active', async (req, res) => {
+  try {
+    const nowMs = Date.now();
+    // Lightweight background-safe refresh if stale (> 5 min) so midnight IST transitions activate automatically
+    if (nowMs - lastPopupSyncMs > 5 * 60 * 1000) {
+      lastPopupSyncMs = nowMs;
+      await deadlineMonitorEngine.syncDeadlinePopups({
+        windowDays: 30,
+        useAiCopy: false,
+        actorEmail: 'ai_live_check',
+      });
+    }
+  } catch {
+    // non-fatal
+  }
+
   const store = db.getData();
   const allPopups = store.popups || [];
   const now = new Date();
+  const rawRoute = typeof req.query.route === 'string' ? req.query.route.trim() : '';
 
   const active = allPopups.filter((p) => {
     if (!p.enabled) return false;
@@ -64,8 +82,22 @@ app.get('/api/popups/active', (req, res) => {
       const expiry = new Date(p.expiryDateTime);
       if (now > expiry) return false;
     }
+    if (rawRoute) {
+      if ((p.excludeHome || p.isAiDeadlineAlert) && rawRoute === '/') {
+        return false;
+      }
+      if (Array.isArray(p.targetRoutes) && p.targetRoutes.length > 0) {
+        const matches = p.targetRoutes.some(
+          (r) => rawRoute === r || rawRoute.startsWith(`${r}/`)
+        );
+        if (!matches) return false;
+      }
+    }
     return true;
   });
+
+  // Prioritize field-scoped deadline alerts on matching sections ahead of generic announcements
+  active.sort((a, b) => Number(Boolean(b.isAiDeadlineAlert)) - Number(Boolean(a.isAiDeadlineAlert)));
 
   res.json(active);
 });

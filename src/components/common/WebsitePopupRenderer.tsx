@@ -1,13 +1,15 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * 
+ *
  * BioScience Hub - Public Website Popup & Announcement Renderer
- * Renders active popups configured by Super Admin via Popup Manager.
+ * Renders active popups configured by Super Admin or AI Deadline Monitor,
+ * strictly enforcing section/field route scoping and Home page isolation.
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { X, ExternalLink } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { X, ExternalLink, Clock, Calendar } from 'lucide-react';
 
 import { safeFetchJson } from '../../utils/safeApi.ts';
 
@@ -39,19 +41,79 @@ interface WebsitePopup {
   showCancelButton: boolean;
   cancelButtonText?: string;
   buttons: PopupButton[];
+  targetRoutes?: string[];
+  excludeHome?: boolean;
+  fieldCategory?: string;
+  deadlineDate?: string;
+  sourceEntityKey?: string;
+  isAiDeadlineAlert?: boolean;
+}
+
+function isSafeClientUrl(raw?: string): boolean {
+  if (!raw || typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export function doesPopupMatchRoute(popup: WebsitePopup, pathname: string): boolean {
+  const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+
+  // Strict Home Page Isolation for deadline alerts or home-excluded popups
+  if ((popup.excludeHome || popup.isAiDeadlineAlert) && normalizedPath === '/') {
+    return false;
+  }
+
+  // If field/section routes are specified, only render on matching section routes
+  if (Array.isArray(popup.targetRoutes) && popup.targetRoutes.length > 0) {
+    return popup.targetRoutes.some((routePrefix) => {
+      const cleanRoute = routePrefix === '/' ? '/' : routePrefix.replace(/\/+$/, '');
+      if (cleanRoute === '/') return normalizedPath === '/';
+      return normalizedPath === cleanRoute || normalizedPath.startsWith(`${cleanRoute}/`);
+    });
+  }
+
+  return true;
+}
+
+function formatDeadlineDisplay(isoDate?: string): string {
+  if (!isoDate) return '';
+  const match = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return isoDate;
+  const dt = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'UTC',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(dt);
 }
 
 export const WebsitePopupRenderer: React.FC = () => {
+  const location = useLocation();
   const [activePopup, setActivePopup] = useState<WebsitePopup | null>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
 
   useEffect(() => {
     let isMounted = true;
+    const currentPath = location.pathname || '/';
 
-    async function fetchActivePopups() {
+    // Immediately hide any previously visible popup when route changes until evaluated for new route
+    setIsVisible(false);
+    setActivePopup(null);
+    setRemainingSeconds(null);
+
+    async function evaluatePopupsForRoute() {
       try {
-        const res = await safeFetchJson<WebsitePopup[]>('/api/popups/active');
+        const res = await safeFetchJson<WebsitePopup[]>(
+          `/api/popups/active?route=${encodeURIComponent(currentPath)}`
+        );
         let popups: WebsitePopup[] = [];
 
         // Check tombstone of deleted IDs
@@ -67,16 +129,21 @@ export const WebsitePopupRenderer: React.FC = () => {
         }
 
         if (res.ok && Array.isArray(res.data)) {
-          // If server successfully responded, its list is authoritative (never resurrect deleted items)
           popups = res.data.filter((p) => !deletedIds.has(p.id));
         } else if (typeof window !== 'undefined') {
-          // Fallback to cache ONLY if server request failed (offline / network disconnect)
+          // Offline fallback only if server request failed
           const cached = localStorage.getItem('bsh_admin_popups_cache');
           if (cached) {
             try {
               const parsed = JSON.parse(cached);
               if (Array.isArray(parsed)) {
-                popups = parsed.filter((p) => p.enabled && !deletedIds.has(p.id));
+                const now = new Date();
+                popups = parsed.filter((p) => {
+                  if (!p.enabled || deletedIds.has(p.id)) return false;
+                  if (p.startDateTime && now < new Date(p.startDateTime)) return false;
+                  if (p.expiryDateTime && now > new Date(p.expiryDateTime)) return false;
+                  return true;
+                });
               }
             } catch {}
           }
@@ -84,8 +151,14 @@ export const WebsitePopupRenderer: React.FC = () => {
 
         if (!isMounted || !popups || popups.length === 0) return;
 
-        // Find the first popup that satisfies frequency constraints
-        for (const popup of popups) {
+        // Enforce strict client-side route & Home-exclusion filter
+        const routeMatching = popups
+          .filter((p) => doesPopupMatchRoute(p, currentPath))
+          .sort(
+            (a, b) => Number(Boolean(b.isAiDeadlineAlert)) - Number(Boolean(a.isAiDeadlineAlert))
+          );
+
+        for (const popup of routeMatching) {
           const sessionKey = `bsh_popup_session_${popup.id}`;
           const visitorKey = `bsh_popup_visitor_${popup.id}`;
 
@@ -96,11 +169,11 @@ export const WebsitePopupRenderer: React.FC = () => {
             continue;
           }
 
-          // This popup can be displayed
+          if (!isMounted) return;
+
           setActivePopup(popup);
           setIsVisible(true);
 
-          // Mark as shown
           if (popup.frequency === 'once_per_session') {
             sessionStorage.setItem(sessionKey, 'true');
           } else if (popup.frequency === 'once_per_visitor') {
@@ -117,12 +190,12 @@ export const WebsitePopupRenderer: React.FC = () => {
       }
     }
 
-    fetchActivePopups();
+    evaluatePopupsForRoute();
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [location.pathname]);
 
   const handleClose = useCallback(() => {
     setIsVisible(false);
@@ -161,21 +234,26 @@ export const WebsitePopupRenderer: React.FC = () => {
 
   if (!isVisible || !activePopup) return null;
 
+  // Double-guard render check against Home page
+  if (!doesPopupMatchRoute(activePopup, location.pathname || '/')) return null;
+
   // Size mapping
-  const sizeClasses = {
-    small: 'max-w-sm',
-    medium: 'max-w-lg',
-    large: 'max-w-2xl',
-    full: 'max-w-4xl w-full',
-  }[activePopup.size] || 'max-w-lg';
+  const sizeClasses =
+    {
+      small: 'max-w-sm',
+      medium: 'max-w-lg',
+      large: 'max-w-2xl',
+      full: 'max-w-4xl w-full',
+    }[activePopup.size] || 'max-w-lg';
 
   // Border radius mapping
-  const radiusClass = {
-    none: 'rounded-none',
-    'rounded-lg': 'rounded-lg',
-    'rounded-xl': 'rounded-xl',
-    'rounded-2xl': 'rounded-2xl',
-  }[activePopup.borderRadius] || 'rounded-2xl';
+  const radiusClass =
+    {
+      none: 'rounded-none',
+      'rounded-lg': 'rounded-lg',
+      'rounded-xl': 'rounded-xl',
+      'rounded-2xl': 'rounded-2xl',
+    }[activePopup.borderRadius] || 'rounded-2xl';
 
   const isModal = activePopup.position === 'center_modal';
   const isTopBanner = activePopup.position === 'top_banner';
@@ -183,18 +261,22 @@ export const WebsitePopupRenderer: React.FC = () => {
   const isToastRight = activePopup.position === 'toast_bottom_right';
   const isToastLeft = activePopup.position === 'toast_bottom_left';
 
-  // Container styling for banners vs modals vs toasts
   let containerWrapper = '';
   if (isModal) {
-    containerWrapper = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-200';
+    containerWrapper =
+      'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-200';
   } else if (isTopBanner) {
-    containerWrapper = 'fixed top-0 left-0 right-0 z-50 p-2 sm:p-3 animate-in slide-in-from-top duration-300';
+    containerWrapper =
+      'fixed top-0 left-0 right-0 z-50 p-2 sm:p-3 animate-in slide-in-from-top duration-300';
   } else if (isBottomBanner) {
-    containerWrapper = 'fixed bottom-0 left-0 right-0 z-50 p-2 sm:p-3 animate-in slide-in-from-bottom duration-300';
+    containerWrapper =
+      'fixed bottom-0 left-0 right-0 z-50 p-2 sm:p-3 animate-in slide-in-from-bottom duration-300';
   } else if (isToastRight) {
-    containerWrapper = 'fixed bottom-5 right-5 z-50 max-w-md w-full p-2 animate-in slide-in-from-bottom-5 duration-300';
+    containerWrapper =
+      'fixed bottom-5 right-5 z-50 max-w-md w-full p-2 animate-in slide-in-from-bottom-5 duration-300';
   } else if (isToastLeft) {
-    containerWrapper = 'fixed bottom-5 left-5 z-50 max-w-md w-full p-2 animate-in slide-in-from-bottom-5 duration-300';
+    containerWrapper =
+      'fixed bottom-5 left-5 z-50 max-w-md w-full p-2 animate-in slide-in-from-bottom-5 duration-300';
   }
 
   return (
@@ -206,10 +288,12 @@ export const WebsitePopupRenderer: React.FC = () => {
         }
       }}
       role="region"
-      aria-label="Website Announcement"
+      aria-label={activePopup.isAiDeadlineAlert ? 'Field Deadline Reminder' : 'Website Announcement'}
     >
       <div
-        className={`w-full ${sizeClasses} ${radiusClass} shadow-2xl border border-slate-200/40 relative overflow-hidden transition-all`}
+        className={`w-full ${sizeClasses} ${radiusClass} shadow-2xl border ${
+          activePopup.isAiDeadlineAlert ? 'border-amber-400/50' : 'border-slate-200/40'
+        } relative overflow-hidden transition-all`}
         style={{
           backgroundColor: activePopup.bgColor || '#ffffff',
           color: activePopup.textColor || '#0f172a',
@@ -230,7 +314,7 @@ export const WebsitePopupRenderer: React.FC = () => {
         {/* Close (×) Button */}
         <button
           onClick={handleClose}
-          className="absolute top-3 right-3 p-1.5 rounded-full hover:bg-black/10 transition-colors z-10"
+          className="absolute top-3 right-3 p-1.5 rounded-full hover:bg-black/10 transition-colors z-10 cursor-pointer"
           style={{ color: activePopup.textColor || '#0f172a' }}
           aria-label="Close Announcement"
           title="Close (Esc)"
@@ -239,14 +323,13 @@ export const WebsitePopupRenderer: React.FC = () => {
         </button>
 
         {/* Optional Banner Image */}
-        {activePopup.imageUrl && (
+        {activePopup.imageUrl && isSafeClientUrl(activePopup.imageUrl) && (
           <div className="w-full max-h-48 overflow-hidden bg-slate-100 border-b border-black/5">
             <img
               src={activePopup.imageUrl}
               alt={activePopup.title}
               className="w-full h-full object-cover"
               onError={(e) => {
-                // hide broken images
                 (e.target as HTMLElement).style.display = 'none';
               }}
             />
@@ -254,11 +337,25 @@ export const WebsitePopupRenderer: React.FC = () => {
         )}
 
         <div className="p-5 sm:p-6 space-y-3">
+          {/* Field-Scoped Deadline Alert Header Strip */}
+          {activePopup.isAiDeadlineAlert && (
+            <div className="flex flex-wrap items-center gap-2 pr-6">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-mono font-bold uppercase tracking-wider">
+                <Clock className="w-3 h-3" />
+                <span>{activePopup.fieldCategory || 'Field'} Deadline Alert</span>
+              </span>
+              {activePopup.deadlineDate && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono opacity-80">
+                  <Calendar className="w-3 h-3" />
+                  <span>Closes {formatDeadlineDisplay(activePopup.deadlineDate)}</span>
+                </span>
+              )}
+            </div>
+          )}
+
           {/* Title */}
           <div className="flex items-start justify-between gap-4 pr-6">
-            <h3 className="text-base sm:text-lg font-bold leading-snug">
-              {activePopup.title}
-            </h3>
+            <h3 className="text-base sm:text-lg font-bold leading-snug">{activePopup.title}</h3>
             {remainingSeconds !== null && (
               <span className="text-[10px] opacity-60 font-mono shrink-0">
                 Auto-closes in {remainingSeconds}s
@@ -266,7 +363,7 @@ export const WebsitePopupRenderer: React.FC = () => {
             )}
           </div>
 
-          {/* Message (supports basic markdown or paragraphs) */}
+          {/* Message */}
           <div className="text-xs sm:text-sm leading-relaxed opacity-90 whitespace-pre-line">
             {activePopup.message}
           </div>
@@ -275,7 +372,7 @@ export const WebsitePopupRenderer: React.FC = () => {
           <div className="pt-2 flex flex-wrap items-center gap-2.5">
             {activePopup.buttons &&
               activePopup.buttons
-                .filter((btn) => btn.enabled)
+                .filter((btn) => btn.enabled && isSafeClientUrl(btn.url))
                 .map((btn) => {
                   const isExternal = btn.url.startsWith('http://') || btn.url.startsWith('https://');
                   return (
@@ -286,9 +383,13 @@ export const WebsitePopupRenderer: React.FC = () => {
                       rel={btn.openInNewTab ? 'noopener noreferrer' : undefined}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-xs hover:opacity-90 active:scale-95"
                       style={{
-                        backgroundColor: btn.style === 'solid' ? (btn.color || '#0284c7') : 'transparent',
-                        color: btn.style === 'solid' ? '#ffffff' : (btn.color || '#0284c7'),
-                        border: btn.style !== 'solid' ? `1.5px solid ${btn.color || '#0284c7'}` : 'none',
+                        backgroundColor:
+                          btn.style === 'solid' ? btn.color || '#0284c7' : 'transparent',
+                        color: btn.style === 'solid' ? '#ffffff' : btn.color || '#0284c7',
+                        border:
+                          btn.style !== 'solid'
+                            ? `1.5px solid ${btn.color || '#0284c7'}`
+                            : 'none',
                       }}
                     >
                       <span>{btn.label}</span>
@@ -301,7 +402,7 @@ export const WebsitePopupRenderer: React.FC = () => {
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-3 py-2 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-black/5 transition-colors"
+                className="px-3 py-2 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-black/5 transition-colors cursor-pointer"
                 style={{ color: activePopup.textColor }}
               >
                 {activePopup.cancelButtonText || 'Dismiss'}

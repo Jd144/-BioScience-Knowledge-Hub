@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useLanguage } from '../../context/LanguageContext.tsx';
+import { safeFetchJson } from '../../utils/safeApi.ts';
 import { SCHOLARSHIPS_ADMISSIONS } from '../../data/scholarshipsAdmissionsData.ts';
 import {
   Award,
@@ -15,8 +16,56 @@ export const ScholarshipsAdmissionsPage: React.FC = () => {
   const { language, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'all' | 'scholarships' | 'admissions'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [liveItems, setLiveItems] = useState<any[]>([]);
 
-  const filteredItems = SCHOLARSHIPS_ADMISSIONS.filter((item) => {
+  useEffect(() => {
+    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities')
+      .then((res) => {
+        if (res.ok && res.data && Array.isArray(res.data.opportunities)) {
+          const relevant = res.data.opportunities
+            .filter((o: any) => ['scholarship', 'admission', 'fellowship'].includes(o.type))
+            .map((opp: any) => ({
+              id: opp.id,
+              title: opp.title,
+              slug: opp.slug,
+              entityType: opp.type === 'admission' ? 'Ph.D. Admission' : 'Scholarship',
+              issuingBody: opp.organization,
+              fundingAmount: opp.salaryOrStipend || 'As per institutional norms',
+              qualification: opp.qualification || opp.eligibility,
+              location: opp.location || 'India',
+              eligibility: opp.eligibility,
+              applicationOpeningDate: opp.applicationOpeningDate,
+              applicationDeadline: opp.applicationDeadline,
+              officialNotificationUrl: opp.officialNotificationUrl,
+              officialApplicationUrl: opp.officialApplicationUrl,
+              sourceUrl: opp.sourceUrl,
+              sourceCitation: opp.sourceCitation,
+              lastVerifiedDate: opp.lastVerifiedDate,
+              applicationStatus: opp.applicationStatus,
+              verificationStatus: opp.verificationStatus,
+              archivedStatus: opp.archivedStatus,
+              details: opp.jobDescription,
+              deadline: opp.applicationDeadline,
+              officialLink: opp.officialApplicationUrl || opp.officialNotificationUrl,
+              isVerified: opp.verificationStatus === 'VERIFIED_OFFICIAL',
+              isActive: !opp.archivedStatus,
+            }));
+          setLiveItems(relevant);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const combinedItems = useMemo(() => {
+    const map = new Map<string, any>();
+    liveItems.forEach((item) => map.set(item.id, item));
+    SCHOLARSHIPS_ADMISSIONS.forEach((item) => {
+      if (!map.has(item.id)) map.set(item.id, item);
+    });
+    return Array.from(map.values());
+  }, [liveItems]);
+
+  const filteredItems = combinedItems.filter((item) => {
     let matchesTab = true;
     if (activeTab === 'scholarships') {
       matchesTab = item.entityType === 'Scholarship' || item.entityType === 'Postdoc Fellowship';

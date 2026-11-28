@@ -156,8 +156,11 @@ export class AiEngine {
         this.errorCounts.delete(providerId);
         this.providerCooldowns.delete(providerId);
 
-        // Update active provider in database
+        // Update active provider and resolved model in database
         store.aiConfig.activeProvider = providerId;
+        if (settings && response.model && settings.model !== response.model) {
+          settings.model = response.model;
+        }
         db.incrementAiUsage(response.tokensUsed || 0);
 
         return response;
@@ -165,11 +168,15 @@ export class AiEngine {
         const errMsg = String(err.message || err);
         errors.push({ provider: providerId, error: errMsg });
 
-        const isRateLimit = errMsg.includes('RATE_LIMIT') || errMsg.includes('429') || errMsg.includes('RESOURCE_EXHAUSTED');
+        const isRateLimit =
+          errMsg.includes('RATE_LIMIT') ||
+          errMsg.includes('429') ||
+          errMsg.includes('RESOURCE_EXHAUSTED') ||
+          errMsg.toLowerCase().includes('quota');
         const isAuthError = errMsg.includes('401') || errMsg.includes('403') || errMsg.includes('API_KEY_INVALID');
 
-        // Apply cooldown if rate-limited (60 seconds) or auth-failed (15 minutes to avoid spamming)
-        const cooldownSeconds = isRateLimit ? 60 : isAuthError ? 900 : 30;
+        // Apply cooldown if rate-limited (5 minutes) or auth-failed (15 minutes)
+        const cooldownSeconds = isRateLimit ? 300 : isAuthError ? 900 : 45;
         this.providerCooldowns.set(providerId, Date.now() + cooldownSeconds * 1000);
 
         const currentErrCount = (this.errorCounts.get(providerId) || 0) + 1;
@@ -177,14 +184,14 @@ export class AiEngine {
 
         db.addAiActivityLog(providerId, 'PROVIDER_FAILOVER_TRIGGERED', 'FAILOVER', [], 0, 'warning', {
           providerFailed: providerId,
-          reason: errMsg,
+          reason: errMsg.slice(0, 240),
           isRateLimit,
           isAuthError,
           cooldownSeconds,
           consecutiveErrors: currentErrCount,
         });
 
-        console.warn(`[AiEngine] Provider ${providerId} failed (${errMsg}). Failing over to next eligible provider...`);
+        console.log(`[AiEngine] Provider ${providerId} entered ${cooldownSeconds}s cooldown; failing over to next eligible provider.`);
       }
     }
 

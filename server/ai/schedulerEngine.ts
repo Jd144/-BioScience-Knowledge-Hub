@@ -3,10 +3,12 @@ import { webResearchEngine } from './webResearchEngine.js';
 import { verificationEngine } from './verificationEngine.js';
 import { examinationMonitorEngine } from './monitorEngine.js';
 import { weeklyDispatchEngine } from './weeklyDispatchEngine.js';
+import { deadlineMonitorEngine } from './deadlineMonitorEngine.js';
 
 export class SchedulerEngine {
   private isRunningTask = false;
   private intervalTimer: NodeJS.Timeout | null = null;
+  private startupTimer: NodeJS.Timeout | null = null;
 
   constructor() {
     this.startBackgroundTimer();
@@ -45,7 +47,7 @@ export class SchedulerEngine {
   /**
    * Run full daily research & verification cycle
    */
-  public async runDailyCycle(): Promise<{ newOpportunities: number; expiredArchived: number; examProposals: number }> {
+  public async runDailyCycle(): Promise<{ newOpportunities: number; expiredArchived: number; examProposals: number; deadlinePopupsSynced: number }> {
     if (this.isRunningTask) {
       throw new Error('Another AI background task is already executing. Please wait.');
     }
@@ -77,6 +79,14 @@ export class SchedulerEngine {
       this.updateCheckpoint('daily_cycle', 'AUDITING_EXPIRY', 'running');
       const auditResult = await verificationEngine.auditExpiredOpportunities();
 
+      // 5. Sync T-1 day field-scoped deadline popups across all portals
+      this.updateCheckpoint('daily_cycle', 'SYNCING_DEADLINE_POPUPS', 'running');
+      const deadlineSync = await deadlineMonitorEngine.syncDeadlinePopups({
+        windowDays: 30,
+        useAiCopy: true,
+        actorEmail: 'ai_scheduler',
+      });
+
       this.updateCheckpoint('daily_cycle', 'COMPLETED', 'completed');
       this.isRunningTask = false;
 
@@ -84,6 +94,7 @@ export class SchedulerEngine {
         newOpportunities: jobs.length + internships.length,
         expiredArchived: auditResult.expiredArchived,
         examProposals: totalExamProposals,
+        deadlinePopupsSynced: deadlineSync.createdOrUpdatedPopups,
       };
     } catch (err: any) {
       this.updateCheckpoint('daily_cycle', 'FAILED', 'failed', err.message);
@@ -116,12 +127,29 @@ export class SchedulerEngine {
 
   private startBackgroundTimer(): void {
     if (this.intervalTimer) clearInterval(this.intervalTimer);
+    if (this.startupTimer) clearTimeout(this.startupTimer);
     const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
     if (isServerless) return;
 
-    // Periodic check every 15 minutes to trigger auto-tasks if scheduled and due
+    // Initial lightweight deadline sync shortly after server boot
+    this.startupTimer = setTimeout(() => {
+      deadlineMonitorEngine
+        .syncDeadlinePopups({ windowDays: 30, useAiCopy: false, actorEmail: 'ai_startup_sync' })
+        .catch((e) => console.warn('[SchedulerEngine] Startup deadline sync warning:', e?.message));
+    }, 3000);
+    if (typeof this.startupTimer.unref === 'function') {
+      this.startupTimer.unref();
+    }
+
+    // Periodic check every 15 minutes to keep T-1 deadline popups & auto-tasks current
     this.intervalTimer = setInterval(() => {
       const store = db.getData();
+
+      // Always keep T-1 day deadline popups synchronized and expired alerts pruned
+      deadlineMonitorEngine
+        .syncDeadlinePopups({ windowDays: 30, useAiCopy: false, actorEmail: 'ai_periodic_sync' })
+        .catch((e) => console.warn('[SchedulerEngine] Periodic deadline sync warning:', e?.message));
+
       if (!store.aiConfig.autoScheduleEnabled) return;
 
       const now = new Date();

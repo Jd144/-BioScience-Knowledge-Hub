@@ -1,12 +1,14 @@
 import express, { Response } from 'express';
 import { db, AiOperatingMode } from './db.js';
-import { AuthenticatedRequest, requireAdminAuth } from './adminRoutes.js';
+import { AuthenticatedRequest, requireAdminAuth, requireRoles } from './adminRoutes.js';
 import { aiEngine } from './ai/aiEngine.js';
 import { webResearchEngine } from './ai/webResearchEngine.js';
 import { verificationEngine } from './ai/verificationEngine.js';
 import { examinationMonitorEngine } from './ai/monitorEngine.js';
 import { weeklyDispatchEngine } from './ai/weeklyDispatchEngine.js';
 import { schedulerEngine } from './ai/schedulerEngine.js';
+import { aiCommandEngine } from './ai/commandEngine.js';
+import { deadlineMonitorEngine } from './ai/deadlineMonitorEngine.js';
 
 export const aiRouter = express.Router();
 
@@ -381,3 +383,159 @@ aiRouter.post('/tasks/audit-expired', async (req: AuthenticatedRequest, res: Res
     res.status(500).json({ error: err.message });
   }
 });
+
+/**
+ * 13. Natural-Language AI Prompt Command Console (Add / Update / Delete / Re-verify / Publish)
+ */
+aiRouter.get('/command/history', (req: AuthenticatedRequest, res: Response) => {
+  res.json({ history: aiCommandEngine.getUndoHistory() });
+});
+
+aiRouter.post(
+  '/command',
+  requireRoles(['superadmin', 'editor']),
+  async (req: AuthenticatedRequest, res: Response) => {
+    const { prompt, dryRun, operations, summary } = req.body || {};
+
+    try {
+      const actorEmail = req.adminUser?.email || 'admin';
+
+      // Case A: Applying a previously previewed plan directly
+      if (Array.isArray(operations) && operations.length > 0) {
+        const promptLabel = typeof prompt === 'string' && prompt.trim() ? prompt.trim() : 'Confirmed AI plan';
+        const summaryLabel = typeof summary === 'string' && summary.trim() ? summary.trim() : 'Applied confirmed operations';
+        const execution = await aiCommandEngine.executeOperations(
+          operations,
+          actorEmail,
+          promptLabel,
+          summaryLabel
+        );
+        return res.json({
+          success: true,
+          dryRun: false,
+          plan: {
+            summary: summaryLabel,
+            operations,
+            provider: 'confirmed_plan',
+            model: 'admin_confirmed',
+          },
+          execution,
+          undoHistory: aiCommandEngine.getUndoHistory(),
+        });
+      }
+
+      if (!prompt || typeof prompt !== 'string' || prompt.trim().length < 3) {
+        return res.status(400).json({ error: 'Please write a clear prompt describing what data to add, change, remove, or re-verify.' });
+      }
+
+      const cleanPrompt = prompt.trim().slice(0, 2000);
+      const plan = await aiCommandEngine.parsePrompt(cleanPrompt);
+
+      if (dryRun === true) {
+        return res.json({
+          success: true,
+          dryRun: true,
+          plan,
+          undoHistory: aiCommandEngine.getUndoHistory(),
+        });
+      }
+
+      const execution = await aiCommandEngine.executeOperations(
+        plan.operations,
+        actorEmail,
+        cleanPrompt,
+        plan.summary
+      );
+
+      res.json({
+        success: true,
+        dryRun: false,
+        plan,
+        execution,
+        undoHistory: aiCommandEngine.getUndoHistory(),
+      });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message || 'AI Command execution failed.' });
+    }
+  }
+);
+
+aiRouter.post(
+  '/command/undo',
+  requireRoles(['superadmin', 'editor']),
+  (req: AuthenticatedRequest, res: Response) => {
+    const result = aiCommandEngine.undoLastCommand(req.adminUser?.email || 'admin');
+    if (!result.restored) {
+      return res.status(400).json({ error: 'No recent AI command snapshot available to undo.' });
+    }
+    res.json({
+      success: true,
+      ...result,
+      undoHistory: aiCommandEngine.getUndoHistory(),
+    });
+  }
+);
+
+/**
+ * 14. AI Field-Scoped Deadline Popup Engine (T-1 Day Auto Alerts)
+ */
+aiRouter.get('/deadlines/preview', (req: AuthenticatedRequest, res: Response) => {
+  const windowDaysRaw = Number(req.query.windowDays);
+  const windowDays = Number.isFinite(windowDaysRaw) && windowDaysRaw > 0 && windowDaysRaw <= 180 ? windowDaysRaw : 45;
+  const scan = deadlineMonitorEngine.scanAllDeadlines(windowDays);
+  const store = db.getData();
+  const activeAlertPopups = (store.popups || []).filter((p) => p.isAiDeadlineAlert);
+
+  res.json({
+    todayIST: scan.todayIST,
+    tomorrowIST: scan.tomorrowIST,
+    scannedCount: scan.allUpcoming.length,
+    withinWindow: scan.withinWindow,
+    liveToday: scan.liveToday,
+    allUpcoming: scan.allUpcoming,
+    scheduledPopups: activeAlertPopups.map((p) => ({
+      id: p.id,
+      title: p.title,
+      fieldCategory: p.fieldCategory,
+      targetRoutes: p.targetRoutes,
+      excludeHome: p.excludeHome,
+      deadlineDate: p.deadlineDate,
+      startDateTime: p.startDateTime,
+      expiryDateTime: p.expiryDateTime,
+      enabled: p.enabled,
+    })),
+  });
+});
+
+aiRouter.post(
+  '/deadlines/scan',
+  requireRoles(['superadmin', 'editor']),
+  async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const { windowDays, useAiCopy } = req.body || {};
+      const parsedDays =
+        typeof windowDays === 'number' && windowDays > 0 && windowDays <= 180 ? windowDays : 45;
+      const result = await deadlineMonitorEngine.syncDeadlinePopups({
+        windowDays: parsedDays,
+        useAiCopy: useAiCopy !== false,
+        actorEmail: req.adminUser?.email || 'admin',
+      });
+      res.json({ success: true, ...result });
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'Deadline scan failed.' });
+    }
+  }
+);
+
+aiRouter.post(
+  '/deadlines/reset-dismissed',
+  requireRoles(['superadmin', 'editor']),
+  (req: AuthenticatedRequest, res: Response) => {
+    const store = db.getData();
+    store.dismissedDeadlinePopupKeys = [];
+    db.save();
+    res.json({ success: true });
+  }
+);
+
+

@@ -5,6 +5,7 @@ export class GeminiProvider {
   private client: GoogleGenAI | null = null;
   private readonly defaultModel = 'gemini-3.1-flash-lite';
   private readonly fallbackModels = ['gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
+  private searchGroundingCooldownUntil = 0;
 
   constructor() {
     this.initClient();
@@ -43,6 +44,27 @@ export class GeminiProvider {
   private getModelsToTry(preferred: string): string[] {
     const list = [preferred, ...this.fallbackModels].filter(Boolean);
     return Array.from(new Set(list));
+  }
+
+  private isQuotaOrRateError(err: any): boolean {
+    const msg = String(err?.message || err || '');
+    return (
+      msg.includes('429') ||
+      msg.includes('RESOURCE_EXHAUSTED') ||
+      msg.includes('quota') ||
+      msg.includes('RATE_LIMIT')
+    );
+  }
+
+  private formatConciseError(err: any): string {
+    const raw = String(err?.message || err || 'Unknown error');
+    if (this.isQuotaOrRateError(err)) {
+      return 'RATE_LIMIT: Gemini free-tier quota temporarily reached';
+    }
+    if (raw.includes('503') || raw.includes('UNAVAILABLE')) {
+      return 'Gemini service temporarily busy (503)';
+    }
+    return raw.length > 180 ? `${raw.slice(0, 180)}...` : raw;
   }
 
   public async checkHealth(modelName: string = this.defaultModel): Promise<ProviderHealthStatus> {
@@ -95,14 +117,15 @@ export class GeminiProvider {
       }
     }
 
+    const concise = this.formatConciseError(lastErr);
     return {
       provider: 'gemini',
       configured: true,
       operational: false,
       latencyMs: Date.now() - start,
       model: modelName,
-      message: lastErr?.message || 'Gemini connectivity failed.',
-      error: String(lastErr || 'Unknown error'),
+      message: concise,
+      error: concise,
     };
   }
 
@@ -119,18 +142,20 @@ export class GeminiProvider {
     if (!this.client) throw new Error('Google GenAI client unavailable.');
 
     const start = Date.now();
+    const useGrounding = enableSearchGrounding && Date.now() >= this.searchGroundingCooldownUntil;
 
-    const config: any = {
-      systemInstruction: request.systemPrompt,
+    const buildConfig = (grounded: boolean) => {
+      const cfg: any = {
+        systemInstruction: request.systemPrompt,
+      };
+      if (request.responseMimeType && !grounded) {
+        cfg.responseMimeType = request.responseMimeType;
+      }
+      if (grounded) {
+        cfg.tools = [{ googleSearch: {} }];
+      }
+      return cfg;
     };
-
-    if (request.responseMimeType) {
-      config.responseMimeType = request.responseMimeType;
-    }
-
-    if (enableSearchGrounding) {
-      config.tools = [{ googleSearch: {} }];
-    }
 
     let lastErr: any = null;
     for (const candidate of this.getModelsToTry(modelName)) {
@@ -138,13 +163,12 @@ export class GeminiProvider {
         const response = await this.client.models.generateContent({
           model: candidate,
           contents: request.userPrompt,
-          config,
+          config: buildConfig(useGrounding),
         });
 
         const text = response.text || '';
         const durationMs = Date.now() - start;
 
-        // Extract grounding sources if search was enabled
         const rawChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
         const sources = rawChunks
           .map((chunk: any) => ({
@@ -162,9 +186,34 @@ export class GeminiProvider {
         };
       } catch (err: any) {
         lastErr = err;
+        // If search grounding triggered quota/tool error, cool down grounding & retry ungrounded on same model once
+        if (useGrounding) {
+          if (this.isQuotaOrRateError(err)) {
+            this.searchGroundingCooldownUntil = Date.now() + 10 * 60 * 1000;
+          }
+          try {
+            const ungroundedResponse = await this.client.models.generateContent({
+              model: candidate,
+              contents: request.userPrompt,
+              config: buildConfig(false),
+            });
+            const text = ungroundedResponse.text || '';
+            if (text.length > 0) {
+              return {
+                text,
+                provider: 'gemini',
+                model: candidate,
+                sources: [],
+                durationMs: Date.now() - start,
+              };
+            }
+          } catch (fallbackErr: any) {
+            lastErr = fallbackErr;
+          }
+        }
       }
     }
 
-    throw lastErr || new Error('Gemini execution failed across candidate models.');
+    throw new Error(this.formatConciseError(lastErr));
   }
 }

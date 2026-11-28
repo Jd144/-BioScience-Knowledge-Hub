@@ -36,6 +36,7 @@ export interface ExaminationConfig {
   durationMinutes: number;
   markingScheme: string;
   importantDatesText: string;
+  applicationDeadline?: string;
   verificationDate: string;
   masteryDestinationUrl: string;
   masteryActive: boolean;
@@ -283,7 +284,19 @@ export const AdminExamsPage: React.FC = () => {
               />
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
+              <label className="block text-slate-700 font-bold mb-1">
+                Application Deadline (T-1 Popup Trigger)
+              </label>
+              <input
+                type="date"
+                value={selectedExam.applicationDeadline || ''}
+                onChange={(e) => setSelectedExam({ ...selectedExam, applicationDeadline: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900 font-mono"
+              />
+            </div>
+
+            <div>
               <label className="block text-slate-700 font-bold mb-1">Marking Scheme Formula</label>
               <input
                 type="text"

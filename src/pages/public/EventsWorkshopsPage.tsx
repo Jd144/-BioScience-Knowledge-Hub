@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useLanguage } from '../../context/LanguageContext.tsx';
+import { safeFetchJson } from '../../utils/safeApi.ts';
 import { SCIENTIFIC_EVENTS_WORKSHOPS } from '../../data/researchCommunityData.ts';
 import {
   CalendarDays,
@@ -15,10 +16,50 @@ export const EventsWorkshopsPage: React.FC = () => {
   const { language, t } = useLanguage();
   const [selectedType, setSelectedType] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [liveEvents, setLiveEvents] = useState<any[]>([]);
+
+  useEffect(() => {
+    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities')
+      .then((res) => {
+        if (res.ok && res.data && Array.isArray(res.data.opportunities)) {
+          const relevant = res.data.opportunities
+            .filter((o: any) => ['conference', 'workshop', 'award', 'event'].includes(o.type))
+            .map((opp: any) => ({
+              id: opp.id,
+              title: opp.title,
+              organizer: opp.organization,
+              eventType:
+                opp.type === 'workshop'
+                  ? 'Hands-on Workshop'
+                  : opp.type === 'award'
+                  ? 'Scientific Award'
+                  : 'International Symposium',
+              dates: opp.applicationOpeningDate ? `From ${opp.applicationOpeningDate}` : 'Schedule Announced',
+              mode: opp.location?.toLowerCase().includes('online') ? 'Online' : 'In-Person / Hybrid',
+              venueCity: opp.location || 'India',
+              registrationDeadline: opp.applicationDeadline,
+              officialLink: opp.officialApplicationUrl || opp.officialNotificationUrl,
+              description: opp.jobDescription,
+              isVerified: opp.verificationStatus === 'VERIFIED_OFFICIAL',
+            }));
+          setLiveEvents(relevant);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const combinedEvents = useMemo(() => {
+    const map = new Map<string, any>();
+    liveEvents.forEach((ev) => map.set(ev.id, ev));
+    SCIENTIFIC_EVENTS_WORKSHOPS.forEach((ev) => {
+      if (!map.has(ev.id)) map.set(ev.id, ev);
+    });
+    return Array.from(map.values());
+  }, [liveEvents]);
 
   const types = ['All', 'Hands-on Workshop', 'International Symposium', 'Scientific Award'];
 
-  const filteredEvents = SCIENTIFIC_EVENTS_WORKSHOPS.filter((item) => {
+  const filteredEvents = combinedEvents.filter((item) => {
     const matchesType = selectedType === 'All' || item.eventType === selectedType;
     const q = searchQuery.toLowerCase();
     const matchesSearch =

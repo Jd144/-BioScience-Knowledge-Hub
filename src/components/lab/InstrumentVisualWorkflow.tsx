@@ -3,9 +3,6 @@ import { useLanguage } from '../../context/LanguageContext.tsx';
 import {
   Eye,
   Activity,
-  ArrowRight,
-  Sparkles,
-  CheckCircle2,
   Sliders,
   Layers,
   Zap,
@@ -1062,50 +1059,47 @@ export const InstrumentVisualWorkflow: React.FC<InstrumentVisualWorkflowProps> =
   const workflow = getWorkflowPipeline(slug);
 
   return (
-    <div className="bg-slate-900 text-white rounded-2xl border border-slate-800 p-5 sm:p-7 space-y-6 shadow-xl">
-      {/* Top Controller: Appearance ("Kaisa Dikhta Hai") vs Visual Workflow ("Kaise Kaam Karta Hai") */}
+    <div className="bg-slate-950 text-white rounded-xl border border-slate-800 p-5 sm:p-7 space-y-6">
+      {/* Top Controller: Hardware Schematic vs Operational Workflow */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
-            <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold">
-              Instrument Real Visuals & Interactive Workflow
-            </span>
-          </div>
-          <h3 className="text-lg sm:text-xl font-bold text-white mt-1">
+          <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold block">
+            Technical Schematic · {category}
+          </span>
+          <h3 className="text-lg sm:text-xl font-bold text-white mt-0.5">
             {language === 'hinglish' ? name.hinglish : name.en}
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-400 mt-0.5">
             {viewTab === 'appearance'
-              ? 'Exact Hardware Blueprint: Real chassis, sample compartment, display & controls'
-              : 'End-to-End Operational Workflow: Input -> Physical Mechanism -> Output'}
+              ? 'Hardware Schematic Blueprint: chassis, sample chamber, optics & digital controls'
+              : 'End-to-End Operational Sequence: Input · Transduction · Quantitative Readout'}
           </p>
         </div>
 
         {/* View Mode Switcher */}
-        <div className="flex items-center gap-1.5 bg-slate-800/90 p-1 rounded-xl border border-slate-700/60 self-start sm:self-auto">
+        <div className="flex items-center gap-1.5 bg-slate-900 p-1 rounded-lg border border-slate-800 self-start sm:self-auto shrink-0">
           <button
             onClick={() => setViewTab('appearance')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors ${
               viewTab === 'appearance'
-                ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                : 'text-slate-300 hover:text-white hover:bg-slate-700/60'
+                ? 'bg-blue-700 text-white'
+                : 'text-slate-300 hover:text-white hover:bg-slate-800'
             }`}
           >
             <Eye className="w-3.5 h-3.5" />
-            <span>Kaisa Dikhta Hai (Hardware)</span>
+            <span>{language === 'hinglish' ? 'Hardware Blueprint' : 'Hardware Schematic'}</span>
           </button>
 
           <button
             onClick={() => setViewTab('workflow')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors ${
               viewTab === 'workflow'
-                ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                : 'text-slate-300 hover:text-white hover:bg-slate-700/60'
+                ? 'bg-blue-700 text-white'
+                : 'text-slate-300 hover:text-white hover:bg-slate-800'
             }`}
           >
             <Activity className="w-3.5 h-3.5" />
-            <span>Kaise Kaam Karta Hai (Workflow)</span>
+            <span>{language === 'hinglish' ? 'Process Workflow' : 'Operational Flow'}</span>
           </button>
         </div>
       </div>
@@ -1143,13 +1137,13 @@ export const InstrumentVisualWorkflow: React.FC<InstrumentVisualWorkflowProps> =
       {viewTab === 'workflow' && (
         <div className="space-y-6">
           {/* Workflow Interactive Step Selector Pipeline */}
-          <div className="p-5 bg-slate-950 rounded-xl border border-slate-800 space-y-4">
+          <div className="p-5 bg-slate-900 rounded-xl border border-slate-800 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-bold flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Complete 5-Stage Operational Process Flow</span>
+              <span className="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold flex items-center gap-2">
+                <Layers className="w-3.5 h-3.5 text-blue-400" />
+                <span>5-Stage Operational Sequence</span>
               </span>
-              <span className="text-[10px] font-mono text-slate-400">Click any step to inspect</span>
+              <span className="text-[11px] font-mono text-slate-400">Select any stage</span>
             </div>
 
             {/* Visual Process Pipeline */}

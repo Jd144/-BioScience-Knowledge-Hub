@@ -53,9 +53,26 @@ interface WebsitePopup {
   showCancelButton: boolean;
   cancelButtonText?: string;
   buttons: PopupButton[];
+  targetRoutes?: string[];
+  excludeHome?: boolean;
+  fieldCategory?: string;
+  deadlineDate?: string;
+  isAiDeadlineAlert?: boolean;
   createdAt: string;
   updatedAt: string;
 }
+
+const SECTION_ROUTE_OPTIONS = [
+  { label: 'Exams Portal', route: '/exams' },
+  { label: 'Jobs', route: '/jobs' },
+  { label: 'Internships', route: '/internships' },
+  { label: 'Scholarships', route: '/scholarships' },
+  { label: 'Admissions', route: '/admissions' },
+  { label: 'Conferences & Events', route: '/events' },
+  { label: 'Workshops & Awards', route: '/workshops' },
+  { label: 'Research Grants', route: '/research-proposals' },
+  { label: 'Lab Zone', route: '/lab-zone' },
+];
 
 export const AdminPopupsPage: React.FC = () => {
   const { token, adminUser } = useAdminAuth();
@@ -84,6 +101,10 @@ export const AdminPopupsPage: React.FC = () => {
     enabled: true,
     showCancelButton: true,
     cancelButtonText: 'Dismiss',
+    targetRoutes: [],
+    excludeHome: false,
+    fieldCategory: '',
+    deadlineDate: '',
     buttons: [
       {
         id: 'btn-1',
@@ -173,6 +194,10 @@ export const AdminPopupsPage: React.FC = () => {
       enabled: popup.enabled,
       showCancelButton: popup.showCancelButton,
       cancelButtonText: popup.cancelButtonText || 'Dismiss',
+      targetRoutes: popup.targetRoutes || [],
+      excludeHome: Boolean(popup.excludeHome),
+      fieldCategory: popup.fieldCategory || '',
+      deadlineDate: popup.deadlineDate || '',
       buttons: popup.buttons || [],
     });
     setModalError(null);
@@ -404,7 +429,7 @@ export const AdminPopupsPage: React.FC = () => {
                       <td className="px-5 py-3.5">
                         <div className="font-bold text-slate-900 text-xs sm:text-sm">{p.title}</div>
                         <div className="text-slate-500 text-[11px] line-clamp-1 max-w-xs">{p.message}</div>
-                        <div className="flex items-center gap-2 mt-1">
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
                           <span
                             className="inline-block w-3.5 h-3.5 rounded-full border border-slate-300"
                             style={{ backgroundColor: p.bgColor }}
@@ -413,6 +438,25 @@ export const AdminPopupsPage: React.FC = () => {
                           <span className="text-[10px] text-slate-400">
                             {p.buttons?.length || 0} CTA button(s)
                           </span>
+                          {p.isAiDeadlineAlert && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-sans font-bold">
+                              AI T-1 Alert
+                            </span>
+                          )}
+                          {Array.isArray(p.targetRoutes) && p.targetRoutes.length > 0 ? (
+                            <span className="px-1.5 py-0.5 rounded bg-cyan-50 text-cyan-800 border border-cyan-200 text-[10px] font-mono">
+                              {p.targetRoutes.join(', ')}
+                            </span>
+                          ) : (
+                            <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-sans">
+                              Global
+                            </span>
+                          )}
+                          {(p.excludeHome || p.isAiDeadlineAlert) && (
+                            <span className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-sans font-semibold">
+                              Home Hidden
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap">
@@ -699,6 +743,57 @@ export const AdminPopupsPage: React.FC = () => {
                       onChange={(e) => setFormData({ ...formData, expiryDateTime: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900"
                     />
+                  </div>
+                </div>
+
+                {/* Section / Field Isolation Targeting */}
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="font-bold text-slate-800">Section / Field Visibility</div>
+                      <div className="text-[11px] text-slate-500">
+                        Leave all unchecked to display site-wide, or restrict to specific fields only.
+                      </div>
+                    </div>
+                    <label className="flex items-center gap-1.5 cursor-pointer font-semibold text-rose-700">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(formData.excludeHome)}
+                        onChange={(e) => setFormData({ ...formData, excludeHome: e.target.checked })}
+                        className="rounded border-slate-300 text-rose-600"
+                      />
+                      <span>Hide on Home Page (/)</span>
+                    </label>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {SECTION_ROUTE_OPTIONS.map((opt) => {
+                      const current = formData.targetRoutes || [];
+                      const selected = current.includes(opt.route);
+                      return (
+                        <button
+                          key={opt.route}
+                          type="button"
+                          onClick={() => {
+                            const next = selected
+                              ? current.filter((r) => r !== opt.route)
+                              : [...current, opt.route];
+                            setFormData({
+                              ...formData,
+                              targetRoutes: next,
+                              excludeHome: next.length > 0 ? true : formData.excludeHome,
+                            });
+                          }}
+                          className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer ${
+                            selected
+                              ? 'bg-cyan-700 text-white border-cyan-700'
+                              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                          }`}
+                        >
+                          {opt.label} ({opt.route})
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>

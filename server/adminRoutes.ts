@@ -5,6 +5,7 @@ import multer from 'multer';
 import bcrypt from 'bcryptjs';
 import { fileURLToPath } from 'url';
 import { db, AdminRole, AdminUser } from './db.js';
+import { deadlineMonitorEngine } from './ai/deadlineMonitorEngine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1078,6 +1079,8 @@ adminRouter.post('/cms/opportunities', requireAdminAuth, requireRoles(['superadm
   db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'OPPORTUNITY_CREATED', 'OPPORTUNITIES', { title, organization });
   db.save();
 
+  deadlineMonitorEngine.syncDeadlinePopups({ windowDays: 45, useAiCopy: false, actorEmail: req.adminUser!.email }).catch(() => {});
+
   res.json({ success: true, opportunity: newOpp });
 });
 
@@ -1094,6 +1097,8 @@ adminRouter.put('/cms/opportunities/:id', requireAdminAuth, requireRoles(['super
   db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'OPPORTUNITY_UPDATED', 'OPPORTUNITIES', { id, title: opp.title });
   db.save();
 
+  deadlineMonitorEngine.syncDeadlinePopups({ windowDays: 45, useAiCopy: false, actorEmail: req.adminUser!.email }).catch(() => {});
+
   res.json({ success: true, opportunity: opp });
 });
 
@@ -1105,6 +1110,8 @@ adminRouter.delete('/cms/opportunities/:id', requireAdminAuth, requireRoles(['su
 
   const title = store.opportunities[idx].title;
   store.opportunities.splice(idx, 1);
+  // Remove any auto-generated AI deadline popup tied to this deleted opportunity
+  store.popups = (store.popups || []).filter((p) => p.sourceEntityKey !== `opp:${id}`);
 
   db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'OPPORTUNITY_DELETED', 'OPPORTUNITIES', { id, title });
   db.save();
@@ -1132,6 +1139,7 @@ adminRouter.put('/cms/examinations/:code', requireAdminAuth, requireRoles(['supe
     'durationMinutes',
     'markingScheme',
     'importantDatesText',
+    'applicationDeadline',
     'officialPortalUrl',
     'masteryDestinationUrl',
     'masteryActive',
@@ -1149,6 +1157,8 @@ adminRouter.put('/cms/examinations/:code', requireAdminAuth, requireRoles(['supe
 
   db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'EXAMINATION_UPDATED', 'EXAMINATIONS', { code });
   db.save();
+
+  deadlineMonitorEngine.syncDeadlinePopups({ windowDays: 45, useAiCopy: false, actorEmail: req.adminUser!.email }).catch(() => {});
 
   res.json({ success: true, examination: exam });
 });
@@ -1324,11 +1334,21 @@ adminRouter.post('/popups', requireAdminAuth, requireRoles(['superadmin', 'edito
     showCancelButton = true,
     cancelButtonText = 'Dismiss',
     buttons = [],
+    targetRoutes,
+    excludeHome,
+    fieldCategory,
+    deadlineDate,
   } = req.body;
 
   if (!title || !message) {
     return res.status(400).json({ error: 'Title and message are required.' });
   }
+
+  const sanitizedRoutes = Array.isArray(targetRoutes)
+    ? targetRoutes
+        .map((r: any) => String(r || '').trim())
+        .filter((r: string) => r.startsWith('/') && !r.startsWith('//'))
+    : undefined;
 
   const newPopup = {
     id: `pop-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
@@ -1348,6 +1368,10 @@ adminRouter.post('/popups', requireAdminAuth, requireRoles(['superadmin', 'edito
     showCancelButton: Boolean(showCancelButton),
     cancelButtonText: String(cancelButtonText || 'Dismiss'),
     buttons: Array.isArray(buttons) ? buttons : [],
+    targetRoutes: sanitizedRoutes && sanitizedRoutes.length > 0 ? sanitizedRoutes : undefined,
+    excludeHome: typeof excludeHome === 'boolean' ? excludeHome : Boolean(sanitizedRoutes && sanitizedRoutes.length > 0),
+    fieldCategory: fieldCategory ? String(fieldCategory).trim() : undefined,
+    deadlineDate: deadlineDate ? String(deadlineDate).trim() : undefined,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -1371,10 +1395,19 @@ adminRouter.put('/popups/:id', requireAdminAuth, requireRoles(['superadmin', 'ed
   }
 
   const existing = store.popups[idx];
+  const body = req.body || {};
+  const sanitizedRoutes = Array.isArray(body.targetRoutes)
+    ? body.targetRoutes
+        .map((r: any) => String(r || '').trim())
+        .filter((r: string) => r.startsWith('/') && !r.startsWith('//'))
+    : existing.targetRoutes;
+
   const updated = {
     ...existing,
-    ...req.body,
+    ...body,
     id: existing.id,
+    targetRoutes: sanitizedRoutes && sanitizedRoutes.length > 0 ? sanitizedRoutes : undefined,
+    excludeHome: typeof body.excludeHome === 'boolean' ? body.excludeHome : existing.excludeHome,
     updatedAt: new Date().toISOString(),
   };
 
@@ -1389,11 +1422,20 @@ adminRouter.delete('/popups/:id', requireAdminAuth, requireRoles(['superadmin', 
   const { id } = req.params;
   const store = db.getData();
   store.popups = store.popups || [];
+  const target = store.popups.find((p) => p.id === id);
   const beforeLen = store.popups.length;
   store.popups = store.popups.filter((p) => p.id !== id);
 
   if (store.popups.length === beforeLen) {
     return res.status(404).json({ error: 'Popup not found' });
+  }
+
+  if (target?.isAiDeadlineAlert && target.sourceEntityKey && target.deadlineDate) {
+    store.dismissedDeadlinePopupKeys = store.dismissedDeadlinePopupKeys || [];
+    const dismissalKey = `${target.sourceEntityKey}::${target.deadlineDate}`;
+    if (!store.dismissedDeadlinePopupKeys.includes(dismissalKey)) {
+      store.dismissedDeadlinePopupKeys.push(dismissalKey);
+    }
   }
 
   db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'POPUP_DELETED', 'POPUP', { popupId: id });

@@ -7,6 +7,8 @@
  * and step-by-step operating principles for all 18 laboratory instruments.
  */
 
+import { LAB_MEDIA } from './labMedia.ts';
+
 export interface DetailedLabInstrument {
   id: string;
   slug: string;
@@ -66,7 +68,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'UV-Visible Spectrophotometer',
     },
     category: 'Spectroscopy',
-    imageUrl: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: LAB_MEDIA.spectrophotometer,
     imageAlt: 'High-precision research UV-Visible Spectrophotometer in analytical laboratory',
     modelDesignation: 'Dual-Beam Scanning Spectrophotometer (190–1100 nm)',
     workingPrincipleSummary: {
@@ -150,7 +152,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Refrigerated Centrifuge',
     },
     category: 'Separation & Centrifugation',
-    imageUrl: 'https://images.unsplash.com/photo-1579165466791-78822d31e050?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: LAB_MEDIA.centrifugeRotor,
     imageAlt: 'Laboratory benchtop refrigerated centrifuge with rotor bowl and digital interface',
     modelDesignation: 'Refrigerated Floor/Benchtop Microcentrifuge (Up to 21,000 × g)',
     workingPrincipleSummary: {
@@ -233,7 +235,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Precision Micropipette',
     },
     category: 'Separation & Centrifugation',
-    imageUrl: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: '',
     imageAlt: 'Scientist aspirating liquid with multi-channel and single-channel precision micropipettes',
     modelDesignation: 'Variable-Volume Air-Displacement Pipette (0.1–1000 µL)',
     workingPrincipleSummary: {
@@ -310,7 +312,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Digital pH Meter',
     },
     category: 'Spectroscopy',
-    imageUrl: 'https://images.unsplash.com/photo-1581093458791-9f3c3900df4b?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: LAB_MEDIA.phMeter,
     imageAlt: 'Precision benchtop digital pH meter with glass combination electrode and buffer standards',
     modelDesignation: 'Multi-Parameter Benchtop pH/mV/Temp Meter (0.001 Resolution)',
     workingPrincipleSummary: {
@@ -391,7 +393,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Thermal Cycler (PCR Machine)',
     },
     category: 'Molecular & PCR',
-    imageUrl: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: LAB_MEDIA.pcrCycler,
     imageAlt: 'Molecular biology thermal cycler with heated lid and 96-well block',
     modelDesignation: '96-Well Gradient Thermal Cycler (Ramp Rate up to 5°C/sec)',
     workingPrincipleSummary: {
@@ -471,7 +473,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Real-Time Quantitative PCR (qPCR)',
     },
     category: 'Molecular & PCR',
-    imageUrl: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: LAB_MEDIA.pcrCycler,
     imageAlt: 'Quantitative Real-Time PCR machine with optical multi-channel fluorescence detection',
     modelDesignation: 'Multi-Plex 5-Channel Real-Time PCR Detection System',
     workingPrincipleSummary: {
@@ -551,7 +553,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Gel Electrophoresis System',
     },
     category: 'Separation & Centrifugation',
-    imageUrl: 'https://images.unsplash.com/photo-1530497610245-94d3c16cda28?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: LAB_MEDIA.gelElectrophoresis,
     imageAlt: 'Agarose gel electrophoresis submarine unit and SDS-PAGE vertical apparatus under electric current',
     modelDesignation: 'Horizontal Submarine Mini-Gel & Vertical Mini-PROTEAN Unit',
     workingPrincipleSummary: {
@@ -631,7 +633,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Laminar Air Flow (LAF)',
     },
     category: 'Sterilization & Culture',
-    imageUrl: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: '',
     imageAlt: 'Aseptic horizontal laminar air flow clean bench with stainless steel workbed and HEPA filtration',
     modelDesignation: 'Horizontal / Vertical Laminar Clean Bench (ISO Class 5)',
     workingPrincipleSummary: {
@@ -708,7 +710,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Autoclave (Steam Sterilizer)',
     },
     category: 'Sterilization & Culture',
-    imageUrl: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: LAB_MEDIA.autoclave,
     imageAlt: 'Industrial laboratory vertical top-loading autoclave pressure vessel',
     modelDesignation: 'Top-Loading Vertical High-Pressure Steam Sterilizer (50–100 L)',
     workingPrincipleSummary: {
@@ -788,7 +790,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Biological Safety Cabinet (BSC)',
     },
     category: 'Sterilization & Culture',
-    imageUrl: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: '',
     imageAlt: 'Class II Type A2 Biosafety Cabinet in BSL-2 biological containment facility',
     modelDesignation: 'Class II Type A2 Biological Containment Hood (NSF/ANSI 49 Certified)',
     workingPrincipleSummary: {
@@ -866,7 +868,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Microplate ELISA Reader',
     },
     category: 'Spectroscopy',
-    imageUrl: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: LAB_MEDIA.elisaReader,
     imageAlt: 'High-throughput 96-well microplate absorbance ELISA reader with robotic tray carrier',
     modelDesignation: 'Multi-Mode 96/384-Well Absorbance Microplate Reader',
     workingPrincipleSummary: {
@@ -946,7 +948,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Fluorescence & Confocal Microscope',
     },
     category: 'Microscopy & Imaging',
-    imageUrl: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: LAB_MEDIA.fluorescenceMicroscope,
     imageAlt: 'Inverted research epifluorescence microscope with digital imaging camera and multi-color laser lines',
     modelDesignation: 'Inverted Research Epifluorescence Microscope with sCMOS Camera',
     workingPrincipleSummary: {
@@ -1026,7 +1028,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Electron Microscope (TEM / SEM)',
     },
     category: 'Microscopy & Imaging',
-    imageUrl: 'https://images.unsplash.com/photo-1507668077129-56e32842fceb?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: LAB_MEDIA.electronMicroscope,
     imageAlt: 'High-voltage field-emission Transmission Electron Microscope (TEM) column in research facility',
     modelDesignation: '200 kV Field Emission Gun (FEG) Cryo-TEM & Analytical SEM',
     workingPrincipleSummary: {
@@ -1106,7 +1108,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Stirred Tank Bioreactor (Fermenter)',
     },
     category: 'Bioprocess & Advanced',
-    imageUrl: 'https://images.unsplash.com/photo-1581093458791-9f3c3900df4b?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: LAB_MEDIA.bioreactorSuite,
     imageAlt: 'Stainless steel automated stirred-tank pilot fermenter with Rushton impellers and sensors',
     modelDesignation: 'Benchtop-to-Pilot Autoclavable Stirred Tank Bioreactor (5–10 L)',
     workingPrincipleSummary: {
@@ -1186,7 +1188,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'CO2 Incubator (Cell Culture)',
     },
     category: 'Sterilization & Culture',
-    imageUrl: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: LAB_MEDIA.co2Incubator,
     imageAlt: 'Mammalian cell culture CO2 incubator with stainless steel chamber and infrared sensor',
     modelDesignation: 'Direct-Heat / Water-Jacketed CO2 Cell Culture Incubator (150–200 L)',
     workingPrincipleSummary: {
@@ -1266,7 +1268,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Rotational Rheometer',
     },
     category: 'Bioprocess & Advanced',
-    imageUrl: 'https://images.unsplash.com/photo-1581093458791-9f3c3900df4b?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: '',
     imageAlt: 'Precision air-bearing research rotational and oscillatory rheometer with cone-and-plate geometry',
     modelDesignation: 'Air-Bearing Stress-Controlled Research Rheometer',
     workingPrincipleSummary: {
@@ -1346,7 +1348,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: '3D Bioprinter',
     },
     category: 'Bioprocess & Advanced',
-    imageUrl: 'https://images.unsplash.com/photo-1581093458791-9f3c3900df4b?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: '',
     imageAlt: 'High-precision multi-head pneumatic extrusion 3D bioprinter in tissue engineering laboratory',
     modelDesignation: 'Multi-Head Pneumatic / Mechanical Micro-Extrusion Bioprinter',
     workingPrincipleSummary: {
@@ -1426,7 +1428,7 @@ export const LAB_INSTRUMENTS_DATA: DetailedLabInstrument[] = [
       hinglish: 'Circular Dichroism (CD) Spectrometer',
     },
     category: 'Spectroscopy',
-    imageUrl: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80',
+    imageUrl: '',
     imageAlt: 'High-end Circular Dichroism Spectropolarimeter with continuous nitrogen gas purge manifold',
     modelDesignation: 'Far-UV & Near-UV Research CD Spectropolarimeter (163–900 nm)',
     workingPrincipleSummary: {

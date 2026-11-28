@@ -152,7 +152,17 @@ export interface ArticleItem {
 
 export interface OpportunityItem {
   id: string;
-  type: 'job' | 'internship' | 'scholarship' | 'admission' | 'research' | 'fellowship';
+  type:
+    | 'job'
+    | 'internship'
+    | 'scholarship'
+    | 'admission'
+    | 'research'
+    | 'fellowship'
+    | 'conference'
+    | 'workshop'
+    | 'award'
+    | 'event';
   title: string;
   organization: string;
   description: string;
@@ -185,6 +195,7 @@ export interface ExaminationConfig {
   durationMinutes: number;
   markingScheme: string;
   importantDatesText: string;
+  applicationDeadline?: string; // Optional YYYY-MM-DD explicit deadline for AI countdown monitoring
   verificationDate: string;
   masteryDestinationUrl: string;
   masteryActive: boolean;
@@ -239,6 +250,12 @@ export interface WebsitePopup {
   showCancelButton: boolean;
   cancelButtonText?: string;
   buttons: PopupButton[];
+  targetRoutes?: string[]; // Route prefixes where popup may render (empty/undefined = global)
+  excludeHome?: boolean; // Strictly block rendering on '/' Home page
+  fieldCategory?: string; // e.g. 'Exams', 'Jobs', 'Internships', 'Admissions', 'Scholarships', 'Conferences, Workshops & Awards'
+  deadlineDate?: string; // YYYY-MM-DD deadline being alerted
+  sourceEntityKey?: string; // Deterministic source identifier e.g. 'opp:opp-01'
+  isAiDeadlineAlert?: boolean; // Managed automatically by AI Deadline Monitor
   createdAt: string;
   updatedAt: string;
 }
@@ -454,6 +471,7 @@ export interface DataStore {
   aiWeeklyDispatches: WeeklyDispatchDraft[];
   aiActivityLogs: AiActivityLog[];
   aiTaskCheckpoints: TaskCheckpoint[];
+  dismissedDeadlinePopupKeys?: string[];
 }
 
 // Initial Super Admin credentials
@@ -812,6 +830,7 @@ function createDefaultStore(): DataStore {
       },
     ],
     aiTaskCheckpoints: [],
+    dismissedDeadlinePopupKeys: [],
   };
 }
 
@@ -882,6 +901,9 @@ class Database {
           aiWeeklyDispatches: Array.isArray(parsed.aiWeeklyDispatches) ? parsed.aiWeeklyDispatches : [],
           aiActivityLogs: Array.isArray(parsed.aiActivityLogs) ? parsed.aiActivityLogs : defaults.aiActivityLogs,
           aiTaskCheckpoints: Array.isArray(parsed.aiTaskCheckpoints) ? parsed.aiTaskCheckpoints : [],
+          dismissedDeadlinePopupKeys: Array.isArray(parsed.dismissedDeadlinePopupKeys)
+            ? parsed.dismissedDeadlinePopupKeys
+            : [],
         };
 
         // Auto-migrate deprecated or unavailable AI model names to working models
