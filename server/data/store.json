@@ -9,7 +9,7 @@
       "isInitialSetupPending": false,
       "createdAt": "2026-11-02T14:04:11.677Z",
       "failedLoginAttempts": 0,
-      "lastLoginAt": "2026-11-09T14:02:29.122Z"
+      "lastLoginAt": "2026-11-28T13:19:57.291Z"
     }
   ],
   "adminSessions": [
@@ -154,6 +154,118 @@
       "userId": "usr-superadmin-01",
       "createdAt": "2026-11-09T14:02:29.122Z",
       "expiresAt": "2026-11-10T14:02:29.122Z",
+      "ip": "127.0.0.1",
+      "userAgent": "node"
+    },
+    {
+      "token": "5e2f10a4dbe4a37b2b54840458ab9753002249b066ecea03553837b98142bcb4",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T12:58:00.663Z",
+      "expiresAt": "2026-11-29T12:58:00.663Z",
+      "ip": "127.0.0.1",
+      "userAgent": "node"
+    },
+    {
+      "token": "27f1dc4a2b697d1c1bc66cd089917b0b21ce62736f86ad640b877e3ba7414465",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T12:58:34.231Z",
+      "expiresAt": "2026-11-29T12:58:34.231Z",
+      "ip": "127.0.0.1",
+      "userAgent": "node"
+    },
+    {
+      "token": "ff2b3fe9ecf1f0969a86df0c1075c2eb4800300ac4451597681d187f6c14e7ac",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T13:00:58.464Z",
+      "expiresAt": "2026-11-29T13:00:58.464Z",
+      "ip": "127.0.0.1",
+      "userAgent": "node"
+    },
+    {
+      "token": "597a0f3255e3790ad1161ea8810ed8a33f82fa3237dbab8c95a85d4edd9a803f",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T13:01:35.720Z",
+      "expiresAt": "2026-11-29T13:01:35.720Z",
+      "ip": "127.0.0.1",
+      "userAgent": "node"
+    },
+    {
+      "token": "db662fb9ffedd6d4ad89a6edaf3ce98134f0432fe08e4e1c574c7d42912c4ac7",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T13:02:06.785Z",
+      "expiresAt": "2026-11-29T13:02:06.785Z",
+      "ip": "127.0.0.1",
+      "userAgent": "node"
+    },
+    {
+      "token": "35167891b7177422fae85fdc2257643b80f872af4addef2d556d1a2e8833b335",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T13:02:24.724Z",
+      "expiresAt": "2026-11-29T13:02:24.724Z",
+      "ip": "127.0.0.1",
+      "userAgent": "node"
+    },
+    {
+      "token": "d7227969e3ee3beae65b5a9fccc4ac3db1bafabfd1eb3f91aebebca9a6520544",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T13:04:53.911Z",
+      "expiresAt": "2026-11-29T13:04:53.911Z",
+      "ip": "127.0.0.1",
+      "userAgent": "node"
+    },
+    {
+      "token": "64a4ba1914ce39869745a70f031cc75727c005d00eacb95bd09c1b76d6e8d35e",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T13:05:16.095Z",
+      "expiresAt": "2026-11-29T13:05:16.095Z",
+      "ip": "127.0.0.1",
+      "userAgent": "node"
+    },
+    {
+      "token": "7e87d84c0757f7bbf468e52c3902a0e30ccedab8c04a687c3fa0c60420bf1e82",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T13:05:42.922Z",
+      "expiresAt": "2026-11-29T13:05:42.922Z",
+      "ip": "127.0.0.1",
+      "userAgent": "node"
+    },
+    {
+      "token": "5d6e95f3c13b173ee14f412c8004ce4b8844388f98402f220b13866debe6a599",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T13:06:33.638Z",
+      "expiresAt": "2026-11-29T13:06:33.638Z",
+      "ip": "127.0.0.1",
+      "userAgent": "node"
+    },
+    {
+      "token": "9db9ccd1d37859ed7ab3f5589f38a28f0439dd594cfea7d8a7c037dc46458aa2",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T13:07:01.889Z",
+      "expiresAt": "2026-11-29T13:07:01.889Z",
+      "ip": "127.0.0.1",
+      "userAgent": "node"
+    },
+    {
+      "token": "bc4e8a0f684c5a45b76d87932bfbc7142fa3af0f3606f58e5bded7e960fe68db",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T13:17:08.711Z",
+      "expiresAt": "2026-11-29T13:17:08.711Z",
+      "ip": "223.188.120.242",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+    },
+    {
+      "token": "a1cadacedcfc9cef25b15fba6f7362ecda12c28047082c80d235c9c56b8b8a88",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T13:18:37.397Z",
+      "expiresAt": "2026-11-29T13:18:37.397Z",
+      "ip": "127.0.0.1",
+      "userAgent": "node"
+    },
+    {
+      "token": "d7252edbf528d20fe71f59430eef0fee920f67f8a36f5a180dd64c0b86ce6685",
+      "userId": "usr-superadmin-01",
+      "createdAt": "2026-11-28T13:19:57.291Z",
+      "expiresAt": "2026-11-29T13:19:57.291Z",
       "ip": "127.0.0.1",
       "userAgent": "node"
     }
@@ -1108,6 +1220,408 @@
     }
   ],
   "auditLogs": [
+    {
+      "id": "log-1795871997291-umnn",
+      "timestamp": "2026-11-28T13:19:57.291Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_SUCCESSFUL_WITH_2FA",
+      "resource": "AUTH",
+      "details": {
+        "verificationType": "SECRET_CODE_VERIFIED",
+        "userAgent": "node"
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795871997258-icw4",
+      "timestamp": "2026-11-28T13:19:57.258Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_STEP1_VERIFIED",
+      "resource": "AUTH",
+      "details": {
+        "message": "Password verified. 2FA Secret Key / OTP prompt initiated."
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795871917397-9f71",
+      "timestamp": "2026-11-28T13:18:37.397Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_SUCCESSFUL_WITH_2FA",
+      "resource": "AUTH",
+      "details": {
+        "verificationType": "SECRET_CODE_VERIFIED",
+        "userAgent": "node"
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795871917369-04q7",
+      "timestamp": "2026-11-28T13:18:37.369Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_STEP1_VERIFIED",
+      "resource": "AUTH",
+      "details": {
+        "message": "Password verified. 2FA Secret Key / OTP prompt initiated."
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795871831178-x2og",
+      "timestamp": "2026-11-28T13:17:11.178Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "AI_CONFIG_UPDATED",
+      "resource": "AI_ENGINE",
+      "details": {
+        "operatingMode": "review_mode"
+      }
+    },
+    {
+      "id": "log-1795871828712-9nwj",
+      "timestamp": "2026-11-28T13:17:08.712Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "AI_CONFIG_UPDATED",
+      "resource": "AI_ENGINE",
+      "details": {
+        "operatingMode": "review_mode"
+      }
+    },
+    {
+      "id": "log-1795871221889-715k",
+      "timestamp": "2026-11-28T13:07:01.889Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_SUCCESSFUL_WITH_2FA",
+      "resource": "AUTH",
+      "details": {
+        "verificationType": "SECRET_CODE_VERIFIED",
+        "userAgent": "node"
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795871221875-pga1",
+      "timestamp": "2026-11-28T13:07:01.875Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_STEP1_VERIFIED",
+      "resource": "AUTH",
+      "details": {
+        "message": "Password verified. 2FA Secret Key / OTP prompt initiated."
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795871193643-cx10",
+      "timestamp": "2026-11-28T13:06:33.643Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "AI_CONFIG_UPDATED",
+      "resource": "AI_ENGINE",
+      "details": {
+        "operatingMode": "research_only"
+      }
+    },
+    {
+      "id": "log-1795871193638-oklg",
+      "timestamp": "2026-11-28T13:06:33.638Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_SUCCESSFUL_WITH_2FA",
+      "resource": "AUTH",
+      "details": {
+        "verificationType": "SECRET_CODE_VERIFIED",
+        "userAgent": "node"
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795871193613-rw5q",
+      "timestamp": "2026-11-28T13:06:33.613Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_STEP1_VERIFIED",
+      "resource": "AUTH",
+      "details": {
+        "message": "Password verified. 2FA Secret Key / OTP prompt initiated."
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795871142922-5bvb",
+      "timestamp": "2026-11-28T13:05:42.922Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_SUCCESSFUL_WITH_2FA",
+      "resource": "AUTH",
+      "details": {
+        "verificationType": "SECRET_CODE_VERIFIED",
+        "userAgent": "node"
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795871142906-9561",
+      "timestamp": "2026-11-28T13:05:42.906Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_STEP1_VERIFIED",
+      "resource": "AUTH",
+      "details": {
+        "message": "Password verified. 2FA Secret Key / OTP prompt initiated."
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795871116095-ypok",
+      "timestamp": "2026-11-28T13:05:16.095Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_SUCCESSFUL_WITH_2FA",
+      "resource": "AUTH",
+      "details": {
+        "verificationType": "SECRET_CODE_VERIFIED",
+        "userAgent": "node"
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795871116068-fmqg",
+      "timestamp": "2026-11-28T13:05:16.068Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_STEP1_VERIFIED",
+      "resource": "AUTH",
+      "details": {
+        "message": "Password verified. 2FA Secret Key / OTP prompt initiated."
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795871093911-8mm7",
+      "timestamp": "2026-11-28T13:04:53.911Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_SUCCESSFUL_WITH_2FA",
+      "resource": "AUTH",
+      "details": {
+        "verificationType": "SECRET_CODE_VERIFIED",
+        "userAgent": "node"
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795871093888-nzta",
+      "timestamp": "2026-11-28T13:04:53.888Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_STEP1_VERIFIED",
+      "resource": "AUTH",
+      "details": {
+        "message": "Password verified. 2FA Secret Key / OTP prompt initiated."
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795870944729-ajeh",
+      "timestamp": "2026-11-28T13:02:24.729Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "AI_CONFIG_UPDATED",
+      "resource": "AI_ENGINE",
+      "details": {
+        "operatingMode": "research_only"
+      }
+    },
+    {
+      "id": "log-1795870944724-lyo1",
+      "timestamp": "2026-11-28T13:02:24.724Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_SUCCESSFUL_WITH_2FA",
+      "resource": "AUTH",
+      "details": {
+        "verificationType": "SECRET_CODE_VERIFIED",
+        "userAgent": "node"
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795870944711-37or",
+      "timestamp": "2026-11-28T13:02:24.711Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_STEP1_VERIFIED",
+      "resource": "AUTH",
+      "details": {
+        "message": "Password verified. 2FA Secret Key / OTP prompt initiated."
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795870926790-dt9w",
+      "timestamp": "2026-11-28T13:02:06.790Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "AI_CONFIG_UPDATED",
+      "resource": "AI_ENGINE",
+      "details": {
+        "operatingMode": "research_only"
+      }
+    },
+    {
+      "id": "log-1795870926785-6qit",
+      "timestamp": "2026-11-28T13:02:06.785Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_SUCCESSFUL_WITH_2FA",
+      "resource": "AUTH",
+      "details": {
+        "verificationType": "SECRET_CODE_VERIFIED",
+        "userAgent": "node"
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795870926770-b8s9",
+      "timestamp": "2026-11-28T13:02:06.770Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_STEP1_VERIFIED",
+      "resource": "AUTH",
+      "details": {
+        "message": "Password verified. 2FA Secret Key / OTP prompt initiated."
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795870898994-80wo",
+      "timestamp": "2026-11-28T13:01:38.994Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "AI_CONFIG_UPDATED",
+      "resource": "AI_ENGINE",
+      "details": {
+        "operatingMode": "research_only"
+      }
+    },
+    {
+      "id": "log-1795870895720-ey7t",
+      "timestamp": "2026-11-28T13:01:35.720Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_SUCCESSFUL_WITH_2FA",
+      "resource": "AUTH",
+      "details": {
+        "verificationType": "SECRET_CODE_VERIFIED",
+        "userAgent": "node"
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795870895706-zn7m",
+      "timestamp": "2026-11-28T13:01:35.706Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_STEP1_VERIFIED",
+      "resource": "AUTH",
+      "details": {
+        "message": "Password verified. 2FA Secret Key / OTP prompt initiated."
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795870858469-83en",
+      "timestamp": "2026-11-28T13:00:58.469Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "AI_CONFIG_UPDATED",
+      "resource": "AI_ENGINE",
+      "details": {
+        "operatingMode": "research_only"
+      }
+    },
+    {
+      "id": "log-1795870858464-wrso",
+      "timestamp": "2026-11-28T13:00:58.464Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_SUCCESSFUL_WITH_2FA",
+      "resource": "AUTH",
+      "details": {
+        "verificationType": "SECRET_CODE_VERIFIED",
+        "userAgent": "node"
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795870858448-lb8k",
+      "timestamp": "2026-11-28T13:00:58.448Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_STEP1_VERIFIED",
+      "resource": "AUTH",
+      "details": {
+        "message": "Password verified. 2FA Secret Key / OTP prompt initiated."
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795870714231-2k61",
+      "timestamp": "2026-11-28T12:58:34.231Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_SUCCESSFUL_WITH_2FA",
+      "resource": "AUTH",
+      "details": {
+        "verificationType": "SECRET_CODE_VERIFIED",
+        "userAgent": "node"
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795870714217-7byr",
+      "timestamp": "2026-11-28T12:58:34.217Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_STEP1_VERIFIED",
+      "resource": "AUTH",
+      "details": {
+        "message": "Password verified. 2FA Secret Key / OTP prompt initiated."
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795870680663-zh2t",
+      "timestamp": "2026-11-28T12:58:00.663Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_SUCCESSFUL_WITH_2FA",
+      "resource": "AUTH",
+      "details": {
+        "verificationType": "SECRET_CODE_VERIFIED",
+        "userAgent": "node"
+      },
+      "ip": "127.0.0.1"
+    },
+    {
+      "id": "log-1795870680647-si0e",
+      "timestamp": "2026-11-28T12:58:00.647Z",
+      "actorEmail": "charanjaydeep712@gmail.com",
+      "actorRole": "superadmin",
+      "action": "LOGIN_STEP1_VERIFIED",
+      "resource": "AUTH",
+      "details": {
+        "message": "Password verified. 2FA Secret Key / OTP prompt initiated."
+      },
+      "ip": "127.0.0.1"
+    },
     {
       "id": "log-1794232949142-vflj",
       "timestamp": "2026-11-09T14:02:29.142Z",
@@ -2131,39 +2645,39 @@
     "footerNotice": "Public education portal. Grounded in official gazettes, NTA/DBT bulletins, and peer-reviewed reference texts (Lehninger, Alberts, Lodish, Brock)."
   },
   "aiConfig": {
-    "operatingMode": "research_only",
-    "activeProvider": "gemini",
+    "operatingMode": "review_mode",
+    "activeProvider": "openrouter",
     "providerPriorities": [
       "gemini",
-      "groq",
       "openrouter",
+      "groq",
       "ollama_gemma",
       "ollama_qwen"
     ],
     "providerSettings": {
       "gemini": {
         "enabled": true,
-        "model": "gemini-3.8-flash",
+        "model": "gemini-3.1-flash-lite",
         "priorityOrder": 1,
-        "statusNote": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}",
-        "isOperational": false,
-        "lastTestedAt": "2026-11-08T01:52:33.728Z"
+        "statusNote": "Gemini API is operational (gemini-3.1-flash-lite, Latency: 1596ms)",
+        "isOperational": true,
+        "lastTestedAt": "2026-11-28T13:19:59.378Z"
       },
       "groq": {
         "enabled": true,
-        "model": "llama-3.3-70b-versatile",
+        "model": "qwen/qwen3.8-27b",
         "priorityOrder": 2,
-        "statusNote": "Groq error: The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.",
-        "isOperational": false,
-        "lastTestedAt": "2026-11-08T01:52:33.728Z"
+        "statusNote": "Groq API is operational (Latency: 635ms)",
+        "isOperational": true,
+        "lastTestedAt": "2026-11-28T13:19:59.378Z"
       },
       "openrouter": {
         "enabled": true,
-        "model": "meta-llama/llama-3.3-70b-instruct:free",
+        "model": "openrouter/free",
         "priorityOrder": 3,
-        "statusNote": "OpenRouter error: This model is unavailable for free. The paid version is available now - use this slug instead: meta-llama/llama-3.3-70b-instruct",
-        "isOperational": false,
-        "lastTestedAt": "2026-11-08T01:52:33.728Z"
+        "statusNote": "OpenRouter free tier operational (Latency: 2019ms)",
+        "isOperational": true,
+        "lastTestedAt": "2026-11-28T13:19:59.378Z"
       },
       "ollama_gemma": {
         "enabled": true,
@@ -2171,7 +2685,7 @@
         "priorityOrder": 4,
         "statusNote": "Local Ollama is offline or unreachable at http://localhost:11434. (Expected if running in cloud container or local daemon is stopped).",
         "isOperational": false,
-        "lastTestedAt": "2026-11-08T01:52:33.728Z"
+        "lastTestedAt": "2026-11-28T13:19:59.379Z"
       },
       "ollama_qwen": {
         "enabled": true,
@@ -2179,12 +2693,12 @@
         "priorityOrder": 5,
         "statusNote": "Local Ollama is offline or unreachable at http://localhost:11434. (Expected if running in cloud container or local daemon is stopped).",
         "isOperational": false,
-        "lastTestedAt": "2026-11-08T01:52:33.728Z"
+        "lastTestedAt": "2026-11-28T13:19:59.379Z"
       }
     },
     "monthlyBudgetINR": 0,
-    "monthlyUsageRequests": 0,
-    "monthlyTokensUsed": 0,
+    "monthlyUsageRequests": 5,
+    "monthlyTokensUsed": 5881,
     "lastUsageResetMonth": "2026-11",
     "tavilyEnabled": false,
     "ollamaBaseUrl": "http://localhost:11434",
@@ -2277,6 +2791,140 @@
     }
   ],
   "aiActivityLogs": [
+    {
+      "id": "ai-log-1795871999537-nlbu",
+      "timestamp": "2026-11-28T13:19:59.537Z",
+      "providerUsed": "gemini",
+      "action": "PROVIDER_FAILOVER_TRIGGERED",
+      "taskType": "FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "providerFailed": "gemini",
+        "reason": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]}]}}",
+        "isRateLimit": true,
+        "isAuthError": false,
+        "cooldownSeconds": 60,
+        "consecutiveErrors": 1
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1795871240643-65f2",
+      "timestamp": "2026-11-28T13:07:20.643Z",
+      "providerUsed": "openrouter",
+      "action": "RESEARCH_CYCLE_COMPLETED",
+      "taskType": "DISCOVERY",
+      "sourcesChecked": [
+        "https://nta.ac.in/Download/Notice/Notice_20260411114259.pdf",
+        "https://rcb.res.in/DBTPG",
+        "https://nta.ac.in/Download/Notice/Notice_20260525132221.pdf",
+        "https://nta.ac.in/Download/Notice/Notice_20260319194521.pdf",
+        "https://rcb.res.in/files/2026-03/eligibility-criteria-and-list-of-participating-institutes-in-gat-b-2026.pdf",
+        "https://nta.ac.in/Download/Notice/Notice_20250203220635.pdf"
+      ],
+      "recordsFound": 0,
+      "status": "success",
+      "details": {
+        "queryTopic": "GAT-B 2026 NTA official biotechnology exam notification",
+        "newRecordsAdded": 0,
+        "mode": "research_only"
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1795871221897-oqgi",
+      "timestamp": "2026-11-28T13:07:01.897Z",
+      "providerUsed": "system",
+      "action": "RESEARCH_CYCLE_STARTED",
+      "taskType": "DISCOVERY",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "success",
+      "details": {
+        "queryTopic": "GAT-B 2026 NTA official biotechnology exam notification",
+        "category": "exam",
+        "operatingMode": "research_only"
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1795871197655-ga1c",
+      "timestamp": "2026-11-28T13:06:37.655Z",
+      "providerUsed": "gemini",
+      "action": "PROVIDER_FAILOVER_TRIGGERED",
+      "taskType": "FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "providerFailed": "gemini",
+        "reason": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]}]}}",
+        "isRateLimit": true,
+        "isAuthError": false,
+        "cooldownSeconds": 60,
+        "consecutiveErrors": 1
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1795871173070-us7y",
+      "timestamp": "2026-11-28T13:06:13.070Z",
+      "providerUsed": "groq",
+      "action": "PROVIDER_FAILOVER_TRIGGERED",
+      "taskType": "FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "providerFailed": "groq",
+        "reason": "Groq request failed: The model `llama-3.1-8b-instant` does not exist or you do not have access to it.",
+        "isRateLimit": false,
+        "isAuthError": false,
+        "cooldownSeconds": 30,
+        "consecutiveErrors": 2
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1795871127618-3ij4",
+      "timestamp": "2026-11-28T13:05:27.618Z",
+      "providerUsed": "groq",
+      "action": "PROVIDER_FAILOVER_TRIGGERED",
+      "taskType": "FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "providerFailed": "groq",
+        "reason": "Groq request failed: The model `llama-3.1-8b-instant` does not exist or you do not have access to it.",
+        "isRateLimit": false,
+        "isAuthError": false,
+        "cooldownSeconds": 30,
+        "consecutiveErrors": 1
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1795871127505-xonw",
+      "timestamp": "2026-11-28T13:05:27.505Z",
+      "providerUsed": "gemini",
+      "action": "PROVIDER_FAILOVER_TRIGGERED",
+      "taskType": "FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "providerFailed": "gemini",
+        "reason": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]}]}}",
+        "isRateLimit": true,
+        "isAuthError": false,
+        "cooldownSeconds": 60,
+        "consecutiveErrors": 1
+      },
+      "costINR": 0
+    },
     {
       "id": "ai-log-1793786387004-reje",
       "timestamp": "2026-11-04T09:59:47.004Z",

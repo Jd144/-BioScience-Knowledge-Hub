@@ -3,7 +3,6 @@ import express4 from "express";
 import path3 from "path";
 import { fileURLToPath as fileURLToPath3 } from "url";
 import dotenv from "dotenv";
-import { GoogleGenAI as GoogleGenAI2 } from "@google/genai";
 
 // server/adminRoutes.ts
 import express from "express";
@@ -1052,25 +1051,25 @@ function createDefaultStore() {
       operatingMode: "research_only",
       // Default to research-only mode as required
       activeProvider: "gemini",
-      providerPriorities: ["gemini", "groq", "openrouter", "ollama_gemma", "ollama_qwen"],
+      providerPriorities: ["gemini", "openrouter", "groq", "ollama_gemma", "ollama_qwen"],
       providerSettings: {
         gemini: {
           enabled: true,
-          model: "gemini-3.8-flash",
+          model: "gemini-3.1-flash-lite",
           priorityOrder: 1,
           statusNote: "Primary cloud AI (Google GenAI Free Tier)"
         },
         groq: {
           enabled: true,
-          model: "llama-3.3-70b-versatile",
-          priorityOrder: 2,
+          model: "llama-3.1-8b-instant",
+          priorityOrder: 3,
           statusNote: "Secondary fast inference provider"
         },
         openrouter: {
           enabled: true,
-          model: "meta-llama/llama-3.3-70b-instruct:free",
-          priorityOrder: 3,
-          statusNote: "Third provider, strictly free models only"
+          model: "openrouter/free",
+          priorityOrder: 2,
+          statusNote: "Automatic free-tier model router (\u20B90 policy)"
         },
         ollama_gemma: {
           enabled: true,
@@ -1178,6 +1177,18 @@ var Database = class {
           aiActivityLogs: Array.isArray(parsed.aiActivityLogs) ? parsed.aiActivityLogs : defaults.aiActivityLogs,
           aiTaskCheckpoints: Array.isArray(parsed.aiTaskCheckpoints) ? parsed.aiTaskCheckpoints : []
         };
+        const ps = merged.aiConfig?.providerSettings;
+        if (ps) {
+          if (ps.gemini && (!ps.gemini.model || ps.gemini.model === "gemini-3.8-flash")) {
+            ps.gemini.model = "gemini-3.1-flash-lite";
+          }
+          if (ps.groq && (!ps.groq.model || ps.groq.model === "llama-3.3-70b-versatile")) {
+            ps.groq.model = "llama-3.1-8b-instant";
+          }
+          if (ps.openrouter && (!ps.openrouter.model || ps.openrouter.model === "meta-llama/llama-3.3-70b-instruct:free" || ps.openrouter.model === "google/gemma-4-31b-it:free")) {
+            ps.openrouter.model = "openrouter/free";
+          }
+        }
         if (isServerless && pathToRead !== STORE_PATH) {
           this.saveImmediate(merged);
         }
@@ -2580,11 +2591,16 @@ import { GoogleGenAI } from "@google/genai";
 var GeminiProvider = class {
   constructor() {
     this.client = null;
-    this.defaultModel = "gemini-2.5-flash";
+    this.defaultModel = "gemini-3.1-flash-lite";
+    this.fallbackModels = ["gemini-3.1-flash-lite", "gemini-4-hydrogen"];
     this.initClient();
   }
+  getApiKey() {
+    const key = process.env.GEMINI_API_KEY || process.env.API_KEY;
+    return key && key.trim().length > 0 ? key.trim() : void 0;
+  }
   initClient() {
-    const key = process.env.GEMINI_API_KEY;
+    const key = this.getApiKey();
     if (key) {
       try {
         this.client = new GoogleGenAI({
@@ -2604,7 +2620,11 @@ var GeminiProvider = class {
     }
   }
   isConfigured() {
-    return Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim().length > 0);
+    return Boolean(this.getApiKey());
+  }
+  getModelsToTry(preferred) {
+    const list = [preferred, ...this.fallbackModels].filter(Boolean);
+    return Array.from(new Set(list));
   }
   async checkHealth(modelName = this.defaultModel) {
     if (!this.isConfigured()) {
@@ -2617,34 +2637,49 @@ var GeminiProvider = class {
       };
     }
     const start = Date.now();
-    try {
-      if (!this.client) this.initClient();
-      if (!this.client) throw new Error("Failed to instantiate Google GenAI client");
-      const response = await this.client.models.generateContent({
-        model: modelName,
-        contents: 'Respond with the word "READY" if you are operational for scientific research.'
-      });
-      const latencyMs = Date.now() - start;
-      const text = response.text || "";
-      return {
-        provider: "gemini",
-        configured: true,
-        operational: text.length > 0,
-        latencyMs,
-        model: modelName,
-        message: `Gemini API is operational (Latency: ${latencyMs}ms)`
-      };
-    } catch (err) {
+    let lastErr = null;
+    if (!this.client) this.initClient();
+    if (!this.client) {
       return {
         provider: "gemini",
         configured: true,
         operational: false,
         latencyMs: Date.now() - start,
         model: modelName,
-        message: err.message || "Gemini connectivity failed.",
-        error: String(err)
+        message: "Failed to instantiate Google GenAI client"
       };
     }
+    for (const candidate of this.getModelsToTry(modelName)) {
+      try {
+        const response = await this.client.models.generateContent({
+          model: candidate,
+          contents: 'Respond with the word "READY" if you are operational for scientific research.'
+        });
+        const latencyMs = Date.now() - start;
+        const text = response.text || "";
+        if (text.length > 0) {
+          return {
+            provider: "gemini",
+            configured: true,
+            operational: true,
+            latencyMs,
+            model: candidate,
+            message: `Gemini API is operational (${candidate}, Latency: ${latencyMs}ms)`
+          };
+        }
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    return {
+      provider: "gemini",
+      configured: true,
+      operational: false,
+      latencyMs: Date.now() - start,
+      model: modelName,
+      message: lastErr?.message || "Gemini connectivity failed.",
+      error: String(lastErr || "Unknown error")
+    };
   }
   async execute(request, modelName = this.defaultModel, enableSearchGrounding = false) {
     if (!this.isConfigured()) {
@@ -2662,48 +2697,110 @@ var GeminiProvider = class {
     if (enableSearchGrounding) {
       config.tools = [{ googleSearch: {} }];
     }
-    const response = await this.client.models.generateContent({
-      model: modelName,
-      contents: request.userPrompt,
-      config
-    });
-    const text = response.text || "";
-    const durationMs = Date.now() - start;
-    const rawChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
-    const sources = rawChunks.map((chunk) => ({
-      title: chunk.web?.title || "Official Reference",
-      url: chunk.web?.uri || ""
-    })).filter((s) => Boolean(s.url));
-    return {
-      text,
-      provider: "gemini",
-      model: modelName,
-      sources,
-      durationMs
-    };
+    let lastErr = null;
+    for (const candidate of this.getModelsToTry(modelName)) {
+      try {
+        const response = await this.client.models.generateContent({
+          model: candidate,
+          contents: request.userPrompt,
+          config
+        });
+        const text = response.text || "";
+        const durationMs = Date.now() - start;
+        const rawChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+        const sources = rawChunks.map((chunk) => ({
+          title: chunk.web?.title || "Official Reference",
+          url: chunk.web?.uri || ""
+        })).filter((s) => Boolean(s.url));
+        return {
+          text,
+          provider: "gemini",
+          model: candidate,
+          sources,
+          durationMs
+        };
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error("Gemini execution failed across candidate models.");
   }
 };
 
 // server/ai/providers/groqProvider.ts
 var GroqProvider = class {
   constructor() {
-    this.defaultModel = "llama-3.3-70b-versatile";
+    this.defaultModel = "llama-3.1-8b-instant";
     this.endpoint = "https://api.groq.com/openai/v1/chat/completions";
+    this.modelsEndpoint = "https://api.groq.com/openai/v1/models";
   }
   isConfigured() {
     return Boolean(process.env.GROQ_API_KEY && process.env.GROQ_API_KEY.trim().length > 0);
   }
-  async checkHealth(modelName = this.defaultModel) {
+  async fetchAvailableModels() {
     if (!this.isConfigured()) {
-      return {
-        provider: "groq",
-        configured: false,
-        operational: false,
-        model: modelName,
-        message: "GROQ_API_KEY is not set in environment."
-      };
+      return { chatModels: [], allModels: [], error: "GROQ_API_KEY is not set in environment." };
     }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8e3);
+    try {
+      const res = await fetch(this.modelsEndpoint, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${process.env.GROQ_API_KEY}`
+        },
+        signal: controller.signal
+      });
+      clearTimeout(timeout);
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        const errMsg = errJson?.error?.message || `HTTP ${res.status} ${res.statusText}`;
+        return { chatModels: [], allModels: [], status: res.status, error: errMsg };
+      }
+      const data = await res.json().catch(() => ({}));
+      const rawList = Array.isArray(data?.data) ? data.data : [];
+      const activeList = rawList.filter((m) => m && m.active !== false && typeof m.id === "string");
+      const allModels = activeList.map((m) => m.id);
+      const excludedPatterns = ["whisper", "tts", "orpheus", "playai", "guard", "safeguard", "prompt-guard"];
+      const chatModels = allModels.filter((id) => {
+        const lower = id.toLowerCase();
+        return !excludedPatterns.some((pat) => lower.includes(pat));
+      });
+      const preferenceOrder = [
+        "llama-3.3-70b-versatile",
+        "llama-3.1-8b-instant",
+        "meta-llama/",
+        "llama",
+        "qwen",
+        "openai/gpt-oss",
+        "gemma",
+        "deepseek",
+        "mixtral",
+        "moonshotai/"
+      ];
+      chatModels.sort((a, b) => {
+        const aLower = a.toLowerCase();
+        const bLower = b.toLowerCase();
+        const aRank = preferenceOrder.findIndex((p) => aLower.includes(p));
+        const bRank = preferenceOrder.findIndex((p) => bLower.includes(p));
+        const normA = aRank === -1 ? 999 : aRank;
+        const normB = bRank === -1 ? 999 : bRank;
+        return normA - normB;
+      });
+      return { chatModels, allModels, status: res.status };
+    } catch (err) {
+      clearTimeout(timeout);
+      return { chatModels: [], allModels: [], error: err?.message || "Failed to query Groq models." };
+    }
+  }
+  isModelAccessError(status, errMsg, errCode) {
+    const lower = (errMsg || "").toLowerCase();
+    return status === 404 || errCode === "model_not_found" || lower.includes("does not exist") || lower.includes("do not have access") || lower.includes("decommissioned");
+  }
+  async sendHealthProbe(modelName) {
     const start = Date.now();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8e3);
     try {
       const res = await fetch(this.endpoint, {
         method: "POST",
@@ -2715,49 +2812,118 @@ var GroqProvider = class {
           model: modelName,
           messages: [{ role: "user", content: 'Respond with the word "READY".' }],
           max_tokens: 10
-        })
+        }),
+        signal: controller.signal
       });
+      clearTimeout(timeout);
       const latencyMs = Date.now() - start;
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
-        const errMsg = errJson?.error?.message || `HTTP ${res.status} ${res.statusText}`;
         return {
-          provider: "groq",
-          configured: true,
-          operational: false,
+          ok: false,
+          status: res.status,
           latencyMs,
-          model: modelName,
-          message: `Groq error: ${errMsg}`,
-          error: errMsg
+          content: "",
+          errMsg: errJson?.error?.message || `HTTP ${res.status} ${res.statusText}`,
+          errCode: errJson?.error?.code
         };
       }
       const data = await res.json();
       const content = data.choices?.[0]?.message?.content || "";
+      return { ok: true, status: res.status, latencyMs, content };
+    } catch (err) {
+      clearTimeout(timeout);
+      return {
+        ok: false,
+        status: 0,
+        latencyMs: Date.now() - start,
+        content: "",
+        errMsg: err?.message || "Groq connectivity failed."
+      };
+    }
+  }
+  async checkHealth(modelName = this.defaultModel) {
+    if (!this.isConfigured()) {
+      return {
+        provider: "groq",
+        configured: false,
+        operational: false,
+        model: modelName,
+        message: "GROQ_API_KEY is not set in environment."
+      };
+    }
+    const probe = await this.sendHealthProbe(modelName);
+    if (probe.ok) {
       return {
         provider: "groq",
         configured: true,
-        operational: content.length > 0,
-        latencyMs,
+        operational: probe.content.length > 0,
+        latencyMs: probe.latencyMs,
         model: modelName,
-        message: `Groq API is operational (Latency: ${latencyMs}ms)`
+        message: `Groq API is operational (Latency: ${probe.latencyMs}ms)`
       };
-    } catch (err) {
+    }
+    if (this.isModelAccessError(probe.status, probe.errMsg || "", probe.errCode)) {
+      const available = await this.fetchAvailableModels();
+      if (available.error) {
+        return {
+          provider: "groq",
+          configured: true,
+          operational: false,
+          latencyMs: probe.latencyMs,
+          model: modelName,
+          message: `Groq API key/project error: ${available.error}`,
+          error: available.error
+        };
+      }
+      const candidate = available.chatModels.find((id) => id !== modelName) || available.chatModels[0];
+      if (candidate) {
+        const retryProbe = await this.sendHealthProbe(candidate);
+        if (retryProbe.ok && retryProbe.content.length > 0) {
+          return {
+            provider: "groq",
+            configured: true,
+            operational: true,
+            latencyMs: retryProbe.latencyMs,
+            model: candidate,
+            message: `Groq API is operational with ${candidate} (Latency: ${retryProbe.latencyMs}ms)`
+          };
+        }
+        return {
+          provider: "groq",
+          configured: true,
+          operational: false,
+          latencyMs: retryProbe.latencyMs,
+          model: candidate,
+          message: `Groq error (${candidate}): ${retryProbe.errMsg}`,
+          error: retryProbe.errMsg
+        };
+      }
+      const listSummary = available.allModels.length > 0 ? `Only non-chat models enabled: ${available.allModels.slice(0, 5).join(", ")}` : "No models enabled for this API key/project in Groq Console (Settings -> Limits / Models).";
       return {
         provider: "groq",
         configured: true,
         operational: false,
-        latencyMs: Date.now() - start,
+        latencyMs: probe.latencyMs,
         model: modelName,
-        message: err.message || "Groq connectivity failed.",
-        error: String(err)
+        message: `Groq error: ${probe.errMsg} \u2014 ${listSummary}`,
+        error: `${probe.errMsg} (${listSummary})`
       };
     }
+    return {
+      provider: "groq",
+      configured: true,
+      operational: false,
+      latencyMs: probe.latencyMs,
+      model: modelName,
+      message: `Groq error: ${probe.errMsg}`,
+      error: probe.errMsg
+    };
   }
-  async execute(request, modelName = this.defaultModel) {
-    if (!this.isConfigured()) {
-      throw new Error("GROQ_API_KEY not configured in environment variables.");
-    }
+  async sendCompletion(request, modelName) {
     const start = Date.now();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25e3);
     const messages = [
       { role: "system", content: request.systemPrompt },
       { role: "user", content: request.userPrompt }
@@ -2771,32 +2937,63 @@ var GroqProvider = class {
     if (request.responseMimeType === "application/json") {
       body.response_format = { type: "json_object" };
     }
-    const res = await fetch(this.endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.GROQ_API_KEY}`
-      },
-      body: JSON.stringify(body)
-    });
-    const durationMs = Date.now() - start;
-    if (!res.ok) {
-      const errJson = await res.json().catch(() => ({}));
-      const errMsg = errJson?.error?.message || `Groq API error HTTP ${res.status}`;
-      if (res.status === 429) {
-        throw new Error(`RATE_LIMIT: ${errMsg}`);
+    try {
+      const res = await fetch(this.endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.GROQ_API_KEY}`
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal
+      });
+      clearTimeout(timeout);
+      const durationMs = Date.now() - start;
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        return {
+          ok: false,
+          status: res.status,
+          durationMs,
+          errMsg: errJson?.error?.message || `Groq API error HTTP ${res.status}`,
+          errCode: errJson?.error?.code
+        };
       }
-      throw new Error(`Groq request failed: ${errMsg}`);
+      const data = await res.json();
+      return { ok: true, status: res.status, durationMs, data };
+    } catch (err) {
+      clearTimeout(timeout);
+      throw err;
     }
-    const data = await res.json();
-    const text = data.choices?.[0]?.message?.content || "";
-    const tokensUsed = data.usage?.total_tokens || 0;
+  }
+  async execute(request, modelName = this.defaultModel) {
+    if (!this.isConfigured()) {
+      throw new Error("GROQ_API_KEY not configured in environment variables.");
+    }
+    let activeModel = modelName;
+    let result = await this.sendCompletion(request, activeModel);
+    if (!result.ok && this.isModelAccessError(result.status, result.errMsg || "", result.errCode)) {
+      const available = await this.fetchAvailableModels();
+      const candidate = available.chatModels.find((id) => id !== activeModel) || available.chatModels[0];
+      if (candidate) {
+        activeModel = candidate;
+        result = await this.sendCompletion(request, activeModel);
+      }
+    }
+    if (!result.ok) {
+      if (result.status === 429) {
+        throw new Error(`RATE_LIMIT: ${result.errMsg}`);
+      }
+      throw new Error(`Groq request failed: ${result.errMsg}`);
+    }
+    const text = result.data?.choices?.[0]?.message?.content || "";
+    const tokensUsed = result.data?.usage?.total_tokens || 0;
     return {
       text,
       provider: "groq",
-      model: modelName,
+      model: activeModel,
       tokensUsed,
-      durationMs
+      durationMs: result.durationMs
     };
   }
 };
@@ -2804,15 +3001,15 @@ var GroqProvider = class {
 // server/ai/providers/openrouterProvider.ts
 var OpenRouterProvider = class {
   constructor() {
-    this.defaultModel = "meta-llama/llama-3.3-70b-instruct:free";
+    this.defaultModel = "openrouter/free";
     this.endpoint = "https://openrouter.ai/api/v1/chat/completions";
     // Strict list of allowed FREE-tier models to prevent any paid billing
     this.allowedFreeModels = [
-      "meta-llama/llama-3.3-70b-instruct:free",
-      "google/gemini-2.0-flash-exp:free",
-      "qwen/qwen-2.5-72b-instruct:free",
-      "mistralai/mistral-7b-instruct:free",
-      "meta-llama/llama-3.1-8b-instruct:free"
+      "google/gemma-4-31b-it:free",
+      "google/gemma-4-26b-a4b-it:free",
+      "nvidia/nemotron-3.5-lightning:free",
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "openrouter/free"
     ];
   }
   isConfigured() {
@@ -2837,6 +3034,8 @@ var OpenRouterProvider = class {
     }
     const safeModel = this.validateFreeModel(modelName);
     const start = Date.now();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8e3);
     try {
       const res = await fetch(this.endpoint, {
         method: "POST",
@@ -2849,9 +3048,11 @@ var OpenRouterProvider = class {
         body: JSON.stringify({
           model: safeModel,
           messages: [{ role: "user", content: 'Respond with the word "READY".' }],
-          max_tokens: 10
-        })
+          max_tokens: 50
+        }),
+        signal: controller.signal
       });
+      clearTimeout(timeout);
       const latencyMs = Date.now() - start;
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
@@ -2867,7 +3068,8 @@ var OpenRouterProvider = class {
         };
       }
       const data = await res.json();
-      const content = data.choices?.[0]?.message?.content || "";
+      const msg = data.choices?.[0]?.message;
+      const content = msg?.content || msg?.reasoning || "";
       return {
         provider: "openrouter",
         configured: true,
@@ -2877,6 +3079,7 @@ var OpenRouterProvider = class {
         message: `OpenRouter free tier operational (Latency: ${latencyMs}ms)`
       };
     } catch (err) {
+      clearTimeout(timeout);
       return {
         provider: "openrouter",
         configured: true,
@@ -2894,6 +3097,8 @@ var OpenRouterProvider = class {
     }
     const safeModel = this.validateFreeModel(modelName);
     const start = Date.now();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25e3);
     const messages = [
       { role: "system", content: request.systemPrompt },
       { role: "user", content: request.userPrompt }
@@ -2907,35 +3112,42 @@ var OpenRouterProvider = class {
     if (request.responseMimeType === "application/json") {
       body.response_format = { type: "json_object" };
     }
-    const res = await fetch(this.endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        "HTTP-Referer": "https://bioscienceknowledge-hub.vercel.app",
-        "X-Title": "BioScience Hub"
-      },
-      body: JSON.stringify(body)
-    });
-    const durationMs = Date.now() - start;
-    if (!res.ok) {
-      const errJson = await res.json().catch(() => ({}));
-      const errMsg = errJson?.error?.message || `OpenRouter API error HTTP ${res.status}`;
-      if (res.status === 429) {
-        throw new Error(`RATE_LIMIT: ${errMsg}`);
+    try {
+      const res = await fetch(this.endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+          "HTTP-Referer": "https://bioscienceknowledge-hub.vercel.app",
+          "X-Title": "BioScience Hub"
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal
+      });
+      clearTimeout(timeout);
+      const durationMs = Date.now() - start;
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        const errMsg = errJson?.error?.message || `OpenRouter API error HTTP ${res.status}`;
+        if (res.status === 429) {
+          throw new Error(`RATE_LIMIT: ${errMsg}`);
+        }
+        throw new Error(`OpenRouter request failed: ${errMsg}`);
       }
-      throw new Error(`OpenRouter request failed: ${errMsg}`);
+      const data = await res.json();
+      const text = data.choices?.[0]?.message?.content || "";
+      const tokensUsed = data.usage?.total_tokens || 0;
+      return {
+        text,
+        provider: "openrouter",
+        model: safeModel,
+        tokensUsed,
+        durationMs
+      };
+    } catch (err) {
+      clearTimeout(timeout);
+      throw err;
     }
-    const data = await res.json();
-    const text = data.choices?.[0]?.message?.content || "";
-    const tokensUsed = data.usage?.total_tokens || 0;
-    return {
-      text,
-      provider: "openrouter",
-      model: safeModel,
-      tokensUsed,
-      durationMs
-    };
   }
 };
 
@@ -3061,24 +3273,28 @@ var AiEngine = class {
   async getHealthReport() {
     const store = db.getData();
     const cfg = store.aiConfig;
-    const results = [];
-    const geminiStatus = await this.gemini.checkHealth(cfg.providerSettings.gemini?.model || "gemini-3.8-flash");
-    results.push(geminiStatus);
-    const groqStatus = await this.groq.checkHealth(cfg.providerSettings.groq?.model || "llama-3.3-70b-versatile");
-    results.push(groqStatus);
-    const openrouterStatus = await this.openrouter.checkHealth(cfg.providerSettings.openrouter?.model || "meta-llama/llama-3.3-70b-instruct:free");
-    results.push(openrouterStatus);
-    const ollamaGemmaStatus = await this.ollama.checkHealth("gemma3:4b");
-    ollamaGemmaStatus.provider = "ollama_gemma";
-    results.push(ollamaGemmaStatus);
-    const ollamaQwenStatus = await this.ollama.checkHealth("qwen2.5:1.5b");
-    ollamaQwenStatus.provider = "ollama_qwen";
-    results.push(ollamaQwenStatus);
+    const [geminiStatus, groqStatus, openrouterStatus, ollamaGemmaStatus, ollamaQwenStatus] = await Promise.all([
+      this.gemini.checkHealth(cfg.providerSettings.gemini?.model || "gemini-3.1-flash-lite"),
+      this.groq.checkHealth(cfg.providerSettings.groq?.model || "llama-3.1-8b-instant"),
+      this.openrouter.checkHealth(cfg.providerSettings.openrouter?.model || "google/gemma-4-31b-it:free"),
+      this.ollama.checkHealth("gemma3:4b").then((res) => ({ ...res, provider: "ollama_gemma" })),
+      this.ollama.checkHealth("qwen2.5:1.5b").then((res) => ({ ...res, provider: "ollama_qwen" }))
+    ]);
+    const results = [
+      geminiStatus,
+      groqStatus,
+      openrouterStatus,
+      ollamaGemmaStatus,
+      ollamaQwenStatus
+    ];
     for (const res of results) {
       const pid = res.provider;
       if (cfg.providerSettings[pid]) {
         cfg.providerSettings[pid].isOperational = res.operational;
         cfg.providerSettings[pid].lastTestedAt = (/* @__PURE__ */ new Date()).toISOString();
+        if (res.model) {
+          cfg.providerSettings[pid].model = res.model;
+        }
         if (res.message) {
           cfg.providerSettings[pid].statusNote = res.message;
         }
@@ -3141,13 +3357,13 @@ var AiEngine = class {
         const settings = store.aiConfig.providerSettings[providerId];
         let response;
         if (providerId === "gemini") {
-          const model = settings?.model || "gemini-3.8-flash";
+          const model = settings?.model || "gemini-3.1-flash-lite";
           response = await this.gemini.execute(request, model, options?.enableSearchGrounding);
         } else if (providerId === "groq") {
-          const model = settings?.model || "llama-3.3-70b-versatile";
+          const model = settings?.model || "llama-3.1-8b-instant";
           response = await this.groq.execute(request, model);
         } else if (providerId === "openrouter") {
-          const model = settings?.model || "meta-llama/llama-3.3-70b-instruct:free";
+          const model = settings?.model || "google/gemma-4-31b-it:free";
           response = await this.openrouter.execute(request, model);
         } else if (providerId === "ollama_gemma") {
           response = await this.ollama.execute(request, "gemma3:4b");
@@ -3402,7 +3618,8 @@ Extract up to ${maxItems} verified opportunities in valid JSON format only.`;
         responseMimeType: "application/json"
       });
       providerUsed = aiResponse.provider;
-      const parsed = JSON.parse(aiResponse.text);
+      const cleanJsonText = aiResponse.text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "").trim();
+      const parsed = JSON.parse(cleanJsonText);
       if (Array.isArray(parsed)) {
         extractedItems = parsed;
       } else if (parsed && Array.isArray(parsed.items)) {
@@ -4408,29 +4625,35 @@ app.get("/api/popups/active", (req, res) => {
   });
   res.json(active);
 });
-var ai = new GoogleGenAI2();
 app.post("/api/gemini-search-grounding", async (req, res) => {
   try {
     const { prompt } = req.body;
     if (!prompt || typeof prompt !== "string") {
       return res.status(400).json({ error: "Valid prompt string is required" });
     }
-    const response = await ai.models.generateContent({
-      model: "gemini-3.8-flash",
-      contents: prompt,
-      config: {
-        tools: [{ googleSearch: {} }]
-      }
-    });
-    const text = response.text || "No response generated.";
-    const rawChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
-    const groundingSources = rawChunks.map((chunk) => ({
-      title: chunk.web?.title || "Web Reference",
-      url: chunk.web?.uri || ""
-    })).filter((s) => s.url);
+    let response;
+    try {
+      response = await aiEngine.executeWithFailover(
+        {
+          systemPrompt: "You are an expert scientific researcher and biotechnology professor at BioScience Hub. Provide accurate, evidence-based scientific answers with authoritative references.",
+          userPrompt: prompt
+        },
+        { enableSearchGrounding: true, preferredProvider: "gemini" }
+      );
+    } catch (groundingErr) {
+      response = await aiEngine.executeWithFailover(
+        {
+          systemPrompt: "You are an expert scientific researcher and biotechnology professor at BioScience Hub. Provide accurate, evidence-based scientific answers with authoritative textbook and institutional references (NCBI, DBT, CSIR, Lehninger, Alberts).",
+          userPrompt: prompt
+        },
+        { enableSearchGrounding: false }
+      );
+    }
     res.json({
-      text,
-      sources: groundingSources
+      text: response.text || "No response generated.",
+      sources: response.sources || [],
+      provider: response.provider,
+      model: response.model
     });
   } catch (error) {
     console.error("Error in /api/gemini-search-grounding:", error);

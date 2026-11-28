@@ -3,14 +3,20 @@ import { AiModelRequest, AiModelResponse, ProviderHealthStatus } from '../types.
 
 export class GeminiProvider {
   private client: GoogleGenAI | null = null;
-  private readonly defaultModel = 'gemini-2.5-flash';
+  private readonly defaultModel = 'gemini-3.1-flash-lite';
+  private readonly fallbackModels = ['gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
 
   constructor() {
     this.initClient();
   }
 
+  private getApiKey(): string | undefined {
+    const key = process.env.GEMINI_API_KEY || process.env.API_KEY;
+    return key && key.trim().length > 0 ? key.trim() : undefined;
+  }
+
   private initClient(): void {
-    const key = process.env.GEMINI_API_KEY;
+    const key = this.getApiKey();
     if (key) {
       try {
         this.client = new GoogleGenAI({
@@ -31,7 +37,12 @@ export class GeminiProvider {
   }
 
   public isConfigured(): boolean {
-    return Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim().length > 0);
+    return Boolean(this.getApiKey());
+  }
+
+  private getModelsToTry(preferred: string): string[] {
+    const list = [preferred, ...this.fallbackModels].filter(Boolean);
+    return Array.from(new Set(list));
   }
 
   public async checkHealth(modelName: string = this.defaultModel): Promise<ProviderHealthStatus> {
@@ -46,37 +57,53 @@ export class GeminiProvider {
     }
 
     const start = Date.now();
-    try {
-      if (!this.client) this.initClient();
-      if (!this.client) throw new Error('Failed to instantiate Google GenAI client');
+    let lastErr: any = null;
 
-      const response = await this.client.models.generateContent({
-        model: modelName,
-        contents: 'Respond with the word "READY" if you are operational for scientific research.',
-      });
-
-      const latencyMs = Date.now() - start;
-      const text = response.text || '';
-
-      return {
-        provider: 'gemini',
-        configured: true,
-        operational: text.length > 0,
-        latencyMs,
-        model: modelName,
-        message: `Gemini API is operational (Latency: ${latencyMs}ms)`,
-      };
-    } catch (err: any) {
+    if (!this.client) this.initClient();
+    if (!this.client) {
       return {
         provider: 'gemini',
         configured: true,
         operational: false,
         latencyMs: Date.now() - start,
         model: modelName,
-        message: err.message || 'Gemini connectivity failed.',
-        error: String(err),
+        message: 'Failed to instantiate Google GenAI client',
       };
     }
+
+    for (const candidate of this.getModelsToTry(modelName)) {
+      try {
+        const response = await this.client.models.generateContent({
+          model: candidate,
+          contents: 'Respond with the word "READY" if you are operational for scientific research.',
+        });
+
+        const latencyMs = Date.now() - start;
+        const text = response.text || '';
+        if (text.length > 0) {
+          return {
+            provider: 'gemini',
+            configured: true,
+            operational: true,
+            latencyMs,
+            model: candidate,
+            message: `Gemini API is operational (${candidate}, Latency: ${latencyMs}ms)`,
+          };
+        }
+      } catch (err: any) {
+        lastErr = err;
+      }
+    }
+
+    return {
+      provider: 'gemini',
+      configured: true,
+      operational: false,
+      latencyMs: Date.now() - start,
+      model: modelName,
+      message: lastErr?.message || 'Gemini connectivity failed.',
+      error: String(lastErr || 'Unknown error'),
+    };
   }
 
   public async execute(
@@ -105,30 +132,39 @@ export class GeminiProvider {
       config.tools = [{ googleSearch: {} }];
     }
 
-    const response = await this.client.models.generateContent({
-      model: modelName,
-      contents: request.userPrompt,
-      config,
-    });
+    let lastErr: any = null;
+    for (const candidate of this.getModelsToTry(modelName)) {
+      try {
+        const response = await this.client.models.generateContent({
+          model: candidate,
+          contents: request.userPrompt,
+          config,
+        });
 
-    const text = response.text || '';
-    const durationMs = Date.now() - start;
+        const text = response.text || '';
+        const durationMs = Date.now() - start;
 
-    // Extract grounding sources if search was enabled
-    const rawChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
-    const sources = rawChunks
-      .map((chunk: any) => ({
-        title: chunk.web?.title || 'Official Reference',
-        url: chunk.web?.uri || '',
-      }))
-      .filter((s: any) => Boolean(s.url));
+        // Extract grounding sources if search was enabled
+        const rawChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+        const sources = rawChunks
+          .map((chunk: any) => ({
+            title: chunk.web?.title || 'Official Reference',
+            url: chunk.web?.uri || '',
+          }))
+          .filter((s: any) => Boolean(s.url));
 
-    return {
-      text,
-      provider: 'gemini',
-      model: modelName,
-      sources,
-      durationMs,
-    };
+        return {
+          text,
+          provider: 'gemini',
+          model: candidate,
+          sources,
+          durationMs,
+        };
+      } catch (err: any) {
+        lastErr = err;
+      }
+    }
+
+    throw lastErr || new Error('Gemini execution failed across candidate models.');
   }
 }

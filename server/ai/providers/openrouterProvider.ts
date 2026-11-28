@@ -1,16 +1,16 @@
 import { AiModelRequest, AiModelResponse, ProviderHealthStatus } from '../types.js';
 
 export class OpenRouterProvider {
-  private readonly defaultModel = 'meta-llama/llama-3.3-70b-instruct:free';
+  private readonly defaultModel = 'openrouter/free';
   private readonly endpoint = 'https://openrouter.ai/api/v1/chat/completions';
 
   // Strict list of allowed FREE-tier models to prevent any paid billing
   public readonly allowedFreeModels = [
-    'meta-llama/llama-3.3-70b-instruct:free',
-    'google/gemini-2.0-flash-exp:free',
-    'qwen/qwen-2.5-72b-instruct:free',
-    'mistralai/mistral-7b-instruct:free',
-    'meta-llama/llama-3.1-8b-instruct:free',
+    'google/gemma-4-31b-it:free',
+    'google/gemma-4-26b-a4b-it:free',
+    'nvidia/nemotron-3.5-lightning:free',
+    'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+    'openrouter/free',
   ];
 
   public isConfigured(): boolean {
@@ -18,7 +18,7 @@ export class OpenRouterProvider {
   }
 
   private validateFreeModel(model: string): string {
-    // Enforce that only :free models are used
+    // Enforce that only :free models or openrouter/free are used
     if (!model.endsWith(':free') && !this.allowedFreeModels.includes(model)) {
       console.warn(`[OpenRouter] Model "${model}" is not in free tier list. Defaulting to free model.`);
       return this.defaultModel;
@@ -39,6 +39,8 @@ export class OpenRouterProvider {
 
     const safeModel = this.validateFreeModel(modelName);
     const start = Date.now();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
 
     try {
       const res = await fetch(this.endpoint, {
@@ -52,9 +54,11 @@ export class OpenRouterProvider {
         body: JSON.stringify({
           model: safeModel,
           messages: [{ role: 'user', content: 'Respond with the word "READY".' }],
-          max_tokens: 10,
+          max_tokens: 50,
         }),
+        signal: controller.signal,
       });
+      clearTimeout(timeout);
 
       const latencyMs = Date.now() - start;
       if (!res.ok) {
@@ -72,7 +76,8 @@ export class OpenRouterProvider {
       }
 
       const data = await res.json();
-      const content = data.choices?.[0]?.message?.content || '';
+      const msg = data.choices?.[0]?.message;
+      const content = msg?.content || msg?.reasoning || '';
 
       return {
         provider: 'openrouter',
@@ -83,6 +88,7 @@ export class OpenRouterProvider {
         message: `OpenRouter free tier operational (Latency: ${latencyMs}ms)`,
       };
     } catch (err: any) {
+      clearTimeout(timeout);
       return {
         provider: 'openrouter',
         configured: true,
@@ -105,6 +111,8 @@ export class OpenRouterProvider {
 
     const safeModel = this.validateFreeModel(modelName);
     const start = Date.now();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
 
     const messages = [
       { role: 'system', content: request.systemPrompt },
@@ -122,38 +130,45 @@ export class OpenRouterProvider {
       body.response_format = { type: 'json_object' };
     }
 
-    const res = await fetch(this.endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        'HTTP-Referer': 'https://bioscienceknowledge-hub.vercel.app',
-        'X-Title': 'BioScience Hub',
-      },
-      body: JSON.stringify(body),
-    });
+    try {
+      const res = await fetch(this.endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+          'HTTP-Referer': 'https://bioscienceknowledge-hub.vercel.app',
+          'X-Title': 'BioScience Hub',
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
 
-    const durationMs = Date.now() - start;
+      const durationMs = Date.now() - start;
 
-    if (!res.ok) {
-      const errJson = await res.json().catch(() => ({}));
-      const errMsg = errJson?.error?.message || `OpenRouter API error HTTP ${res.status}`;
-      if (res.status === 429) {
-        throw new Error(`RATE_LIMIT: ${errMsg}`);
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        const errMsg = errJson?.error?.message || `OpenRouter API error HTTP ${res.status}`;
+        if (res.status === 429) {
+          throw new Error(`RATE_LIMIT: ${errMsg}`);
+        }
+        throw new Error(`OpenRouter request failed: ${errMsg}`);
       }
-      throw new Error(`OpenRouter request failed: ${errMsg}`);
+
+      const data = await res.json();
+      const text = data.choices?.[0]?.message?.content || '';
+      const tokensUsed = data.usage?.total_tokens || 0;
+
+      return {
+        text,
+        provider: 'openrouter',
+        model: safeModel,
+        tokensUsed,
+        durationMs,
+      };
+    } catch (err) {
+      clearTimeout(timeout);
+      throw err;
     }
-
-    const data = await res.json();
-    const text = data.choices?.[0]?.message?.content || '';
-    const tokensUsed = data.usage?.total_tokens || 0;
-
-    return {
-      text,
-      provider: 'openrouter',
-      model: safeModel,
-      tokensUsed,
-      durationMs,
-    };
   }
 }

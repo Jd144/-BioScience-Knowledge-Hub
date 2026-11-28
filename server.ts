@@ -2,11 +2,11 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
-import { GoogleGenAI } from '@google/genai';
 
 import { adminRouter } from './server/adminRoutes.js';
 import { aiRouter } from './server/aiRoutes.js';
 import { publicRouter } from './server/publicRoutes.js';
+import { aiEngine } from './server/ai/aiEngine.js';
 import { db } from './server/db.js';
 
 dotenv.config();
@@ -70,9 +70,6 @@ app.get('/api/popups/active', (req, res) => {
   res.json(active);
 });
 
-// Initialize Google Gen AI with Gemini 3.8 Flash
-const ai = new GoogleGenAI();
-
 // Server-side Gemini Search Grounding API route
 app.post('/api/gemini-search-grounding', async (req, res) => {
   try {
@@ -81,28 +78,31 @@ app.post('/api/gemini-search-grounding', async (req, res) => {
       return res.status(400).json({ error: 'Valid prompt string is required' });
     }
 
-    // Call gemini-3.8-flash with googleSearch tool for real-time web grounding
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.8-flash',
-      contents: prompt,
-      config: {
-        tools: [{ googleSearch: {} }],
-      },
-    });
-
-    const text = response.text || 'No response generated.';
-    const rawChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
-    
-    const groundingSources = rawChunks
-      .map((chunk: any) => ({
-        title: chunk.web?.title || 'Web Reference',
-        url: chunk.web?.uri || '',
-      }))
-      .filter((s: any) => s.url);
+    let response;
+    try {
+      response = await aiEngine.executeWithFailover(
+        {
+          systemPrompt: 'You are an expert scientific researcher and biotechnology professor at BioScience Hub. Provide accurate, evidence-based scientific answers with authoritative references.',
+          userPrompt: prompt,
+        },
+        { enableSearchGrounding: true, preferredProvider: 'gemini' }
+      );
+    } catch (groundingErr: any) {
+      // Fallback to standard academic synthesis if search grounding tool hits quota
+      response = await aiEngine.executeWithFailover(
+        {
+          systemPrompt: 'You are an expert scientific researcher and biotechnology professor at BioScience Hub. Provide accurate, evidence-based scientific answers with authoritative textbook and institutional references (NCBI, DBT, CSIR, Lehninger, Alberts).',
+          userPrompt: prompt,
+        },
+        { enableSearchGrounding: false }
+      );
+    }
 
     res.json({
-      text,
-      sources: groundingSources,
+      text: response.text || 'No response generated.',
+      sources: response.sources || [],
+      provider: response.provider,
+      model: response.model,
     });
   } catch (error: any) {
     console.error('Error in /api/gemini-search-grounding:', error);

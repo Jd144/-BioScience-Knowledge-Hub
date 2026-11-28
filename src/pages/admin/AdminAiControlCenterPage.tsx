@@ -565,7 +565,7 @@ export const AdminAiControlCenterPage: React.FC = () => {
               <div>
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">Multi-Provider AI Hierarchy</h2>
                 <p className="text-xs text-slate-500">
-                  Automatic failover order: Gemini (Primary) → Groq → OpenRouter (Free) → Ollama Gemma 3 → Ollama Qwen
+                  Automatic failover order: Gemini (Primary) → OpenRouter (Free) → Groq → Ollama Gemma 3 → Ollama Qwen
                 </p>
               </div>
               <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950/50 text-cyan-800 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">
@@ -579,7 +579,7 @@ export const AdminAiControlCenterPage: React.FC = () => {
                   id: 'gemini',
                   name: 'Google Gemini',
                   type: 'Cloud (Primary)',
-                  defaultModel: 'gemini-3.8-flash',
+                  defaultModel: 'gemini-3.1-flash-lite',
                   envKey: 'GEMINI_API_KEY',
                   freeBadge: 'Free Tier Available',
                 },
@@ -587,7 +587,7 @@ export const AdminAiControlCenterPage: React.FC = () => {
                   id: 'groq',
                   name: 'Groq Cloud',
                   type: 'Cloud (Secondary)',
-                  defaultModel: 'llama-3.3-70b-versatile',
+                  defaultModel: 'qwen/qwen3.8-27b',
                   envKey: 'GROQ_API_KEY',
                   freeBadge: 'Free Rate Limits',
                 },
@@ -595,7 +595,7 @@ export const AdminAiControlCenterPage: React.FC = () => {
                   id: 'openrouter',
                   name: 'OpenRouter',
                   type: 'Cloud (Third)',
-                  defaultModel: 'llama-3.3-70b:free',
+                  defaultModel: 'openrouter/free',
                   envKey: 'OPENROUTER_API_KEY',
                   freeBadge: 'Free Models Only',
                 },
@@ -618,6 +618,12 @@ export const AdminAiControlCenterPage: React.FC = () => {
               ].map((prov, idx) => {
                 const health = providerHealth.find((h) => h.provider === prov.id);
                 const settings = statusData?.config.providerSettings?.[prov.id];
+                const isOp = health ? health.operational : settings?.isOperational;
+                const statusText = health
+                  ? health.operational
+                    ? `Online (${health.latencyMs}ms)`
+                    : health.message
+                  : settings?.statusNote;
                 return (
                   <div
                     key={prov.id}
@@ -628,15 +634,17 @@ export const AdminAiControlCenterPage: React.FC = () => {
                         <span className="font-bold text-slate-800 dark:text-slate-200">
                           {idx + 1}. {prov.name}
                         </span>
-                        {health?.operational ? (
+                        {isOp === true ? (
                           <span className="w-2 h-2 rounded-full bg-emerald-500" title="Online" />
+                        ) : isOp === false ? (
+                          <span className="w-2 h-2 rounded-full bg-rose-500" title="Offline / Error" />
                         ) : (
-                          <span className="w-2 h-2 rounded-full bg-slate-400" title="Unchecked / Offline" />
+                          <span className="w-2 h-2 rounded-full bg-slate-400" title="Unchecked" />
                         )}
                       </div>
                       <span className="text-[10px] text-slate-500 block">{prov.type}</span>
                       <span className="text-[10px] font-mono text-cyan-700 dark:text-cyan-400 block mt-1">
-                        {settings?.model || prov.defaultModel}
+                        {health?.model || settings?.model || prov.defaultModel}
                       </span>
                     </div>
 
@@ -645,9 +653,9 @@ export const AdminAiControlCenterPage: React.FC = () => {
                         Env: <code className="font-mono text-slate-700 dark:text-slate-300">{prov.envKey}</code>
                       </div>
                       <div className="text-emerald-700 dark:text-emerald-400 font-semibold">{prov.freeBadge}</div>
-                      {health && (
-                        <div className="text-[9px] text-slate-500 truncate" title={health.message}>
-                          {health.operational ? `Latency: ${health.latencyMs}ms` : health.message}
+                      {statusText && (
+                        <div className="text-[9px] text-slate-500 truncate" title={statusText}>
+                          {statusText}
                         </div>
                       )}
                     </div>

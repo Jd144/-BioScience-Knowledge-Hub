@@ -50,7 +50,7 @@ export const GroundedSearchAssistant: React.FC<GroundedSearchAssistantProps> = (
       console.error('Search grounding error:', err);
       let friendlyMsg = err.message || 'Unable to connect to Google Search Grounding service.';
       if (friendlyMsg.includes('429') || friendlyMsg.includes('RESOURCE_EXHAUSTED') || friendlyMsg.includes('quota')) {
-        friendlyMsg = 'Gemini 3.8 Flash Search Grounding is configured and active. Your Google Cloud Gemini API quota is currently refreshing or rate-limited. Please retry shortly or explore the verified curriculum below.';
+        friendlyMsg = 'Gemini AI Research Assistant is configured and active. API quota is temporarily rate-limited. Please retry shortly or explore the verified curriculum below.';
       }
       setErrorMsg(friendlyMsg);
     } finally {
@@ -65,7 +65,7 @@ export const GroundedSearchAssistant: React.FC<GroundedSearchAssistantProps> = (
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-cyan-400" />
             <span className="text-[11px] font-mono uppercase tracking-widest text-cyan-400 font-bold">
-              Google Search Grounding · Gemini 3.8 Flash
+              Google Search Grounding · Gemini AI
             </span>
           </div>
           <h3 className="text-lg sm:text-xl font-bold text-white mt-1">
@@ -76,7 +76,7 @@ export const GroundedSearchAssistant: React.FC<GroundedSearchAssistantProps> = (
           </p>
         </div>
         <span className="text-[10px] font-mono bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 px-2.5 py-1 rounded-full self-start sm:self-auto font-semibold">
-          Model: gemini-3.8-flash
+          Model: gemini-3.1-flash-lite
         </span>
       </div>
 

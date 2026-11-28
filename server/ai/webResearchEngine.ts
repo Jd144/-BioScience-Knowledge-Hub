@@ -220,7 +220,11 @@ Extract up to ${maxItems} verified opportunities in valid JSON format only.`;
       });
 
       providerUsed = aiResponse.provider;
-      const parsed = JSON.parse(aiResponse.text);
+      const cleanJsonText = aiResponse.text
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```\s*$/, '')
+        .trim();
+      const parsed = JSON.parse(cleanJsonText);
       if (Array.isArray(parsed)) {
         extractedItems = parsed;
       } else if (parsed && Array.isArray(parsed.items)) {

@@ -24,29 +24,21 @@ export class AiEngine {
     const store = db.getData();
     const cfg = store.aiConfig;
 
-    const results: ProviderHealthStatus[] = [];
+    const [geminiStatus, groqStatus, openrouterStatus, ollamaGemmaStatus, ollamaQwenStatus] = await Promise.all([
+      this.gemini.checkHealth(cfg.providerSettings.gemini?.model || 'gemini-3.1-flash-lite'),
+      this.groq.checkHealth(cfg.providerSettings.groq?.model || 'llama-3.1-8b-instant'),
+      this.openrouter.checkHealth(cfg.providerSettings.openrouter?.model || 'google/gemma-4-31b-it:free'),
+      this.ollama.checkHealth('gemma3:4b').then((res) => ({ ...res, provider: 'ollama_gemma' })),
+      this.ollama.checkHealth('qwen2.5:1.5b').then((res) => ({ ...res, provider: 'ollama_qwen' })),
+    ]);
 
-    // 1. Gemini
-    const geminiStatus = await this.gemini.checkHealth(cfg.providerSettings.gemini?.model || 'gemini-3.8-flash');
-    results.push(geminiStatus);
-
-    // 2. Groq
-    const groqStatus = await this.groq.checkHealth(cfg.providerSettings.groq?.model || 'llama-3.3-70b-versatile');
-    results.push(groqStatus);
-
-    // 3. OpenRouter (Free models only)
-    const openrouterStatus = await this.openrouter.checkHealth(cfg.providerSettings.openrouter?.model || 'meta-llama/llama-3.3-70b-instruct:free');
-    results.push(openrouterStatus);
-
-    // 4. Ollama Gemma 3:4b
-    const ollamaGemmaStatus = await this.ollama.checkHealth('gemma3:4b');
-    ollamaGemmaStatus.provider = 'ollama_gemma';
-    results.push(ollamaGemmaStatus);
-
-    // 5. Ollama Qwen 2.5:1.5b
-    const ollamaQwenStatus = await this.ollama.checkHealth('qwen2.5:1.5b');
-    ollamaQwenStatus.provider = 'ollama_qwen';
-    results.push(ollamaQwenStatus);
+    const results: ProviderHealthStatus[] = [
+      geminiStatus,
+      groqStatus,
+      openrouterStatus,
+      ollamaGemmaStatus,
+      ollamaQwenStatus,
+    ];
 
     // Update database status notes
     for (const res of results) {
@@ -54,6 +46,9 @@ export class AiEngine {
       if (cfg.providerSettings[pid]) {
         cfg.providerSettings[pid].isOperational = res.operational;
         cfg.providerSettings[pid].lastTestedAt = new Date().toISOString();
+        if (res.model) {
+          cfg.providerSettings[pid].model = res.model;
+        }
         if (res.message) {
           cfg.providerSettings[pid].statusNote = res.message;
         }
@@ -139,13 +134,13 @@ export class AiEngine {
         let response: AiModelResponse;
 
         if (providerId === 'gemini') {
-          const model = settings?.model || 'gemini-3.8-flash';
+          const model = settings?.model || 'gemini-3.1-flash-lite';
           response = await this.gemini.execute(request, model, options?.enableSearchGrounding);
         } else if (providerId === 'groq') {
-          const model = settings?.model || 'llama-3.3-70b-versatile';
+          const model = settings?.model || 'llama-3.1-8b-instant';
           response = await this.groq.execute(request, model);
         } else if (providerId === 'openrouter') {
-          const model = settings?.model || 'meta-llama/llama-3.3-70b-instruct:free';
+          const model = settings?.model || 'google/gemma-4-31b-it:free';
           response = await this.openrouter.execute(request, model);
         } else if (providerId === 'ollama_gemma') {
           response = await this.ollama.execute(request, 'gemma3:4b');

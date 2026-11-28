@@ -750,25 +750,25 @@ function createDefaultStore(): DataStore {
     aiConfig: {
       operatingMode: 'research_only', // Default to research-only mode as required
       activeProvider: 'gemini',
-      providerPriorities: ['gemini', 'groq', 'openrouter', 'ollama_gemma', 'ollama_qwen'],
+      providerPriorities: ['gemini', 'openrouter', 'groq', 'ollama_gemma', 'ollama_qwen'],
       providerSettings: {
         gemini: {
           enabled: true,
-          model: 'gemini-3.8-flash',
+          model: 'gemini-3.1-flash-lite',
           priorityOrder: 1,
           statusNote: 'Primary cloud AI (Google GenAI Free Tier)',
         },
         groq: {
           enabled: true,
-          model: 'llama-3.3-70b-versatile',
-          priorityOrder: 2,
+          model: 'llama-3.1-8b-instant',
+          priorityOrder: 3,
           statusNote: 'Secondary fast inference provider',
         },
         openrouter: {
           enabled: true,
-          model: 'meta-llama/llama-3.3-70b-instruct:free',
-          priorityOrder: 3,
-          statusNote: 'Third provider, strictly free models only',
+          model: 'openrouter/free',
+          priorityOrder: 2,
+          statusNote: 'Automatic free-tier model router (₹0 policy)',
         },
         ollama_gemma: {
           enabled: true,
@@ -883,6 +883,20 @@ class Database {
           aiActivityLogs: Array.isArray(parsed.aiActivityLogs) ? parsed.aiActivityLogs : defaults.aiActivityLogs,
           aiTaskCheckpoints: Array.isArray(parsed.aiTaskCheckpoints) ? parsed.aiTaskCheckpoints : [],
         };
+
+        // Auto-migrate deprecated or unavailable AI model names to working models
+        const ps = merged.aiConfig?.providerSettings;
+        if (ps) {
+          if (ps.gemini && (!ps.gemini.model || ps.gemini.model === 'gemini-3.8-flash')) {
+            ps.gemini.model = 'gemini-3.1-flash-lite';
+          }
+          if (ps.groq && (!ps.groq.model || ps.groq.model === 'llama-3.3-70b-versatile')) {
+            ps.groq.model = 'llama-3.1-8b-instant';
+          }
+          if (ps.openrouter && (!ps.openrouter.model || ps.openrouter.model === 'meta-llama/llama-3.3-70b-instruct:free' || ps.openrouter.model === 'google/gemma-4-31b-it:free')) {
+            ps.openrouter.model = 'openrouter/free';
+          }
+        }
 
         if (isServerless && pathToRead !== STORE_PATH) {
           this.saveImmediate(merged);
