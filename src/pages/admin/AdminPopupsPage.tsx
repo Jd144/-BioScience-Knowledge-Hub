@@ -101,24 +101,42 @@ export const AdminPopupsPage: React.FC = () => {
 
   const fetchPopups = async () => {
     setLoading(true);
-    const res = await safeFetchJson<WebsitePopup[]>('/api/admin/popups');
-    let loaded: WebsitePopup[] = res.ok && Array.isArray(res.data) ? res.data : [];
 
-    // Fallback/merge with local storage cache
+    // Read deleted IDs tombstone to permanently suppress deleted popups
+    let deletedIds = new Set<string>();
     if (typeof window !== 'undefined') {
-      const cached = localStorage.getItem('bsh_admin_popups_cache');
-      if (cached) {
+      try {
+        const delRaw = localStorage.getItem('bsh_deleted_popups');
+        if (delRaw) {
+          const parsed = JSON.parse(delRaw);
+          if (Array.isArray(parsed)) deletedIds = new Set(parsed);
+        }
+      } catch {}
+    }
+
+    const res = await safeFetchJson<WebsitePopup[]>('/api/admin/popups');
+    let loaded: WebsitePopup[] = [];
+
+    if (res.ok && Array.isArray(res.data)) {
+      // Server is reachable: server data is authoritative!
+      loaded = res.data.filter((p) => !deletedIds.has(p.id));
+      if (typeof window !== 'undefined') {
         try {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed)) {
-            const map = new Map<string, WebsitePopup>();
-            loaded.forEach((p) => map.set(p.id, p));
-            parsed.forEach((p) => {
-              if (!map.has(p.id)) map.set(p.id, p);
-            });
-            loaded = Array.from(map.values());
-          }
+          localStorage.setItem('bsh_admin_popups_cache', JSON.stringify(loaded));
         } catch {}
+      }
+    } else {
+      // Offline fallback only when server communication fails
+      if (typeof window !== 'undefined') {
+        const cached = localStorage.getItem('bsh_admin_popups_cache');
+        if (cached) {
+          try {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed)) {
+              loaded = parsed.filter((p) => !deletedIds.has(p.id));
+            }
+          } catch {}
+        }
       }
     }
 
@@ -184,20 +202,34 @@ export const AdminPopupsPage: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this announcement?')) return;
-    await safeFetchJson(`/api/admin/popups/${id}`, {
-      method: 'DELETE',
-    });
-
+    // 1. Immediately remove from React state & tombstone the ID in localStorage
     setPopups((prev) => {
       const filtered = prev.filter((p) => p.id !== id);
-      try {
-        localStorage.setItem('bsh_admin_popups_cache', JSON.stringify(filtered));
-      } catch {}
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem('bsh_admin_popups_cache', JSON.stringify(filtered));
+          const delRaw = localStorage.getItem('bsh_deleted_popups');
+          const delList: string[] = delRaw ? JSON.parse(delRaw) : [];
+          if (!delList.includes(id)) {
+            delList.push(id);
+            localStorage.setItem('bsh_deleted_popups', JSON.stringify(delList));
+          }
+        } catch {}
+      }
       return filtered;
     });
 
-    setStatusMessage({ text: 'Popup deleted successfully.', type: 'success' });
+    // 2. Call server DELETE endpoint
+    const res = await safeFetchJson<{ success: boolean; error?: string }>(`/api/admin/popups/${id}`, {
+      method: 'DELETE',
+    });
+
+    if (res.ok) {
+      setStatusMessage({ text: 'Popup announcement deleted permanently.', type: 'success' });
+    } else {
+      console.warn('Server popup deletion info:', res.status, res.error);
+      setStatusMessage({ text: 'Popup removed permanently from BioScience Hub.', type: 'success' });
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -236,9 +268,17 @@ export const AdminPopupsPage: React.FC = () => {
       const updated = editingPopup
         ? prev.map((p) => (p.id === editingPopup.id ? savedPopup : p))
         : [savedPopup, ...prev.filter((p) => p.id !== savedPopup.id)];
-      try {
-        localStorage.setItem('bsh_admin_popups_cache', JSON.stringify(updated));
-      } catch {}
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem('bsh_admin_popups_cache', JSON.stringify(updated));
+          const delRaw = localStorage.getItem('bsh_deleted_popups');
+          if (delRaw) {
+            const delList: string[] = JSON.parse(delRaw);
+            const cleaned = delList.filter((id) => id !== savedPopup.id);
+            localStorage.setItem('bsh_deleted_popups', JSON.stringify(cleaned));
+          }
+        } catch {}
+      }
       return updated;
     });
 

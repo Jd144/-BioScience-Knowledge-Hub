@@ -3,7 +3,7 @@ import { AiModelRequest, AiModelResponse, ProviderHealthStatus } from '../types.
 
 export class GeminiProvider {
   private client: GoogleGenAI | null = null;
-  private readonly defaultModel = 'gemini-3.8-flash';
+  private readonly defaultModel = 'gemini-2.5-flash';
 
   constructor() {
     this.initClient();

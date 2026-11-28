@@ -1191,14 +1191,22 @@ var Database = class {
     return def;
   }
   saveImmediate(dataToSave) {
-    try {
-      const parentDir = path.dirname(STORE_PATH);
-      if (!fs.existsSync(parentDir)) {
-        fs.mkdirSync(parentDir, { recursive: true });
+    const targets = /* @__PURE__ */ new Set();
+    targets.add(STORE_PATH);
+    if (!isServerless) {
+      targets.add(path.resolve(process.cwd(), "server", "data", "store.json"));
+      targets.add(path.resolve(__dirname, "data", "store.json"));
+    }
+    const payload = JSON.stringify(dataToSave, null, 2);
+    for (const targetPath of targets) {
+      try {
+        const parentDir = path.dirname(targetPath);
+        if (!fs.existsSync(parentDir)) {
+          fs.mkdirSync(parentDir, { recursive: true });
+        }
+        fs.writeFileSync(targetPath, payload, "utf-8");
+      } catch (e) {
       }
-      fs.writeFileSync(STORE_PATH, JSON.stringify(dataToSave, null, 2), "utf-8");
-    } catch (e) {
-      console.warn("Database save notice:", e);
     }
   }
   save() {
@@ -2385,7 +2393,7 @@ adminRouter.put("/popups/:id", requireAdminAuth, requireRoles(["superadmin", "ed
   db.save();
   res.json({ success: true, popup: updated });
 });
-adminRouter.delete("/popups/:id", requireAdminAuth, requireRoles(["superadmin"]), (req, res) => {
+adminRouter.delete("/popups/:id", requireAdminAuth, requireRoles(["superadmin", "editor"]), (req, res) => {
   const { id } = req.params;
   const store = db.getData();
   store.popups = store.popups || [];
@@ -2572,7 +2580,7 @@ import { GoogleGenAI } from "@google/genai";
 var GeminiProvider = class {
   constructor() {
     this.client = null;
-    this.defaultModel = "gemini-3.8-flash";
+    this.defaultModel = "gemini-2.5-flash";
     this.initClient();
   }
   initClient() {

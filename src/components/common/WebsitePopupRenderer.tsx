@@ -52,16 +52,31 @@ export const WebsitePopupRenderer: React.FC = () => {
     async function fetchActivePopups() {
       try {
         const res = await safeFetchJson<WebsitePopup[]>('/api/popups/active');
-        let popups: WebsitePopup[] = res.ok && Array.isArray(res.data) ? res.data : [];
+        let popups: WebsitePopup[] = [];
 
-        // Check local cache if server returned empty (e.g. offline or newly created in browser)
-        if (popups.length === 0 && typeof window !== 'undefined') {
+        // Check tombstone of deleted IDs
+        let deletedIds = new Set<string>();
+        if (typeof window !== 'undefined') {
+          try {
+            const delRaw = localStorage.getItem('bsh_deleted_popups');
+            if (delRaw) {
+              const arr = JSON.parse(delRaw);
+              if (Array.isArray(arr)) deletedIds = new Set(arr);
+            }
+          } catch {}
+        }
+
+        if (res.ok && Array.isArray(res.data)) {
+          // If server successfully responded, its list is authoritative (never resurrect deleted items)
+          popups = res.data.filter((p) => !deletedIds.has(p.id));
+        } else if (typeof window !== 'undefined') {
+          // Fallback to cache ONLY if server request failed (offline / network disconnect)
           const cached = localStorage.getItem('bsh_admin_popups_cache');
           if (cached) {
             try {
               const parsed = JSON.parse(cached);
               if (Array.isArray(parsed)) {
-                popups = parsed.filter((p) => p.enabled);
+                popups = parsed.filter((p) => p.enabled && !deletedIds.has(p.id));
               }
             } catch {}
           }

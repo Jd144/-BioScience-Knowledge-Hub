@@ -1385,7 +1385,7 @@ adminRouter.put('/popups/:id', requireAdminAuth, requireRoles(['superadmin', 'ed
   res.json({ success: true, popup: updated });
 });
 
-adminRouter.delete('/popups/:id', requireAdminAuth, requireRoles(['superadmin']), (req: AuthenticatedRequest, res: Response) => {
+adminRouter.delete('/popups/:id', requireAdminAuth, requireRoles(['superadmin', 'editor']), (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
   const store = db.getData();
   store.popups = store.popups || [];

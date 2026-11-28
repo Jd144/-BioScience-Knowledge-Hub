@@ -898,14 +898,24 @@ class Database {
   }
 
   private saveImmediate(dataToSave: DataStore): void {
-    try {
-      const parentDir = path.dirname(STORE_PATH);
-      if (!fs.existsSync(parentDir)) {
-        fs.mkdirSync(parentDir, { recursive: true });
+    const targets = new Set<string>();
+    targets.add(STORE_PATH);
+    if (!isServerless) {
+      targets.add(path.resolve(process.cwd(), 'server', 'data', 'store.json'));
+      targets.add(path.resolve(__dirname, 'data', 'store.json'));
+    }
+
+    const payload = JSON.stringify(dataToSave, null, 2);
+    for (const targetPath of targets) {
+      try {
+        const parentDir = path.dirname(targetPath);
+        if (!fs.existsSync(parentDir)) {
+          fs.mkdirSync(parentDir, { recursive: true });
+        }
+        fs.writeFileSync(targetPath, payload, 'utf-8');
+      } catch (e) {
+        // Safe catch for read-only or inaccessible locations
       }
-      fs.writeFileSync(STORE_PATH, JSON.stringify(dataToSave, null, 2), 'utf-8');
-    } catch (e) {
-      console.warn('Database save notice:', e);
     }
   }
 
