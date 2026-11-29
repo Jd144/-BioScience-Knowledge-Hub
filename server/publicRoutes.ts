@@ -150,3 +150,43 @@ publicRouter.get('/subjects/:slug', (req: Request, res: Response) => {
   res.json(sub);
 });
 
+/**
+ * GET /api/public/banners/active
+ * Dynamically serves active promotional banners for above_footer and dashboard_top placements.
+ * Always disables HTTP caching so admin changes take effect immediately without redeployment.
+ */
+publicRouter.get('/banners/active', (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  const store = db.getData();
+  const banners = store.banners || [];
+
+  const pickActive = (placement: 'above_footer' | 'dashboard_top') => {
+    const match =
+      banners.find((b) => b.placement === placement && b.enabled && b.isPrimary) ||
+      banners.find((b) => b.placement === placement && b.enabled) ||
+      null;
+    if (!match) return null;
+
+    // Return clean public projection only
+    return {
+      id: match.id,
+      placement: match.placement,
+      sizePreset: match.sizePreset,
+      customDimensions: match.customDimensions,
+      sponsoredLabel: match.sponsoredLabel || 'Sponsored',
+      bannerText: match.bannerText || '',
+      buttonText: match.buttonText || 'Explore',
+      destinationUrl: match.destinationUrl,
+      bgColor: match.bgColor || '',
+      textColor: match.textColor || '',
+      imageUrl: match.imageUrl || '',
+    };
+  };
+
+  res.json({
+    aboveFooter: pickActive('above_footer'),
+    dashboardTop: pickActive('dashboard_top'),
+  });
+});
+
+

@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { CORE_SUBJECTS } from '../../data/subjectsData.ts';
 import { COMPETITIVE_EXAMINATIONS } from '../../data/examsData.ts';
+import { BannerDisplayBar, BannerDisplayData } from '../../components/common/BannerDisplayBar.tsx';
+import { safeFetchJson } from '../../utils/safeApi.ts';
 import {
   User,
   GraduationCap,
@@ -19,7 +21,6 @@ import {
   LogOut,
   Target,
   Layers,
-  ExternalLink,
 } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
@@ -28,6 +29,7 @@ export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState<'overview' | 'subjects' | 'exams' | 'bookmarks' | 'settings'>('overview');
+  const [dashboardBanner, setDashboardBanner] = useState<BannerDisplayData | null>(null);
 
   // If user is not logged in, redirect to login page
   React.useEffect(() => {
@@ -35,6 +37,23 @@ export const DashboardPage: React.FC = () => {
       navigate('/login');
     }
   }, [user, navigate]);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    safeFetchJson<{ dashboardTop: BannerDisplayData | null }>('/api/public/banners/active', {
+      cache: 'no-store',
+    })
+      .then((res) => {
+        if (active && res.ok && res.data) {
+          setDashboardBanner(res.data.dashboardTop || null);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   if (!user) {
     return null;
@@ -46,20 +65,7 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
-      <div className="mb-4 flex items-center justify-end sm:justify-between gap-2 px-3 py-1.5 max-h-[44px] rounded-lg bg-slate-100/80 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 text-[11px]">
-        <span className="hidden sm:inline text-slate-500 dark:text-slate-400">
-          Recommended Resource
-        </span>
-        <a
-          href="https://asiafilm.org/4/ba7f69bdd74423079a9c771b684fead9"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold text-cyan-700 dark:text-cyan-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/60 transition-colors leading-none shrink-0"
-        >
-          <span>Sponsored · Discover</span>
-          <ExternalLink className="w-3 h-3 opacity-75" />
-        </a>
-      </div>
+      <BannerDisplayBar banner={dashboardBanner} />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Sidebar */}
         <aside className="lg:col-span-3 bg-white rounded-xl border border-slate-200 p-4 space-y-6">

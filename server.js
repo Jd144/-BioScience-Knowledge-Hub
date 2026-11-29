@@ -763,6 +763,65 @@ try {
 } catch (e) {
   console.warn("Notice initializing UPLOADS_DIR:", e);
 }
+function createDefaultBanners() {
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  return [
+    {
+      id: "bnr-footer-smartlink",
+      name: "Footer Compact Sponsored Bar",
+      placement: "above_footer",
+      enabled: true,
+      isPrimary: true,
+      sizePreset: "small",
+      customDimensions: {
+        widthValue: 100,
+        widthUnit: "%",
+        heightPx: 42,
+        maxWidthValue: 1280,
+        maxWidthUnit: "px",
+        paddingX: 14,
+        paddingY: 6,
+        marginY: 0
+      },
+      sponsoredLabel: "Sponsored",
+      bannerText: "",
+      buttonText: "Explore",
+      destinationUrl: "https://asiafilm.org/4/ba7f69bdd74423079a9c771b684fead9",
+      bgColor: "",
+      textColor: "",
+      imageUrl: "",
+      createdAt: now,
+      updatedAt: now
+    },
+    {
+      id: "bnr-dashboard-smartlink",
+      name: "Dashboard Top Sponsored Strip",
+      placement: "dashboard_top",
+      enabled: true,
+      isPrimary: true,
+      sizePreset: "small",
+      customDimensions: {
+        widthValue: 100,
+        widthUnit: "%",
+        heightPx: 44,
+        maxWidthValue: 1280,
+        maxWidthUnit: "px",
+        paddingX: 12,
+        paddingY: 6,
+        marginY: 8
+      },
+      sponsoredLabel: "Sponsored",
+      bannerText: "Recommended Resource",
+      buttonText: "Discover",
+      destinationUrl: "https://asiafilm.org/4/ba7f69bdd74423079a9c771b684fead9",
+      bgColor: "",
+      textColor: "",
+      imageUrl: "",
+      createdAt: now,
+      updatedAt: now
+    }
+  ];
+}
 var INITIAL_SUPERADMIN_EMAIL = "charanjaydeep712@gmail.com";
 function createDefaultStore() {
   const twoHoursLater = new Date(Date.now() + 2 * 60 * 60 * 1e3).toISOString();
@@ -940,7 +999,7 @@ function createDefaultStore() {
         markingScheme: "Section A: +1, -0.5. Section B: +3, -1.",
         importantDatesText: "2026 cycle concluded (Exam held 17 May 2026). Official 2027 session bulletin expected early 2027.",
         verificationDate: "2026-11-01",
-        masteryDestinationUrl: "https://bioscience-mastery-p-vdf1.bolt.host/en/courses/gat-b",
+        masteryDestinationUrl: "https://biosciencemastery.vercel.app/",
         masteryActive: true,
         statusNote: "Admissions for 2026 participating institutions concluded. Official 2027 notification awaited.",
         updatedAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -957,7 +1016,7 @@ function createDefaultStore() {
         markingScheme: "+3 marks for correct, -1 mark for incorrect.",
         importantDatesText: "Annual examination cycle. 2027 notification scheduled for announcement by NTA/DBT.",
         verificationDate: "2026-11-01",
-        masteryDestinationUrl: "https://bioscience-mastery-p-vdf1.bolt.host/en/exams",
+        masteryDestinationUrl: "https://biosciencemastery.vercel.app/",
         masteryActive: true,
         statusNote: "Category-I (top 275) awarded DBT-JRF fellowship. Category-II eligible for project employment.",
         updatedAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -974,7 +1033,7 @@ function createDefaultStore() {
         markingScheme: "1-mark and 2-mark questions. MCQs have negative marking (1/3rd or 2/3rd). MSQs and NATs have ZERO negative marking.",
         importantDatesText: "Annual national examination held in February.",
         verificationDate: "2026-11-01",
-        masteryDestinationUrl: "https://bioscience-mastery-p-vdf1.bolt.host/en/exams",
+        masteryDestinationUrl: "https://biosciencemastery.vercel.app/",
         masteryActive: true,
         statusNote: "Score card valid for 3 years for M.Tech admissions and PSU recruitment.",
         updatedAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -991,7 +1050,7 @@ function createDefaultStore() {
         markingScheme: "Section A: Negative marking. Section B & C: No negative marking.",
         importantDatesText: "Annual exam conducted in February across Indian centers.",
         verificationDate: "2026-11-01",
-        masteryDestinationUrl: "https://bioscience-mastery-p-vdf1.bolt.host/en/exams",
+        masteryDestinationUrl: "https://biosciencemastery.vercel.app/",
         masteryActive: true,
         statusNote: "Admission into M.Sc., Joint M.Sc.-Ph.D. at IITs and Integrated Ph.D. at IISc.",
         updatedAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -1008,7 +1067,7 @@ function createDefaultStore() {
         markingScheme: "+4 for correct, -1 for incorrect.",
         importantDatesText: "Conducted annually in March for central and participating state universities.",
         verificationDate: "2026-11-01",
-        masteryDestinationUrl: "https://bioscience-mastery-p-vdf1.bolt.host/en/exams",
+        masteryDestinationUrl: "https://biosciencemastery.vercel.app/",
         masteryActive: true,
         statusNote: "Single entrance gateway for JNU, BHU, DU, Hyd University M.Sc. Life Sciences / Biotechnology programs.",
         updatedAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -1025,7 +1084,7 @@ function createDefaultStore() {
         markingScheme: "Part A & B: +2, -0.5. Part C: +4, -1.",
         importantDatesText: "Conducted twice annually (June and December cycles).",
         verificationDate: "2026-11-01",
-        masteryDestinationUrl: "https://bioscience-mastery-p-vdf1.bolt.host/en/exams",
+        masteryDestinationUrl: "https://biosciencemastery.vercel.app/",
         masteryActive: true,
         statusNote: "Qualifies candidates for CSIR/UGC Junior Research Fellowship and Assistant Professor eligibility across India.",
         updatedAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -1043,7 +1102,7 @@ function createDefaultStore() {
       announcementBanner: {
         enabled: true,
         text: "Ecosystem Announcement: BioScience Hub is seamlessly integrated with BioScience Mastery for targeted national entrance examination preparation.",
-        linkUrl: "https://bioscience-mastery-p-vdf1.bolt.host/en/exams"
+        linkUrl: "https://biosciencemastery.vercel.app/"
       },
       footerNotice: "Public education portal. Grounded in official gazettes, NTA/DBT bulletins, and peer-reviewed reference texts (Lehninger, Alberts, Lodish, Brock)."
     },
@@ -1114,7 +1173,8 @@ function createDefaultStore() {
       }
     ],
     aiTaskCheckpoints: [],
-    dismissedDeadlinePopupKeys: []
+    dismissedDeadlinePopupKeys: [],
+    banners: createDefaultBanners()
   };
 }
 var Database = class {
@@ -1158,6 +1218,7 @@ var Database = class {
             }
           },
           popups: Array.isArray(parsed.popups) ? parsed.popups : [],
+          banners: Array.isArray(parsed.banners) ? parsed.banners : createDefaultBanners(),
           subjects: Array.isArray(parsed.subjects) && parsed.subjects.length > 0 ? parsed.subjects : defaults.subjects,
           seoSettings: {
             ...defaults.seoSettings,
@@ -1231,6 +1292,13 @@ var Database = class {
         this.saveImmediate(this.data);
       }, 100);
     }
+  }
+  flushSave() {
+    if (this.writeTimer) {
+      clearTimeout(this.writeTimer);
+      this.writeTimer = null;
+    }
+    this.saveImmediate(this.data);
   }
   getData() {
     return this.data;
@@ -5201,6 +5269,254 @@ adminRouter.post("/popups/:id/toggle", requireAdminAuth, requireRoles(["superadm
   db.save();
   res.json({ success: true, enabled: popup.enabled });
 });
+function sanitizeHexColor(val) {
+  if (typeof val !== "string") return "";
+  const trimmed = val.trim();
+  if (!trimmed) return "";
+  return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(trimmed) ? trimmed : "";
+}
+function sanitizeSafeExternalUrl(val) {
+  if (typeof val !== "string") return null;
+  const trimmed = val.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.toString();
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+function sanitizeSafeBannerImageUrl(val) {
+  if (typeof val !== "string") return "";
+  const trimmed = val.trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return trimmed.slice(0, 500);
+  }
+  const safeExternal = sanitizeSafeExternalUrl(trimmed);
+  return safeExternal || "";
+}
+function clampNum(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+function sanitizeBannerDimensions(raw, existing) {
+  const base = existing || {
+    widthValue: 100,
+    widthUnit: "%",
+    heightPx: 44,
+    maxWidthValue: 1280,
+    maxWidthUnit: "px",
+    paddingX: 14,
+    paddingY: 6,
+    marginY: 0
+  };
+  const widthUnit = raw?.widthUnit === "px" || raw?.widthUnit === "%" ? raw.widthUnit : base.widthUnit;
+  const maxWidthUnit = raw?.maxWidthUnit === "px" || raw?.maxWidthUnit === "%" ? raw.maxWidthUnit : base.maxWidthUnit;
+  return {
+    widthUnit,
+    widthValue: clampNum(raw?.widthValue, widthUnit === "%" ? 20 : 160, widthUnit === "%" ? 100 : 1600, base.widthValue),
+    heightPx: clampNum(raw?.heightPx, 28, 320, base.heightPx),
+    maxWidthUnit,
+    maxWidthValue: clampNum(
+      raw?.maxWidthValue,
+      maxWidthUnit === "%" ? 20 : 200,
+      maxWidthUnit === "%" ? 100 : 1920,
+      base.maxWidthValue
+    ),
+    paddingX: clampNum(raw?.paddingX, 0, 64, base.paddingX),
+    paddingY: clampNum(raw?.paddingY, 0, 48, base.paddingY),
+    marginY: clampNum(raw?.marginY, 0, 48, base.marginY)
+  };
+}
+function resolveActiveBannerForPlacement(banners, placement) {
+  return banners.find((b) => b.placement === placement && b.enabled && b.isPrimary) || banners.find((b) => b.placement === placement && b.enabled) || null;
+}
+adminRouter.get("/banners", requireAdminAuth, (req, res) => {
+  const store = db.getData();
+  const banners = store.banners || [];
+  res.json({
+    banners,
+    activeSummary: {
+      above_footer: resolveActiveBannerForPlacement(banners, "above_footer")?.id || null,
+      dashboard_top: resolveActiveBannerForPlacement(banners, "dashboard_top")?.id || null
+    }
+  });
+});
+adminRouter.post("/banners", requireAdminAuth, requireRoles(["superadmin", "editor"]), (req, res) => {
+  const store = db.getData();
+  store.banners = store.banners || [];
+  const body = req.body || {};
+  const placement = body.placement === "dashboard_top" ? "dashboard_top" : body.placement === "above_footer" ? "above_footer" : "";
+  if (!placement) {
+    return res.status(400).json({ error: "Valid placement (above_footer or dashboard_top) is required." });
+  }
+  const sizePreset = ["small", "medium", "large", "custom"].includes(body.sizePreset) ? body.sizePreset : "small";
+  const safeUrl = sanitizeSafeExternalUrl(body.destinationUrl);
+  if (!safeUrl) {
+    return res.status(400).json({ error: "A valid HTTP/HTTPS destination URL is required." });
+  }
+  const buttonText = String(body.buttonText || "").trim().slice(0, 60);
+  const bannerText = String(body.bannerText || "").trim().slice(0, 220);
+  if (!buttonText && !bannerText) {
+    return res.status(400).json({ error: "Banner text or button text is required." });
+  }
+  const makePrimary = body.isPrimary !== void 0 ? Boolean(body.isPrimary) : true;
+  if (makePrimary) {
+    for (const existing of store.banners) {
+      if (existing.placement === placement) existing.isPrimary = false;
+    }
+  }
+  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+  const newBanner = {
+    id: `bnr-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+    name: String(body.name || `${placement === "above_footer" ? "Footer" : "Dashboard"} Banner`).trim().slice(0, 80),
+    placement,
+    enabled: body.enabled !== void 0 ? Boolean(body.enabled) : true,
+    isPrimary: makePrimary,
+    sizePreset,
+    customDimensions: sanitizeBannerDimensions(body.customDimensions),
+    sponsoredLabel: String(body.sponsoredLabel ?? "Sponsored").trim().slice(0, 32) || "Sponsored",
+    bannerText,
+    buttonText: buttonText || "Explore",
+    destinationUrl: safeUrl,
+    bgColor: sanitizeHexColor(body.bgColor),
+    textColor: sanitizeHexColor(body.textColor),
+    imageUrl: sanitizeSafeBannerImageUrl(body.imageUrl),
+    createdAt: nowIso,
+    updatedAt: nowIso
+  };
+  store.banners.unshift(newBanner);
+  db.addAuditLog(req.adminUser.email, req.adminUser.role, "BANNER_CREATED", "BANNER", {
+    bannerId: newBanner.id,
+    placement: newBanner.placement,
+    sizePreset: newBanner.sizePreset
+  });
+  db.flushSave();
+  res.status(201).json({ success: true, banner: newBanner });
+});
+adminRouter.put("/banners/:id", requireAdminAuth, requireRoles(["superadmin", "editor"]), (req, res) => {
+  const { id } = req.params;
+  const store = db.getData();
+  store.banners = store.banners || [];
+  const idx = store.banners.findIndex((b) => b.id === id);
+  if (idx === -1) {
+    return res.status(404).json({ error: "Banner not found." });
+  }
+  const existing = store.banners[idx];
+  const body = req.body || {};
+  const placement = body.placement === "above_footer" || body.placement === "dashboard_top" ? body.placement : existing.placement;
+  const sizePreset = ["small", "medium", "large", "custom"].includes(body.sizePreset) ? body.sizePreset : existing.sizePreset;
+  let destinationUrl = existing.destinationUrl;
+  if (body.destinationUrl !== void 0) {
+    const safeUrl = sanitizeSafeExternalUrl(body.destinationUrl);
+    if (!safeUrl) {
+      return res.status(400).json({ error: "Destination URL must be a valid HTTP or HTTPS URL." });
+    }
+    destinationUrl = safeUrl;
+  }
+  const nextIsPrimary = body.isPrimary !== void 0 ? Boolean(body.isPrimary) : existing.isPrimary;
+  if (nextIsPrimary) {
+    for (const item of store.banners) {
+      if (item.id !== existing.id && item.placement === placement) {
+        item.isPrimary = false;
+      }
+    }
+  }
+  const updated = {
+    ...existing,
+    name: body.name !== void 0 ? String(body.name).trim().slice(0, 80) || existing.name : existing.name,
+    placement,
+    enabled: body.enabled !== void 0 ? Boolean(body.enabled) : existing.enabled,
+    isPrimary: nextIsPrimary,
+    sizePreset,
+    customDimensions: body.customDimensions ? sanitizeBannerDimensions(body.customDimensions, existing.customDimensions) : existing.customDimensions,
+    sponsoredLabel: body.sponsoredLabel !== void 0 ? String(body.sponsoredLabel).trim().slice(0, 32) || "Sponsored" : existing.sponsoredLabel,
+    bannerText: body.bannerText !== void 0 ? String(body.bannerText).trim().slice(0, 220) : existing.bannerText,
+    buttonText: body.buttonText !== void 0 ? String(body.buttonText).trim().slice(0, 60) || "Explore" : existing.buttonText,
+    destinationUrl,
+    bgColor: body.bgColor !== void 0 ? sanitizeHexColor(body.bgColor) : existing.bgColor,
+    textColor: body.textColor !== void 0 ? sanitizeHexColor(body.textColor) : existing.textColor,
+    imageUrl: body.imageUrl !== void 0 ? sanitizeSafeBannerImageUrl(body.imageUrl) : existing.imageUrl,
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  store.banners[idx] = updated;
+  db.addAuditLog(req.adminUser.email, req.adminUser.role, "BANNER_UPDATED", "BANNER", {
+    bannerId: updated.id,
+    placement: updated.placement,
+    enabled: updated.enabled,
+    sizePreset: updated.sizePreset
+  });
+  db.flushSave();
+  res.json({ success: true, banner: updated });
+});
+adminRouter.post("/banners/:id/toggle", requireAdminAuth, requireRoles(["superadmin", "editor"]), (req, res) => {
+  const { id } = req.params;
+  const store = db.getData();
+  store.banners = store.banners || [];
+  const banner = store.banners.find((b) => b.id === id);
+  if (!banner) {
+    return res.status(404).json({ error: "Banner not found." });
+  }
+  banner.enabled = !banner.enabled;
+  banner.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+  db.addAuditLog(req.adminUser.email, req.adminUser.role, "BANNER_TOGGLED", "BANNER", {
+    bannerId: id,
+    placement: banner.placement,
+    enabled: banner.enabled
+  });
+  db.flushSave();
+  res.json({ success: true, banner });
+});
+adminRouter.post("/banners/:id/set-active", requireAdminAuth, requireRoles(["superadmin", "editor"]), (req, res) => {
+  const { id } = req.params;
+  const store = db.getData();
+  store.banners = store.banners || [];
+  const banner = store.banners.find((b) => b.id === id);
+  if (!banner) {
+    return res.status(404).json({ error: "Banner not found." });
+  }
+  for (const item of store.banners) {
+    if (item.placement === banner.placement) {
+      item.isPrimary = item.id === banner.id;
+    }
+  }
+  banner.enabled = true;
+  banner.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+  db.addAuditLog(req.adminUser.email, req.adminUser.role, "BANNER_SET_PRIMARY", "BANNER", {
+    bannerId: id,
+    placement: banner.placement
+  });
+  db.flushSave();
+  res.json({ success: true, banner });
+});
+adminRouter.delete("/banners/:id", requireAdminAuth, requireRoles(["superadmin", "editor"]), (req, res) => {
+  const { id } = req.params;
+  const store = db.getData();
+  store.banners = store.banners || [];
+  const idx = store.banners.findIndex((b) => b.id === id);
+  if (idx === -1) {
+    return res.status(404).json({ error: "Banner not found." });
+  }
+  const [removed] = store.banners.splice(idx, 1);
+  if (removed.isPrimary) {
+    const nextCandidate = store.banners.find((b) => b.placement === removed.placement && b.enabled);
+    if (nextCandidate) {
+      nextCandidate.isPrimary = true;
+    }
+  }
+  db.addAuditLog(req.adminUser.email, req.adminUser.role, "BANNER_DELETED", "BANNER", {
+    bannerId: id,
+    placement: removed.placement,
+    name: removed.name
+  });
+  db.flushSave();
+  res.json({ success: true });
+});
 adminRouter.get("/cms/subjects", requireAdminAuth, (req, res) => {
   const store = db.getData();
   res.json(store.subjects || []);
@@ -7671,6 +7987,32 @@ publicRouter.get("/subjects/:slug", (req, res) => {
     return res.status(404).json({ error: "Subject not found" });
   }
   res.json(sub);
+});
+publicRouter.get("/banners/active", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  const store = db.getData();
+  const banners = store.banners || [];
+  const pickActive = (placement) => {
+    const match = banners.find((b) => b.placement === placement && b.enabled && b.isPrimary) || banners.find((b) => b.placement === placement && b.enabled) || null;
+    if (!match) return null;
+    return {
+      id: match.id,
+      placement: match.placement,
+      sizePreset: match.sizePreset,
+      customDimensions: match.customDimensions,
+      sponsoredLabel: match.sponsoredLabel || "Sponsored",
+      bannerText: match.bannerText || "",
+      buttonText: match.buttonText || "Explore",
+      destinationUrl: match.destinationUrl,
+      bgColor: match.bgColor || "",
+      textColor: match.textColor || "",
+      imageUrl: match.imageUrl || ""
+    };
+  };
+  res.json({
+    aboveFooter: pickActive("above_footer"),
+    dashboardTop: pickActive("dashboard_top")
+  });
 });
 
 // server.ts

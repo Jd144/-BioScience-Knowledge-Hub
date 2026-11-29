@@ -4,7 +4,15 @@ import path from 'path';
 import multer from 'multer';
 import bcrypt from 'bcryptjs';
 import { fileURLToPath } from 'url';
-import { db, AdminRole, AdminUser } from './db.js';
+import {
+  db,
+  AdminRole,
+  AdminUser,
+  WebsiteBanner,
+  BannerPlacement,
+  BannerSizePreset,
+  BannerCustomDimensions,
+} from './db.js';
 import { deadlineMonitorEngine } from './ai/deadlineMonitorEngine.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1460,6 +1468,313 @@ adminRouter.post('/popups/:id/toggle', requireAdminAuth, requireRoles(['superadm
   db.save();
 
   res.json({ success: true, enabled: popup.enabled });
+});
+
+// -----------------------------------------------------------------------------
+// 11B. WEBSITE PROMOTIONAL & SPONSORED BANNER MANAGEMENT
+// -----------------------------------------------------------------------------
+function sanitizeHexColor(val: unknown): string {
+  if (typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  if (!trimmed) return '';
+  return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(trimmed) ? trimmed : '';
+}
+
+function sanitizeSafeExternalUrl(val: unknown): string | null {
+  if (typeof val !== 'string') return null;
+  const trimmed = val.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function sanitizeSafeBannerImageUrl(val: unknown): string {
+  if (typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed.slice(0, 500);
+  }
+  const safeExternal = sanitizeSafeExternalUrl(trimmed);
+  return safeExternal || '';
+}
+
+function clampNum(val: unknown, min: number, max: number, fallback: number): number {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function sanitizeBannerDimensions(raw: any, existing?: BannerCustomDimensions): BannerCustomDimensions {
+  const base: BannerCustomDimensions = existing || {
+    widthValue: 100,
+    widthUnit: '%',
+    heightPx: 44,
+    maxWidthValue: 1280,
+    maxWidthUnit: 'px',
+    paddingX: 14,
+    paddingY: 6,
+    marginY: 0,
+  };
+  const widthUnit = raw?.widthUnit === 'px' || raw?.widthUnit === '%' ? raw.widthUnit : base.widthUnit;
+  const maxWidthUnit = raw?.maxWidthUnit === 'px' || raw?.maxWidthUnit === '%' ? raw.maxWidthUnit : base.maxWidthUnit;
+  return {
+    widthUnit,
+    widthValue: clampNum(raw?.widthValue, widthUnit === '%' ? 20 : 160, widthUnit === '%' ? 100 : 1600, base.widthValue),
+    heightPx: clampNum(raw?.heightPx, 28, 320, base.heightPx),
+    maxWidthUnit,
+    maxWidthValue: clampNum(
+      raw?.maxWidthValue,
+      maxWidthUnit === '%' ? 20 : 200,
+      maxWidthUnit === '%' ? 100 : 1920,
+      base.maxWidthValue
+    ),
+    paddingX: clampNum(raw?.paddingX, 0, 64, base.paddingX),
+    paddingY: clampNum(raw?.paddingY, 0, 48, base.paddingY),
+    marginY: clampNum(raw?.marginY, 0, 48, base.marginY),
+  };
+}
+
+function resolveActiveBannerForPlacement(banners: WebsiteBanner[], placement: BannerPlacement): WebsiteBanner | null {
+  return (
+    banners.find((b) => b.placement === placement && b.enabled && b.isPrimary) ||
+    banners.find((b) => b.placement === placement && b.enabled) ||
+    null
+  );
+}
+
+adminRouter.get('/banners', requireAdminAuth, (req: Request, res: Response) => {
+  const store = db.getData();
+  const banners = store.banners || [];
+  res.json({
+    banners,
+    activeSummary: {
+      above_footer: resolveActiveBannerForPlacement(banners, 'above_footer')?.id || null,
+      dashboard_top: resolveActiveBannerForPlacement(banners, 'dashboard_top')?.id || null,
+    },
+  });
+});
+
+adminRouter.post('/banners', requireAdminAuth, requireRoles(['superadmin', 'editor']), (req: AuthenticatedRequest, res: Response) => {
+  const store = db.getData();
+  store.banners = store.banners || [];
+  const body = req.body || {};
+
+  const placement: BannerPlacement =
+    body.placement === 'dashboard_top' ? 'dashboard_top' : body.placement === 'above_footer' ? 'above_footer' : ('' as any);
+  if (!placement) {
+    return res.status(400).json({ error: 'Valid placement (above_footer or dashboard_top) is required.' });
+  }
+
+  const sizePreset: BannerSizePreset = ['small', 'medium', 'large', 'custom'].includes(body.sizePreset)
+    ? body.sizePreset
+    : 'small';
+
+  const safeUrl = sanitizeSafeExternalUrl(body.destinationUrl);
+  if (!safeUrl) {
+    return res.status(400).json({ error: 'A valid HTTP/HTTPS destination URL is required.' });
+  }
+
+  const buttonText = String(body.buttonText || '').trim().slice(0, 60);
+  const bannerText = String(body.bannerText || '').trim().slice(0, 220);
+  if (!buttonText && !bannerText) {
+    return res.status(400).json({ error: 'Banner text or button text is required.' });
+  }
+
+  const makePrimary = body.isPrimary !== undefined ? Boolean(body.isPrimary) : true;
+  if (makePrimary) {
+    for (const existing of store.banners) {
+      if (existing.placement === placement) existing.isPrimary = false;
+    }
+  }
+
+  const nowIso = new Date().toISOString();
+  const newBanner: WebsiteBanner = {
+    id: `bnr-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+    name: String(body.name || `${placement === 'above_footer' ? 'Footer' : 'Dashboard'} Banner`).trim().slice(0, 80),
+    placement,
+    enabled: body.enabled !== undefined ? Boolean(body.enabled) : true,
+    isPrimary: makePrimary,
+    sizePreset,
+    customDimensions: sanitizeBannerDimensions(body.customDimensions),
+    sponsoredLabel: String(body.sponsoredLabel ?? 'Sponsored').trim().slice(0, 32) || 'Sponsored',
+    bannerText,
+    buttonText: buttonText || 'Explore',
+    destinationUrl: safeUrl,
+    bgColor: sanitizeHexColor(body.bgColor),
+    textColor: sanitizeHexColor(body.textColor),
+    imageUrl: sanitizeSafeBannerImageUrl(body.imageUrl),
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  };
+
+  store.banners.unshift(newBanner);
+  db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'BANNER_CREATED', 'BANNER', {
+    bannerId: newBanner.id,
+    placement: newBanner.placement,
+    sizePreset: newBanner.sizePreset,
+  });
+  db.flushSave();
+
+  res.status(201).json({ success: true, banner: newBanner });
+});
+
+adminRouter.put('/banners/:id', requireAdminAuth, requireRoles(['superadmin', 'editor']), (req: AuthenticatedRequest, res: Response) => {
+  const { id } = req.params;
+  const store = db.getData();
+  store.banners = store.banners || [];
+  const idx = store.banners.findIndex((b) => b.id === id);
+
+  if (idx === -1) {
+    return res.status(404).json({ error: 'Banner not found.' });
+  }
+
+  const existing = store.banners[idx];
+  const body = req.body || {};
+
+  const placement: BannerPlacement =
+    body.placement === 'above_footer' || body.placement === 'dashboard_top' ? body.placement : existing.placement;
+
+  const sizePreset: BannerSizePreset = ['small', 'medium', 'large', 'custom'].includes(body.sizePreset)
+    ? body.sizePreset
+    : existing.sizePreset;
+
+  let destinationUrl = existing.destinationUrl;
+  if (body.destinationUrl !== undefined) {
+    const safeUrl = sanitizeSafeExternalUrl(body.destinationUrl);
+    if (!safeUrl) {
+      return res.status(400).json({ error: 'Destination URL must be a valid HTTP or HTTPS URL.' });
+    }
+    destinationUrl = safeUrl;
+  }
+
+  const nextIsPrimary = body.isPrimary !== undefined ? Boolean(body.isPrimary) : existing.isPrimary;
+  if (nextIsPrimary) {
+    for (const item of store.banners) {
+      if (item.id !== existing.id && item.placement === placement) {
+        item.isPrimary = false;
+      }
+    }
+  }
+
+  const updated: WebsiteBanner = {
+    ...existing,
+    name: body.name !== undefined ? String(body.name).trim().slice(0, 80) || existing.name : existing.name,
+    placement,
+    enabled: body.enabled !== undefined ? Boolean(body.enabled) : existing.enabled,
+    isPrimary: nextIsPrimary,
+    sizePreset,
+    customDimensions: body.customDimensions
+      ? sanitizeBannerDimensions(body.customDimensions, existing.customDimensions)
+      : existing.customDimensions,
+    sponsoredLabel:
+      body.sponsoredLabel !== undefined
+        ? String(body.sponsoredLabel).trim().slice(0, 32) || 'Sponsored'
+        : existing.sponsoredLabel,
+    bannerText: body.bannerText !== undefined ? String(body.bannerText).trim().slice(0, 220) : existing.bannerText,
+    buttonText:
+      body.buttonText !== undefined ? String(body.buttonText).trim().slice(0, 60) || 'Explore' : existing.buttonText,
+    destinationUrl,
+    bgColor: body.bgColor !== undefined ? sanitizeHexColor(body.bgColor) : existing.bgColor,
+    textColor: body.textColor !== undefined ? sanitizeHexColor(body.textColor) : existing.textColor,
+    imageUrl: body.imageUrl !== undefined ? sanitizeSafeBannerImageUrl(body.imageUrl) : existing.imageUrl,
+    updatedAt: new Date().toISOString(),
+  };
+
+  store.banners[idx] = updated;
+  db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'BANNER_UPDATED', 'BANNER', {
+    bannerId: updated.id,
+    placement: updated.placement,
+    enabled: updated.enabled,
+    sizePreset: updated.sizePreset,
+  });
+  db.flushSave();
+
+  res.json({ success: true, banner: updated });
+});
+
+adminRouter.post('/banners/:id/toggle', requireAdminAuth, requireRoles(['superadmin', 'editor']), (req: AuthenticatedRequest, res: Response) => {
+  const { id } = req.params;
+  const store = db.getData();
+  store.banners = store.banners || [];
+  const banner = store.banners.find((b) => b.id === id);
+
+  if (!banner) {
+    return res.status(404).json({ error: 'Banner not found.' });
+  }
+
+  banner.enabled = !banner.enabled;
+  banner.updatedAt = new Date().toISOString();
+  db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'BANNER_TOGGLED', 'BANNER', {
+    bannerId: id,
+    placement: banner.placement,
+    enabled: banner.enabled,
+  });
+  db.flushSave();
+
+  res.json({ success: true, banner });
+});
+
+adminRouter.post('/banners/:id/set-active', requireAdminAuth, requireRoles(['superadmin', 'editor']), (req: AuthenticatedRequest, res: Response) => {
+  const { id } = req.params;
+  const store = db.getData();
+  store.banners = store.banners || [];
+  const banner = store.banners.find((b) => b.id === id);
+
+  if (!banner) {
+    return res.status(404).json({ error: 'Banner not found.' });
+  }
+
+  for (const item of store.banners) {
+    if (item.placement === banner.placement) {
+      item.isPrimary = item.id === banner.id;
+    }
+  }
+  banner.enabled = true;
+  banner.updatedAt = new Date().toISOString();
+
+  db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'BANNER_SET_PRIMARY', 'BANNER', {
+    bannerId: id,
+    placement: banner.placement,
+  });
+  db.flushSave();
+
+  res.json({ success: true, banner });
+});
+
+adminRouter.delete('/banners/:id', requireAdminAuth, requireRoles(['superadmin', 'editor']), (req: AuthenticatedRequest, res: Response) => {
+  const { id } = req.params;
+  const store = db.getData();
+  store.banners = store.banners || [];
+  const idx = store.banners.findIndex((b) => b.id === id);
+
+  if (idx === -1) {
+    return res.status(404).json({ error: 'Banner not found.' });
+  }
+
+  const [removed] = store.banners.splice(idx, 1);
+  if (removed.isPrimary) {
+    const nextCandidate = store.banners.find((b) => b.placement === removed.placement && b.enabled);
+    if (nextCandidate) {
+      nextCandidate.isPrimary = true;
+    }
+  }
+
+  db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'BANNER_DELETED', 'BANNER', {
+    bannerId: id,
+    placement: removed.placement,
+    name: removed.name,
+  });
+  db.flushSave();
+
+  res.json({ success: true });
 });
 
 // -----------------------------------------------------------------------------

@@ -260,6 +260,39 @@ export interface WebsitePopup {
   updatedAt: string;
 }
 
+export type BannerPlacement = 'above_footer' | 'dashboard_top';
+export type BannerSizePreset = 'small' | 'medium' | 'large' | 'custom';
+
+export interface BannerCustomDimensions {
+  widthValue: number;
+  widthUnit: 'px' | '%';
+  heightPx: number;
+  maxWidthValue: number;
+  maxWidthUnit: 'px' | '%';
+  paddingX: number;
+  paddingY: number;
+  marginY: number;
+}
+
+export interface WebsiteBanner {
+  id: string;
+  name: string;
+  placement: BannerPlacement;
+  enabled: boolean;
+  isPrimary: boolean;
+  sizePreset: BannerSizePreset;
+  customDimensions: BannerCustomDimensions;
+  sponsoredLabel: string;
+  bannerText: string;
+  buttonText: string;
+  destinationUrl: string;
+  bgColor?: string;
+  textColor?: string;
+  imageUrl?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface TopicItem {
   id: string;
   slug: string;
@@ -463,6 +496,7 @@ export interface DataStore {
   examinations: ExaminationConfig[];
   seoSettings: SeoSettings;
   popups: WebsitePopup[];
+  banners: WebsiteBanner[];
   subjects: SubjectItem[];
   aiConfig: AiConfig;
   aiResearchQueue: ResearchRecord[];
@@ -472,6 +506,66 @@ export interface DataStore {
   aiActivityLogs: AiActivityLog[];
   aiTaskCheckpoints: TaskCheckpoint[];
   dismissedDeadlinePopupKeys?: string[];
+}
+
+export function createDefaultBanners(): WebsiteBanner[] {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'bnr-footer-smartlink',
+      name: 'Footer Compact Sponsored Bar',
+      placement: 'above_footer',
+      enabled: true,
+      isPrimary: true,
+      sizePreset: 'small',
+      customDimensions: {
+        widthValue: 100,
+        widthUnit: '%',
+        heightPx: 42,
+        maxWidthValue: 1280,
+        maxWidthUnit: 'px',
+        paddingX: 14,
+        paddingY: 6,
+        marginY: 0,
+      },
+      sponsoredLabel: 'Sponsored',
+      bannerText: '',
+      buttonText: 'Explore',
+      destinationUrl: 'https://asiafilm.org/4/ba7f69bdd74423079a9c771b684fead9',
+      bgColor: '',
+      textColor: '',
+      imageUrl: '',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'bnr-dashboard-smartlink',
+      name: 'Dashboard Top Sponsored Strip',
+      placement: 'dashboard_top',
+      enabled: true,
+      isPrimary: true,
+      sizePreset: 'small',
+      customDimensions: {
+        widthValue: 100,
+        widthUnit: '%',
+        heightPx: 44,
+        maxWidthValue: 1280,
+        maxWidthUnit: 'px',
+        paddingX: 12,
+        paddingY: 6,
+        marginY: 8,
+      },
+      sponsoredLabel: 'Sponsored',
+      bannerText: 'Recommended Resource',
+      buttonText: 'Discover',
+      destinationUrl: 'https://asiafilm.org/4/ba7f69bdd74423079a9c771b684fead9',
+      bgColor: '',
+      textColor: '',
+      imageUrl: '',
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
 }
 
 // Initial Super Admin credentials
@@ -831,6 +925,7 @@ function createDefaultStore(): DataStore {
     ],
     aiTaskCheckpoints: [],
     dismissedDeadlinePopupKeys: [],
+    banners: createDefaultBanners(),
   };
 }
 
@@ -882,6 +977,7 @@ class Database {
             },
           },
           popups: Array.isArray(parsed.popups) ? parsed.popups : [],
+          banners: Array.isArray(parsed.banners) ? parsed.banners : createDefaultBanners(),
           subjects: Array.isArray(parsed.subjects) && parsed.subjects.length > 0 ? parsed.subjects : defaults.subjects,
           seoSettings: {
             ...defaults.seoSettings,
@@ -964,6 +1060,14 @@ class Database {
         this.saveImmediate(this.data);
       }, 100);
     }
+  }
+
+  public flushSave(): void {
+    if (this.writeTimer) {
+      clearTimeout(this.writeTimer);
+      this.writeTimer = null;
+    }
+    this.saveImmediate(this.data);
   }
 
   public getData(): DataStore {

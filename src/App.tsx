@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { ExternalLink } from 'lucide-react';
 import { LanguageProvider } from './context/LanguageContext.tsx';
 import { AuthProvider } from './context/AuthContext.tsx';
 import { AdminAuthProvider } from './context/AdminAuthContext.tsx';
@@ -13,9 +12,11 @@ import { MaintenanceProvider, useMaintenance } from './context/MaintenanceContex
 import { ThemeProvider } from './context/ThemeContext.tsx';
 import { Navbar } from './components/common/Navbar.tsx';
 import { Footer } from './components/common/Footer.tsx';
+import { BannerDisplayBar, BannerDisplayData } from './components/common/BannerDisplayBar.tsx';
 import { PublicSettingsModal } from './components/common/PublicSettingsModal.tsx';
 import { WebsitePopupRenderer } from './components/common/WebsitePopupRenderer.tsx';
 import { AdminProtectedRoute } from './components/admin/AdminProtectedRoute.tsx';
+import { safeFetchJson } from './utils/safeApi.ts';
 
 // Route-level code splitting via dynamic imports
 const HomePage = lazy(() => import('./pages/public/HomePage.tsx').then(m => ({ default: m.HomePage })));
@@ -60,6 +61,7 @@ const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage.t
 const AdminAiControlCenterPage = lazy(() => import('./pages/admin/AdminAiControlCenterPage.tsx').then(m => ({ default: m.AdminAiControlCenterPage })));
 const AdminMaintenancePage = lazy(() => import('./pages/admin/AdminMaintenancePage.tsx').then(m => ({ default: m.AdminMaintenancePage })));
 const AdminPopupsPage = lazy(() => import('./pages/admin/AdminPopupsPage.tsx').then(m => ({ default: m.AdminPopupsPage })));
+const AdminBannersPage = lazy(() => import('./pages/admin/AdminBannersPage.tsx').then(m => ({ default: m.AdminBannersPage })));
 const AdminSubjectsTopicsPage = lazy(() => import('./pages/admin/AdminSubjectsTopicsPage.tsx').then(m => ({ default: m.AdminSubjectsTopicsPage })));
 const AdminArticlesPage = lazy(() => import('./pages/admin/AdminArticlesPage.tsx').then(m => ({ default: m.AdminArticlesPage })));
 const AdminExamsPage = lazy(() => import('./pages/admin/AdminExamsPage.tsx').then(m => ({ default: m.AdminExamsPage })));
@@ -86,6 +88,24 @@ function AppContent() {
   const { isMaintenanceActive, loading: maintenanceLoading } = useMaintenance();
   const location = useLocation();
   const isAdmin = location.pathname.startsWith('/admin');
+  const [aboveFooterBanner, setAboveFooterBanner] = useState<BannerDisplayData | null>(null);
+
+  useEffect(() => {
+    if (isAdmin) return;
+    let active = true;
+    safeFetchJson<{ aboveFooter: BannerDisplayData | null }>('/api/public/banners/active', {
+      cache: 'no-store',
+    })
+      .then((res) => {
+        if (active && res.ok && res.data) {
+          setAboveFooterBanner(res.data.aboveFooter || null);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isAdmin, location.pathname]);
 
   // Gating check for maintenance mode:
   // If maintenance is enabled AND user is NOT on an admin route, show the Public Maintenance Page
@@ -115,6 +135,7 @@ function AppContent() {
             <Route path="ai" element={<AdminAiControlCenterPage />} />
             <Route path="maintenance" element={<AdminMaintenancePage />} />
             <Route path="popups" element={<AdminPopupsPage />} />
+            <Route path="banners" element={<AdminBannersPage />} />
             <Route path="subjects" element={<AdminSubjectsTopicsPage />} />
             <Route path="articles" element={<AdminArticlesPage />} />
             <Route path="exams" element={<AdminExamsPage />} />
@@ -216,19 +237,7 @@ function AppContent() {
           </Routes>
         </Suspense>
       </main>
-      <div className="w-full border-t border-slate-200 dark:border-slate-800 bg-slate-100/75 dark:bg-slate-900/60 px-4 py-1.5">
-        <div className="max-w-7xl mx-auto flex items-center justify-center">
-          <a
-            href="https://asiafilm.org/4/ba7f69bdd74423079a9c771b684fead9"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/60 hover:text-cyan-700 dark:hover:text-cyan-300 transition-colors leading-none"
-          >
-            <span>Sponsored · Explore</span>
-            <ExternalLink className="w-3 h-3 opacity-75" />
-          </a>
-        </div>
-      </div>
+      <BannerDisplayBar banner={aboveFooterBanner} />
       <Footer />
     </div>
   );

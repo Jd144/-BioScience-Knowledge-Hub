@@ -3140,5 +3140,61 @@
     }
   ],
   "aiTaskCheckpoints": [],
-  "dismissedDeadlinePopupKeys": []
+  "dismissedDeadlinePopupKeys": [],
+  "banners": [
+    {
+      "id": "bnr-footer-smartlink",
+      "name": "Footer Compact Sponsored Bar",
+      "placement": "above_footer",
+      "enabled": true,
+      "isPrimary": true,
+      "sizePreset": "small",
+      "customDimensions": {
+        "widthValue": 100,
+        "widthUnit": "%",
+        "heightPx": 42,
+        "maxWidthValue": 1280,
+        "maxWidthUnit": "px",
+        "paddingX": 14,
+        "paddingY": 6,
+        "marginY": 0
+      },
+      "sponsoredLabel": "Sponsored",
+      "bannerText": "",
+      "buttonText": "Explore",
+      "destinationUrl": "https://asiafilm.org/4/ba7f69bdd74423079a9c771b684fead9",
+      "bgColor": "",
+      "textColor": "",
+      "imageUrl": "",
+      "createdAt": "2026-11-29T09:39:44.786Z",
+      "updatedAt": "2026-11-29T09:39:44.786Z"
+    },
+    {
+      "id": "bnr-dashboard-smartlink",
+      "name": "Dashboard Top Sponsored Strip",
+      "placement": "dashboard_top",
+      "enabled": true,
+      "isPrimary": true,
+      "sizePreset": "small",
+      "customDimensions": {
+        "widthValue": 100,
+        "widthUnit": "%",
+        "heightPx": 44,
+        "maxWidthValue": 1280,
+        "maxWidthUnit": "px",
+        "paddingX": 12,
+        "paddingY": 6,
+        "marginY": 8
+      },
+      "sponsoredLabel": "Sponsored",
+      "bannerText": "Recommended Resource",
+      "buttonText": "Discover",
+      "destinationUrl": "https://asiafilm.org/4/ba7f69bdd74423079a9c771b684fead9",
+      "bgColor": "",
+      "textColor": "",
+      "imageUrl": "",
+      "createdAt": "2026-11-29T09:39:44.786Z",
+      "updatedAt": "2026-11-29T09:39:44.786Z"
+    }
+  ]
 }

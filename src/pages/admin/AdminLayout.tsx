@@ -30,7 +30,8 @@ import {
   Sun,
   Moon,
   Settings,
-  BrainCircuit
+  BrainCircuit,
+  Megaphone
 } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext.tsx';
 import { useMaintenance } from '../../context/MaintenanceContext.tsx';
@@ -68,6 +69,11 @@ export const AdminLayout: React.FC = () => {
       to: '/admin/popups',
       label: 'Popup & Announcements',
       icon: Bell,
+    },
+    {
+      to: '/admin/banners',
+      label: 'Banner Management',
+      icon: Megaphone,
     },
     {
       to: '/admin/subjects',
