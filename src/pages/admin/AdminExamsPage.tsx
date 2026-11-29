@@ -331,7 +331,7 @@ export const AdminExamsPage: React.FC = () => {
                 type="url"
                 value={selectedExam.masteryDestinationUrl || ''}
                 onChange={(e) => setSelectedExam({ ...selectedExam, masteryDestinationUrl: e.target.value })}
-                placeholder="https://bioscience-mastery-p-vdf1.bolt.host/en/exams..."
+                placeholder="https://biosciencemastery.vercel.app/"
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 text-cyan-900 font-mono text-xs bg-white"
               />
             </div>

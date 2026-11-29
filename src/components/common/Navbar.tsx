@@ -56,7 +56,7 @@ export const Navbar: React.FC = () => {
   };
 
   const quickRibbonItems = [
-    { label: '🎓 Exam Preparation (Mastery)', path: 'https://bioscience-mastery-p-vdf1.bolt.host/en/exams', isExternal: true, highlight: true },
+    { label: '🎓 Exam Preparation (Mastery)', path: 'https://biosciencemastery.vercel.app/', isExternal: true, highlight: true },
     { label: '⚡ Live Alerts', path: '/exams', highlight: false },
     { label: 'Govt Jobs', path: '/jobs' },
     { label: 'Summer Internships', path: '/internships' },
@@ -127,7 +127,7 @@ export const Navbar: React.FC = () => {
               Exam Alerts
             </Link>
             <a
-              href="https://bioscience-mastery-p-vdf1.bolt.host/en/exams"
+              href="https://biosciencemastery.vercel.app/"
               className="hover:text-cyan-950 dark:hover:text-cyan-200 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 text-cyan-800 dark:text-cyan-300 font-bold bg-cyan-50 dark:bg-cyan-950/40 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 px-2.5 py-1 rounded-lg border border-cyan-200/80 dark:border-cyan-800 shadow-2xs"
               title="Indian National Exam Preparation on BioScience Mastery"
             >
@@ -301,7 +301,7 @@ export const Navbar: React.FC = () => {
           <div className="lg:hidden px-4 pt-3 pb-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2 max-h-[80vh] overflow-y-auto">
             {/* Prominent Cross-Platform Mastery CTA in Mobile Menu */}
             <a
-              href="https://bioscience-mastery-p-vdf1.bolt.host/en/exams"
+              href="https://biosciencemastery.vercel.app/"
               onClick={() => setMobileMenuOpen(false)}
               className="flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-cyan-900 to-slate-900 text-white border border-cyan-500/40 shadow-sm mb-3"
             >

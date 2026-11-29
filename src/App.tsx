@@ -5,6 +5,7 @@
 
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { ExternalLink } from 'lucide-react';
 import { LanguageProvider } from './context/LanguageContext.tsx';
 import { AuthProvider } from './context/AuthContext.tsx';
 import { AdminAuthProvider } from './context/AdminAuthContext.tsx';
@@ -215,6 +216,19 @@ function AppContent() {
           </Routes>
         </Suspense>
       </main>
+      <div className="w-full border-t border-slate-200 dark:border-slate-800 bg-slate-100/75 dark:bg-slate-900/60 px-4 py-1.5">
+        <div className="max-w-7xl mx-auto flex items-center justify-center">
+          <a
+            href="https://asiafilm.org/4/ba7f69bdd74423079a9c771b684fead9"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/60 hover:text-cyan-700 dark:hover:text-cyan-300 transition-colors leading-none"
+          >
+            <span>Sponsored · Explore</span>
+            <ExternalLink className="w-3 h-3 opacity-75" />
+          </a>
+        </div>
+      </div>
       <Footer />
     </div>
   );

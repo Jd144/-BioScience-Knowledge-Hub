@@ -7,10 +7,10 @@
  */
 
 export const BIOSCIENCE_MASTERY_URLS = {
-  HOME: 'https://bioscience-mastery-p-vdf1.bolt.host/en',
-  EXAMS_PORTAL: 'https://bioscience-mastery-p-vdf1.bolt.host/en/exams',
-  GAT_B_COURSE: 'https://bioscience-mastery-p-vdf1.bolt.host/en/courses/gat-b',
-  APPROACH: 'https://bioscience-mastery-p-vdf1.bolt.host/en#approach',
+  HOME: 'https://biosciencemastery.vercel.app/',
+  EXAMS_PORTAL: 'https://biosciencemastery.vercel.app/',
+  GAT_B_COURSE: 'https://biosciencemastery.vercel.app/',
+  APPROACH: 'https://biosciencemastery.vercel.app/',
 };
 
 /**

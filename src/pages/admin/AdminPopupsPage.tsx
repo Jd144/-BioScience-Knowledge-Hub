@@ -109,7 +109,7 @@ export const AdminPopupsPage: React.FC = () => {
       {
         id: 'btn-1',
         label: 'Learn More',
-        url: 'https://bioscience-mastery-p-vdf1.bolt.host/en/exams',
+        url: 'https://biosciencemastery.vercel.app/',
         color: '#0284c7',
         style: 'solid',
         openInNewTab: true,

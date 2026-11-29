@@ -76,9 +76,9 @@ export const AdminSettingsPage: React.FC = () => {
 
   // Category 7: Integration state
   const [integrationSettings, setIntegrationSettings] = useState({
-    masteryBaseUrl: 'https://bioscience-mastery-p-vdf1.bolt.host',
-    examsPortalUrl: 'https://bioscience-mastery-p-vdf1.bolt.host/en/exams',
-    gatbCourseUrl: 'https://bioscience-mastery-p-vdf1.bolt.host/en/courses/gat-b',
+    masteryBaseUrl: 'https://biosciencemastery.vercel.app/',
+    examsPortalUrl: 'https://biosciencemastery.vercel.app/',
+    gatbCourseUrl: 'https://biosciencemastery.vercel.app/',
   });
 
   useEffect(() => {
