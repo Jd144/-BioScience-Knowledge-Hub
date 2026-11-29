@@ -68,13 +68,13 @@ export const DashboardPage: React.FC = () => {
       <BannerDisplayBar banner={dashboardBanner} />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Sidebar */}
-        <aside className="lg:col-span-3 bg-white rounded-xl border border-slate-200 p-4 space-y-6">
-          <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
-            <div className="w-10 h-10 rounded-full bg-slate-900 text-cyan-400 font-mono font-bold text-sm flex items-center justify-center">
+        <aside className="lg:col-span-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-6">
+          <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="w-10 h-10 rounded-full bg-slate-900 dark:bg-slate-800 text-cyan-400 font-mono font-bold text-sm flex items-center justify-center border border-slate-800 dark:border-slate-700">
               {user?.fullName?.charAt(0) || 'S'}
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-bold text-slate-900 truncate">{user?.fullName || 'Student'}</div>
+              <div className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{user?.fullName || 'Student'}</div>
               <div className="text-[11px] text-slate-400 font-mono truncate">{user?.educationLevel || 'Biotech Scholar'}</div>
             </div>
           </div>
@@ -83,42 +83,50 @@ export const DashboardPage: React.FC = () => {
             <button
               onClick={() => setActiveTab('overview')}
               className={`w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 transition-colors ${
-                activeTab === 'overview' ? 'bg-slate-900 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100'
+                activeTab === 'overview'
+                  ? 'bg-slate-900 dark:bg-cyan-600 text-white font-semibold'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
-              <Compass className="w-4 h-4 text-cyan-500" />
+              <Compass className={`w-4 h-4 ${activeTab === 'overview' ? 'text-cyan-300 dark:text-white' : 'text-cyan-500'}`} />
               <span>Overview</span>
             </button>
             <button
               onClick={() => setActiveTab('subjects')}
               className={`w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 transition-colors ${
-                activeTab === 'subjects' ? 'bg-slate-900 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100'
+                activeTab === 'subjects'
+                  ? 'bg-slate-900 dark:bg-cyan-600 text-white font-semibold'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
-              <BookOpen className="w-4 h-4 text-cyan-500" />
+              <BookOpen className={`w-4 h-4 ${activeTab === 'subjects' ? 'text-cyan-300 dark:text-white' : 'text-cyan-500'}`} />
               <span>My Subjects</span>
             </button>
             <button
               onClick={() => setActiveTab('exams')}
               className={`w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 transition-colors ${
-                activeTab === 'exams' ? 'bg-slate-900 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100'
+                activeTab === 'exams'
+                  ? 'bg-slate-900 dark:bg-cyan-600 text-white font-semibold'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
-              <Target className="w-4 h-4 text-cyan-500" />
+              <Target className={`w-4 h-4 ${activeTab === 'exams' ? 'text-cyan-300 dark:text-white' : 'text-cyan-500'}`} />
               <span>My Exam Goals</span>
             </button>
             <button
               onClick={() => setActiveTab('bookmarks')}
               className={`w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 transition-colors ${
-                activeTab === 'bookmarks' ? 'bg-slate-900 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100'
+                activeTab === 'bookmarks'
+                  ? 'bg-slate-900 dark:bg-cyan-600 text-white font-semibold'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
-              <Bookmark className="w-4 h-4 text-cyan-500" />
+              <Bookmark className={`w-4 h-4 ${activeTab === 'bookmarks' ? 'text-cyan-300 dark:text-white' : 'text-cyan-500'}`} />
               <span>Saved Bookmarks</span>
             </button>
             <Link
               to="/lab-zone"
-              className="w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-slate-600 hover:bg-slate-100 transition-colors"
+              className="w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               <Calculator className="w-4 h-4 text-cyan-500" />
               <span>Lab Zone Tools</span>
@@ -126,18 +134,20 @@ export const DashboardPage: React.FC = () => {
             <button
               onClick={() => setActiveTab('settings')}
               className={`w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 transition-colors ${
-                activeTab === 'settings' ? 'bg-slate-900 text-white font-semibold' : 'text-slate-600 hover:bg-slate-100'
+                activeTab === 'settings'
+                  ? 'bg-slate-900 dark:bg-cyan-600 text-white font-semibold'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
-              <Settings className="w-4 h-4 text-cyan-500" />
+              <Settings className={`w-4 h-4 ${activeTab === 'settings' ? 'text-cyan-300 dark:text-white' : 'text-cyan-500'}`} />
               <span>Settings</span>
             </button>
           </nav>
 
-          <div className="pt-4 border-t border-slate-100">
+          <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
             <button
               onClick={logout}
-              className="w-full text-left px-3 py-2 text-xs text-rose-600 hover:bg-rose-50 rounded-lg flex items-center gap-2 transition-colors font-medium"
+              className="w-full text-left px-3 py-2 text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg flex items-center gap-2 transition-colors font-medium"
             >
               <LogOut className="w-4 h-4" />
               <span>Sign Out</span>
@@ -179,12 +189,12 @@ export const DashboardPage: React.FC = () => {
           {activeTab === 'overview' && (
             <div className="space-y-6">
               {/* Selected Exam Goals Card */}
-              <div className="bg-white p-6 rounded-xl border border-slate-200">
+              <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 font-mono">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 font-mono">
                     Target Competitive Examinations
                   </h2>
-                  <Link to="/exams" className="text-xs text-cyan-700 hover:underline">
+                  <Link to="/exams" className="text-xs text-cyan-700 dark:text-cyan-400 hover:underline">
                     Explore all 6 exams →
                   </Link>
                 </div>
@@ -194,28 +204,28 @@ export const DashboardPage: React.FC = () => {
                     selectedExams.map((exam) => (
                       <div
                         key={exam.code}
-                        className="p-4 bg-slate-50 rounded-lg border border-slate-200 flex flex-col justify-between"
+                        className="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-lg border border-slate-200 dark:border-slate-700 flex flex-col justify-between"
                       >
                         <div>
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-mono font-bold text-slate-900">{exam.code}</span>
+                            <span className="text-sm font-mono font-bold text-slate-900 dark:text-slate-100">{exam.code}</span>
                             <span className="text-[10px] text-slate-400 font-mono">{exam.examPattern.mode}</span>
                           </div>
-                          <div className="text-xs font-semibold text-slate-700 mt-1">{exam.fullName.en}</div>
-                          <div className="text-[11px] text-slate-500 mt-1">
+                          <div className="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1">{exam.fullName.en}</div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                             {exam.examPattern.totalMarks} Marks · {exam.examPattern.durationMinutes} min
                           </div>
                         </div>
                         <Link
                           to={`/exams/${exam.code.toLowerCase()}`}
-                          className="mt-3 text-xs text-cyan-700 font-semibold hover:underline flex items-center gap-1"
+                          className="mt-3 text-xs text-cyan-700 dark:text-cyan-400 font-semibold hover:underline flex items-center gap-1"
                         >
                           View Syllabus & Strategy <ArrowRight className="w-3 h-3" />
                         </Link>
                       </div>
                     ))
                   ) : (
-                    <div className="col-span-2 text-xs text-slate-500 py-4 text-center">
+                    <div className="col-span-2 text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
                       No examinations selected in profile preferences.
                     </div>
                   )}
@@ -223,23 +233,23 @@ export const DashboardPage: React.FC = () => {
               </div>
 
               {/* Recommended Core Topics */}
-              <div className="bg-white p-6 rounded-xl border border-slate-200">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 font-mono mb-4">
+              <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100 font-mono mb-4">
                   High-Yield Curriculum Modules
                 </h2>
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
                   <div className="py-3 flex items-center justify-between text-xs">
                     <div>
-                      <div className="font-semibold text-slate-900">
+                      <div className="font-semibold text-slate-900 dark:text-slate-100">
                         DNA Replication in Prokaryotes: Molecular Architecture and Fidelity
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                         Molecular Biology · DnaA, DnaB, DNA Pol III & Okazaki Maturation
                       </div>
                     </div>
                     <Link
                       to="/subjects/molecular-biology/dna-replication-in-prokaryotes"
-                      className="px-3 py-1.5 text-xs font-medium text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap ml-4"
+                      className="px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap ml-4"
                     >
                       Study Notes →
                     </Link>
@@ -247,16 +257,16 @@ export const DashboardPage: React.FC = () => {
 
                   <div className="py-3 flex items-center justify-between text-xs">
                     <div>
-                      <div className="font-semibold text-slate-900">
+                      <div className="font-semibold text-slate-900 dark:text-slate-100">
                         Michaelis-Menten Steady-State Enzyme Kinetics
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                         Biochemistry · Km, Vmax, Turnover Number (kcat) & Lineweaver-Burk
                       </div>
                     </div>
                     <Link
                       to="/subjects/biochemistry"
-                      className="px-3 py-1.5 text-xs font-medium text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap ml-4"
+                      className="px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap ml-4"
                     >
                       Study Notes →
                     </Link>
@@ -264,16 +274,16 @@ export const DashboardPage: React.FC = () => {
 
                   <div className="py-3 flex items-center justify-between text-xs">
                     <div>
-                      <div className="font-semibold text-slate-900">
+                      <div className="font-semibold text-slate-900 dark:text-slate-100">
                         Oxygen Mass Transfer Rate (OTR) and Volumetric Coefficient (kLa)
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                         Bioprocess Engineering · Bioreactor Aeration & Dynamic Gassing-Out
                       </div>
                     </div>
                     <Link
                       to="/subjects/bioprocess-engineering"
-                      className="px-3 py-1.5 text-xs font-medium text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap ml-4"
+                      className="px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap ml-4"
                     >
                       Study Notes →
                     </Link>
@@ -285,19 +295,19 @@ export const DashboardPage: React.FC = () => {
 
           {/* TAB: SUBJECTS */}
           {activeTab === 'subjects' && (
-            <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-4">
-              <h2 className="text-sm font-bold text-slate-900">Your Enrolled Biotechnology Subjects</h2>
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Your Enrolled Biotechnology Subjects</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {CORE_SUBJECTS.map((sub) => (
-                  <div key={sub.id} className="p-4 bg-slate-50 rounded-lg border border-slate-200 flex flex-col justify-between">
+                  <div key={sub.id} className="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-lg border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
                     <div>
-                      <div className="text-xs font-mono text-cyan-700 font-semibold">Subject 0{sub.orderIndex}</div>
-                      <div className="text-xs font-bold text-slate-900 mt-0.5">{sub.name.en}</div>
-                      <div className="text-[11px] text-slate-500 mt-1">{sub.unitsCount} Units · {sub.topicsCount} Topics</div>
+                      <div className="text-xs font-mono text-cyan-700 dark:text-cyan-400 font-semibold">Subject 0{sub.orderIndex}</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-0.5">{sub.name.en}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">{sub.unitsCount} Units · {sub.topicsCount} Topics</div>
                     </div>
                     <Link
                       to={`/subjects/${sub.slug}`}
-                      className="mt-3 text-xs text-cyan-700 font-semibold hover:underline"
+                      className="mt-3 text-xs text-cyan-700 dark:text-cyan-400 font-semibold hover:underline"
                     >
                       Access Syllabus →
                     </Link>
@@ -309,19 +319,19 @@ export const DashboardPage: React.FC = () => {
 
           {/* TAB: EXAMS */}
           {activeTab === 'exams' && (
-            <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-4">
-              <h2 className="text-sm font-bold text-slate-900">All 6 Supported Examination Portals</h2>
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">All 6 Supported Examination Portals</h2>
               <div className="space-y-3">
                 {COMPETITIVE_EXAMINATIONS.map((e) => (
-                  <div key={e.code} className="p-4 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between">
+                  <div key={e.code} className="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
                     <div>
-                      <div className="text-xs font-mono font-bold text-slate-900">{e.code}</div>
-                      <div className="text-xs text-slate-700 font-semibold">{e.fullName.en}</div>
-                      <div className="text-[11px] text-slate-500">{e.conductingBody}</div>
+                      <div className="text-xs font-mono font-bold text-slate-900 dark:text-slate-100">{e.code}</div>
+                      <div className="text-xs text-slate-700 dark:text-slate-200 font-semibold">{e.fullName.en}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">{e.conductingBody}</div>
                     </div>
                     <Link
                       to={`/exams/${e.code.toLowerCase()}`}
-                      className="px-3 py-1.5 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap"
+                      className="px-3 py-1.5 text-xs font-medium text-white bg-slate-900 dark:bg-cyan-600 hover:bg-slate-800 dark:hover:bg-cyan-500 rounded-lg transition-colors whitespace-nowrap"
                     >
                       Open Guide →
                     </Link>
@@ -333,13 +343,13 @@ export const DashboardPage: React.FC = () => {
 
           {/* TAB: BOOKMARKS */}
           {activeTab === 'bookmarks' && (
-            <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-4">
-              <h2 className="text-sm font-bold text-slate-900">Saved Study Bookmarks</h2>
-              <div className="p-8 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-lg">
-                <Bookmark className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Saved Study Bookmarks</h2>
+              <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400 border border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
+                <Bookmark className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
                 <p>No topics bookmarked yet.</p>
                 <p className="mt-1 text-slate-400">Click the bookmark icon on any topic or instrument page to save it for quick revision.</p>
-                <Link to="/subjects" className="mt-3 inline-block text-cyan-700 font-semibold hover:underline">
+                <Link to="/subjects" className="mt-3 inline-block text-cyan-700 dark:text-cyan-400 font-semibold hover:underline">
                   Browse Subjects Now
                 </Link>
               </div>
@@ -348,17 +358,17 @@ export const DashboardPage: React.FC = () => {
 
           {/* TAB: SETTINGS */}
           {activeTab === 'settings' && (
-            <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-4">
-              <h2 className="text-sm font-bold text-slate-900">Student Account & Preferences</h2>
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Student Account & Preferences</h2>
               <div className="space-y-3 text-xs">
-                <div className="p-3 bg-slate-50 rounded-lg">
-                  <span className="font-semibold text-slate-900">Registered Email:</span> {user?.email}
+                <div className="p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200">
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">Registered Email:</span> {user?.email}
                 </div>
-                <div className="p-3 bg-slate-50 rounded-lg">
-                  <span className="font-semibold text-slate-900">Preferred Language:</span> {user?.preferredLanguage?.toUpperCase()}
+                <div className="p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200">
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">Preferred Language:</span> {user?.preferredLanguage?.toUpperCase()}
                 </div>
-                <div className="p-3 bg-slate-50 rounded-lg">
-                  <span className="font-semibold text-slate-900">Target Graduation:</span> {user?.graduationYear || '2027'}
+                <div className="p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200">
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">Target Graduation:</span> {user?.graduationYear || '2027'}
                 </div>
               </div>
             </div>

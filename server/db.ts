@@ -483,6 +483,62 @@ export interface TaskCheckpoint {
   error?: string;
 }
 
+export interface AssistantConfig {
+  enabled: boolean;
+  voiceEnabled: boolean;
+  assistantName: string;
+  welcomeMessageEn: string;
+  welcomeMessageHinglish: string;
+  voiceWelcomeHinglish: string;
+  preferredProvider: 'auto_failover' | 'gemini' | 'groq' | 'openrouter' | 'ollama_gemma' | 'ollama_qwen';
+  aiModel: string;
+  voiceModel: string;
+  transcribeModel: string;
+  voiceName: string;
+  voiceTtsMode: 'gemini_tts' | 'browser_fallback';
+  responseStyle: 'concise' | 'balanced' | 'detailed';
+  strictBioScienceFocus: boolean;
+  allowGuestAccess: boolean;
+  maxMessageLength: number;
+  maxHistoryTurns: number;
+  maxVoiceResponseChars: number;
+  rateLimitPerMinute: number;
+  dailyMessageCap: number;
+  maxConcurrentVoiceSessions: number;
+  customSystemBehavior: string;
+  updatedAt: string;
+}
+
+export interface AssistantMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  mode?: 'text' | 'voice';
+  provider?: string;
+  model?: string;
+  timestamp: string;
+}
+
+export interface AssistantConversation {
+  id: string;
+  ownerHash: string;
+  ownerType: 'member' | 'guest';
+  title: string;
+  messages: AssistantMessage[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AssistantStats {
+  totalChatSessions: number;
+  totalMessages: number;
+  totalVoiceSessions: number;
+  totalTtsRequests: number;
+  totalTranscribeRequests: number;
+  rateLimitedCount: number;
+  lastActivityAt: string | null;
+}
+
 export interface DataStore {
   adminUsers: AdminUser[];
   adminSessions: AdminSession[];
@@ -506,6 +562,52 @@ export interface DataStore {
   aiActivityLogs: AiActivityLog[];
   aiTaskCheckpoints: TaskCheckpoint[];
   dismissedDeadlinePopupKeys?: string[];
+  assistantConfig: AssistantConfig;
+  assistantConversations: AssistantConversation[];
+  assistantStats: AssistantStats;
+}
+
+export function createDefaultAssistantConfig(): AssistantConfig {
+  return {
+    enabled: true,
+    voiceEnabled: true,
+    assistantName: 'BioScience Mastery Virtual Assistant',
+    welcomeMessageEn:
+      "Hello! I'm the BioScience Mastery Virtual Assistant. You can ask me anything in Hindi, Hinglish or English. How can I help you today?",
+    welcomeMessageHinglish:
+      'Hello! Main BioScience Mastery ka Virtual Assistant hoon. Aap mujhse Hindi, Hinglish ya English mein kuch bhi pooch sakte hain. Bataiye, main aapki kya help kar sakta hoon?',
+    voiceWelcomeHinglish:
+      'Hello! Main BioScience Mastery ka Virtual Assistant hoon. Aap mujhse Hindi, Hinglish ya English mein kuch bhi pooch sakte hain. Bataiye, main aapki kya help kar sakta hoon?',
+    preferredProvider: 'auto_failover',
+    aiModel: 'gemini-4-hydrogen',
+    voiceModel: 'gemini-3.8-flash-lite-tts',
+    transcribeModel: 'gemini-3.5-transcribe',
+    voiceName: 'Kore',
+    voiceTtsMode: 'gemini_tts',
+    responseStyle: 'balanced',
+    strictBioScienceFocus: false,
+    allowGuestAccess: true,
+    maxMessageLength: 1500,
+    maxHistoryTurns: 14,
+    maxVoiceResponseChars: 420,
+    rateLimitPerMinute: 18,
+    dailyMessageCap: 120,
+    maxConcurrentVoiceSessions: 12,
+    customSystemBehavior: '',
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function createDefaultAssistantStats(): AssistantStats {
+  return {
+    totalChatSessions: 0,
+    totalMessages: 0,
+    totalVoiceSessions: 0,
+    totalTtsRequests: 0,
+    totalTranscribeRequests: 0,
+    rateLimitedCount: 0,
+    lastActivityAt: null,
+  };
 }
 
 export function createDefaultBanners(): WebsiteBanner[] {
@@ -926,6 +1028,9 @@ function createDefaultStore(): DataStore {
     aiTaskCheckpoints: [],
     dismissedDeadlinePopupKeys: [],
     banners: createDefaultBanners(),
+    assistantConfig: createDefaultAssistantConfig(),
+    assistantConversations: [],
+    assistantStats: createDefaultAssistantStats(),
   };
 }
 
@@ -1000,6 +1105,17 @@ class Database {
           dismissedDeadlinePopupKeys: Array.isArray(parsed.dismissedDeadlinePopupKeys)
             ? parsed.dismissedDeadlinePopupKeys
             : [],
+          assistantConfig: {
+            ...defaults.assistantConfig,
+            ...(parsed.assistantConfig || {}),
+          },
+          assistantConversations: Array.isArray(parsed.assistantConversations)
+            ? parsed.assistantConversations
+            : [],
+          assistantStats: {
+            ...defaults.assistantStats,
+            ...(parsed.assistantStats || {}),
+          },
         };
 
         // Auto-migrate deprecated or unavailable AI model names to working models

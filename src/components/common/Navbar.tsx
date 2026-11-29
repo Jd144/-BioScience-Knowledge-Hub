@@ -25,14 +25,16 @@ import {
   LogIn,
   LogOut,
   ExternalLink,
-  Settings
+  Settings,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext.tsx';
 
 export const Navbar: React.FC = () => {
   const { language, setLanguage } = useLanguage();
   const { user, logout } = useAuth();
-  const { openSettings } = useTheme();
+  const { effectiveTheme, toggleTheme, openSettings } = useTheme();
   const location = useLocation();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -239,6 +241,25 @@ export const Navbar: React.FC = () => {
               </Link>
             )}
 
+            {/* Direct Manual Light / Dark Theme Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors shadow-2xs cursor-pointer"
+              title={effectiveTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={effectiveTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-pressed={effectiveTheme === 'dark'}
+            >
+              {effectiveTheme === 'dark' ? (
+                <Sun className="w-3.5 h-3.5 text-amber-400" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 text-slate-700" />
+              )}
+              <span className="hidden md:inline">
+                {effectiveTheme === 'dark' ? 'Light' : 'Dark'}
+              </span>
+            </button>
+
             {/* Prominent Settings Button with Gear Icon (Always visible) */}
             <button
               onClick={openSettings}
@@ -323,7 +344,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/subjects"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <BookOpen className="w-4 h-4 text-cyan-600" />
               <span>Learn (11 Core Subjects)</span>
@@ -331,7 +352,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/jobs"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <Briefcase className="w-4 h-4 text-blue-600" />
               <span>Biotech Jobs & JRF Openings</span>
@@ -339,7 +360,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/internships"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <GraduationCap className="w-4 h-4 text-indigo-600" />
               <span>Summer Internships & Fellowships</span>
@@ -347,7 +368,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/exams"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <Zap className="w-4 h-4 text-amber-600" />
               <span>Exam Alerts (GAT-B, GATE, CSIR-NET)</span>
@@ -355,7 +376,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/lab-zone"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <FlaskConical className="w-4 h-4 text-purple-600" />
               <span>Lab Zone (18 Instruments & 9 Calculators)</span>
@@ -363,7 +384,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/news"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <Newspaper className="w-4 h-4 text-rose-600" />
               <span>Biotechnology News & Dispatches</span>
@@ -375,7 +396,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/scholarships"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <Award className="w-4 h-4 text-teal-600" />
               <span>Scholarships</span>
@@ -383,7 +404,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/admissions"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <GraduationCap className="w-4 h-4 text-cyan-600" />
               <span>Ph.D. & M.Sc. Admissions</span>
@@ -391,7 +412,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/research-proposals"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <Sparkles className="w-4 h-4 text-amber-600" />
               <span>Research Proposals & Grants</span>
@@ -399,7 +420,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/events"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <Calendar className="w-4 h-4 text-slate-600" />
               <span>Conferences & Events</span>
@@ -407,7 +428,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/workshops"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <Award className="w-4 h-4 text-emerald-600" />
               <span>Awards & Workshops</span>
@@ -415,7 +436,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/career-guidance"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <Compass className="w-4 h-4 text-indigo-600" />
               <span>Career Guidance & Roadmaps</span>
@@ -423,7 +444,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/resources"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <Download className="w-4 h-4 text-slate-600" />
               <span>Free Downloads & Formula Sheets</span>
@@ -431,7 +452,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/research-clubs"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <Users className="w-4 h-4 text-pink-600" />
               <span>Research Clubs</span>
@@ -439,7 +460,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/newsletter"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 rounded-lg"
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <Mail className="w-4 h-4 text-cyan-600" />
               <span>Weekly Newsletter</span>
@@ -454,23 +475,23 @@ export const Navbar: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200"
+              className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 rounded-lg border border-emerald-200 dark:border-emerald-800"
             >
               <span className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span>BioScience Mastery ™ WhatsApp</span>
               </span>
-              <ExternalLink className="w-3.5 h-3.5 text-emerald-600" />
+              <ExternalLink className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             </a>
             <a
               href="https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg border border-sky-200"
+              className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 rounded-lg border border-sky-200 dark:border-sky-800"
             >
               <span>BioScience Hub LinkedIn</span>
-              <ExternalLink className="w-3.5 h-3.5 text-sky-600" />
+              <ExternalLink className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
             </a>
 
             {/* Mobile Language Selector & Settings */}
@@ -498,16 +519,31 @@ export const Navbar: React.FC = () => {
                 </button>
               </div>
 
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  openSettings();
-                }}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-700"
-              >
-                <Settings className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                <span>Settings</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-700"
+                >
+                  {effectiveTheme === 'dark' ? (
+                    <Sun className="w-3.5 h-3.5 text-amber-400" />
+                  ) : (
+                    <Moon className="w-3.5 h-3.5 text-slate-700" />
+                  )}
+                  <span>{effectiveTheme === 'dark' ? 'Light' : 'Dark'}</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openSettings();
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-700"
+                >
+                  <Settings className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+                  <span>Settings</span>
+                </button>
+              </div>
             </div>
 
             {/* User Account & Login */}

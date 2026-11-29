@@ -15,11 +15,15 @@ interface ThemeContextType {
   theme: ThemeMode;
   effectiveTheme: 'light' | 'dark';
   setTheme: (mode: ThemeMode) => void;
+  toggleTheme: () => void;
 
   // Admin panel theme
   adminTheme: ThemeMode;
   effectiveAdminTheme: 'light' | 'dark';
   setAdminTheme: (mode: ThemeMode) => void;
+
+  // Route sync for Admin vs Public theme isolation
+  syncRouteTheme: (pathname: string) => void;
 
   // Settings Modal / Panel visibility
   isSettingsOpen: boolean;
@@ -60,6 +64,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return false;
   });
 
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return window.location.pathname.startsWith('/admin');
+    }
+    return false;
+  });
+
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   // Monitor system color scheme changes
@@ -95,9 +106,16 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const effectiveAdminTheme: 'light' | 'dark' =
     adminTheme === 'system' ? (systemIsDark ? 'dark' : 'light') : adminTheme;
 
-  // Apply dark class to document root based on current route
+  const toggleTheme = () => {
+    setTheme(effectiveTheme === 'dark' ? 'light' : 'dark');
+  };
+
+  const syncRouteTheme = React.useCallback((pathname: string) => {
+    setIsAdminRoute(pathname.startsWith('/admin'));
+  }, []);
+
+  // Apply dark class to document root based on active route & theme
   useEffect(() => {
-    const isAdminRoute = window.location.pathname.startsWith('/admin');
     const isDark = isAdminRoute ? effectiveAdminTheme === 'dark' : effectiveTheme === 'dark';
 
     if (isDark) {
@@ -107,7 +125,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       document.documentElement.classList.remove('dark');
       document.documentElement.style.colorScheme = 'light';
     }
-  }, [effectiveTheme, effectiveAdminTheme]);
+  }, [effectiveTheme, effectiveAdminTheme, isAdminRoute]);
 
   return (
     <ThemeContext.Provider
@@ -115,9 +133,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         theme,
         effectiveTheme,
         setTheme,
+        toggleTheme,
         adminTheme,
         effectiveAdminTheme,
         setAdminTheme,
+        syncRouteTheme,
         isSettingsOpen,
         openSettings: () => setIsSettingsOpen(true),
         closeSettings: () => setIsSettingsOpen(false),

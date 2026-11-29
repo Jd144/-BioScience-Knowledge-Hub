@@ -31,7 +31,8 @@ import {
   Moon,
   Settings,
   BrainCircuit,
-  Megaphone
+  Megaphone,
+  Sparkles
 } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext.tsx';
 import { useMaintenance } from '../../context/MaintenanceContext.tsx';
@@ -57,6 +58,13 @@ export const AdminLayout: React.FC = () => {
       icon: BrainCircuit,
       badge: '₹0 BUDGET',
       badgeColor: 'bg-emerald-600 text-white',
+    },
+    {
+      to: '/admin/assistant',
+      label: 'Virtual Assistant AI',
+      icon: Sparkles,
+      badge: 'CHAT+VOICE',
+      badgeColor: 'bg-teal-600 text-white',
     },
     {
       to: '/admin/maintenance',

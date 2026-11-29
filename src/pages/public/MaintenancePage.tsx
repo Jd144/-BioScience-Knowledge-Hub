@@ -128,7 +128,7 @@ export const MaintenancePage: React.FC = () => {
     miniGamesConfig.word_scramble;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between py-10 px-4 sm:px-6 lg:px-8 font-serif">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col justify-between py-10 px-4 sm:px-6 lg:px-8 font-serif public-theme-surface">
       {/* Top Header Row with BioScience Hub Branding & Language Switcher */}
       <header className="max-w-4xl mx-auto w-full flex items-center justify-between gap-4 pb-6 border-b border-slate-200">
         <div className="flex items-center gap-3">

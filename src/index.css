@@ -59,3 +59,206 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Seamless Dark Mode adaptation for public pages & legacy light utility surfaces */
+.dark .public-theme-surface {
+  color: #e2e8f0;
+}
+
+.dark .public-theme-surface .bg-white:not([class*="dark:bg-"]) {
+  background-color: #0f172a;
+}
+
+.dark .public-theme-surface .bg-slate-50:not([class*="dark:bg-"]),
+.dark .public-theme-surface [class*="bg-slate-50/"]:not([class*="dark:bg-"]) {
+  background-color: #0b1220;
+}
+
+.dark .public-theme-surface .bg-slate-100:not([class*="dark:bg-"]),
+.dark .public-theme-surface [class*="bg-slate-100/"]:not([class*="dark:bg-"]) {
+  background-color: #1e293b;
+}
+
+.dark .public-theme-surface .bg-slate-200:not([class*="dark:bg-"]) {
+  background-color: #334155;
+}
+
+.dark .public-theme-surface [class*="from-slate-100"]:not([class*="dark:"]) {
+  --tw-gradient-from: #0f172a;
+  --tw-gradient-to: #020617;
+  background-image: linear-gradient(to bottom, #0f172a, #020617);
+}
+
+.dark .public-theme-surface .bg-cyan-50:not([class*="dark:bg-"]),
+.dark .public-theme-surface [class*="bg-cyan-50/"]:not([class*="dark:bg-"]) {
+  background-color: rgba(8, 51, 68, 0.45);
+}
+
+.dark .public-theme-surface .bg-cyan-100:not([class*="dark:bg-"]) {
+  background-color: rgba(21, 94, 117, 0.45);
+}
+
+.dark .public-theme-surface .bg-emerald-50:not([class*="dark:bg-"]),
+.dark .public-theme-surface [class*="bg-emerald-50/"]:not([class*="dark:bg-"]) {
+  background-color: rgba(6, 78, 59, 0.35);
+}
+
+.dark .public-theme-surface .bg-emerald-100:not([class*="dark:bg-"]) {
+  background-color: rgba(6, 95, 70, 0.45);
+}
+
+.dark .public-theme-surface .bg-amber-50:not([class*="dark:bg-"]),
+.dark .public-theme-surface [class*="bg-amber-50/"]:not([class*="dark:bg-"]) {
+  background-color: rgba(120, 53, 15, 0.35);
+}
+
+.dark .public-theme-surface .bg-amber-100:not([class*="dark:bg-"]) {
+  background-color: rgba(146, 64, 14, 0.45);
+}
+
+.dark .public-theme-surface .bg-rose-50:not([class*="dark:bg-"]),
+.dark .public-theme-surface [class*="bg-rose-50/"]:not([class*="dark:bg-"]) {
+  background-color: rgba(136, 19, 55, 0.35);
+}
+
+.dark .public-theme-surface .bg-rose-100:not([class*="dark:bg-"]) {
+  background-color: rgba(159, 18, 57, 0.45);
+}
+
+.dark .public-theme-surface .bg-indigo-50:not([class*="dark:bg-"]),
+.dark .public-theme-surface .bg-indigo-100:not([class*="dark:bg-"]) {
+  background-color: rgba(49, 46, 129, 0.4);
+}
+
+.dark .public-theme-surface .bg-purple-50:not([class*="dark:bg-"]),
+.dark .public-theme-surface .bg-purple-100:not([class*="dark:bg-"]) {
+  background-color: rgba(88, 28, 135, 0.4);
+}
+
+.dark .public-theme-surface .bg-blue-50:not([class*="dark:bg-"]),
+.dark .public-theme-surface .bg-sky-50:not([class*="dark:bg-"]),
+.dark .public-theme-surface .bg-teal-50:not([class*="dark:bg-"]) {
+  background-color: rgba(12, 74, 110, 0.35);
+}
+
+/* Borders & Dividers */
+.dark .public-theme-surface .border-slate-100:not([class*="dark:border-"]),
+.dark .public-theme-surface .border-slate-200:not([class*="dark:border-"]) {
+  border-color: #1e293b;
+}
+
+.dark .public-theme-surface .border-slate-300:not([class*="dark:border-"]) {
+  border-color: #334155;
+}
+
+.dark .public-theme-surface .border-cyan-100:not([class*="dark:border-"]),
+.dark .public-theme-surface .border-cyan-200:not([class*="dark:border-"]),
+.dark .public-theme-surface .border-cyan-300:not([class*="dark:border-"]) {
+  border-color: rgba(34, 211, 238, 0.25);
+}
+
+.dark .public-theme-surface .border-emerald-100:not([class*="dark:border-"]),
+.dark .public-theme-surface .border-emerald-200:not([class*="dark:border-"]) {
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+.dark .public-theme-surface .border-amber-200:not([class*="dark:border-"]) {
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.dark .public-theme-surface .border-rose-200:not([class*="dark:border-"]) {
+  border-color: rgba(244, 63, 94, 0.3);
+}
+
+.dark .public-theme-surface .divide-slate-100 > :not(:last-child),
+.dark .public-theme-surface .divide-slate-200 > :not(:last-child) {
+  border-color: #1e293b;
+}
+
+/* Text Colors */
+.dark .public-theme-surface .text-slate-900:not([class*="dark:text-"]),
+.dark .public-theme-surface .text-slate-800:not([class*="dark:text-"]) {
+  color: #f1f5f9;
+}
+
+.dark .public-theme-surface .text-slate-700:not([class*="dark:text-"]) {
+  color: #cbd5e1;
+}
+
+.dark .public-theme-surface .text-slate-600:not([class*="dark:text-"]),
+.dark .public-theme-surface .text-slate-500:not([class*="dark:text-"]) {
+  color: #94a3b8;
+}
+
+.dark .public-theme-surface .text-cyan-700:not([class*="dark:text-"]),
+.dark .public-theme-surface .text-cyan-800:not([class*="dark:text-"]),
+.dark .public-theme-surface .text-cyan-900:not([class*="dark:text-"]) {
+  color: #22d3ee;
+}
+
+.dark .public-theme-surface .text-emerald-700:not([class*="dark:text-"]),
+.dark .public-theme-surface .text-emerald-800:not([class*="dark:text-"]) {
+  color: #34d399;
+}
+
+.dark .public-theme-surface .text-amber-700:not([class*="dark:text-"]),
+.dark .public-theme-surface .text-amber-800:not([class*="dark:text-"]),
+.dark .public-theme-surface .text-amber-900:not([class*="dark:text-"]) {
+  color: #fbbf24;
+}
+
+.dark .public-theme-surface .text-rose-700:not([class*="dark:text-"]),
+.dark .public-theme-surface .text-rose-800:not([class*="dark:text-"]) {
+  color: #fb7185;
+}
+
+.dark .public-theme-surface .text-indigo-700:not([class*="dark:text-"]),
+.dark .public-theme-surface .text-indigo-800:not([class*="dark:text-"]) {
+  color: #818cf8;
+}
+
+.dark .public-theme-surface .text-purple-700:not([class*="dark:text-"]),
+.dark .public-theme-surface .text-purple-900:not([class*="dark:text-"]) {
+  color: #c084fc;
+}
+
+/* Hover States */
+.dark .public-theme-surface .hover\:bg-slate-50:hover:not([class*="dark:hover:bg-"]),
+.dark .public-theme-surface .hover\:bg-slate-100:hover:not([class*="dark:hover:bg-"]) {
+  background-color: #1e293b;
+}
+
+.dark .public-theme-surface .hover\:bg-slate-200:hover:not([class*="dark:hover:bg-"]) {
+  background-color: #334155;
+}
+
+.dark .public-theme-surface .hover\:text-slate-900:hover:not([class*="dark:hover:text-"]) {
+  color: #ffffff;
+}
+
+/* Form Controls */
+.dark .public-theme-surface input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+.dark .public-theme-surface select,
+.dark .public-theme-surface textarea {
+  background-color: #020617;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
+.dark .public-theme-surface input::placeholder,
+.dark .public-theme-surface textarea::placeholder {
+  color: #64748b;
+}
+
+/* Ensure light-accent CTA buttons (bg-cyan-400 text-slate-950) keep dark ink on bright cyan */
+.dark .public-theme-surface .bg-cyan-400.text-slate-950,
+.dark .public-theme-surface .bg-cyan-300.text-slate-950 {
+  color: #020617;
+}
+

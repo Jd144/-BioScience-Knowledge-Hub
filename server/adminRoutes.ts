@@ -12,8 +12,10 @@ import {
   BannerPlacement,
   BannerSizePreset,
   BannerCustomDimensions,
+  createDefaultAssistantStats,
 } from './db.js';
 import { deadlineMonitorEngine } from './ai/deadlineMonitorEngine.js';
+import { assistantEngine } from './ai/assistantEngine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1969,4 +1971,124 @@ adminRouter.put('/cms/topics/:slug', requireAdminAuth, requireRoles(['superadmin
 
   res.json({ success: true, message: `Topic ${slug} updated successfully.` });
 });
+
+// -----------------------------------------------------------------------------
+// VIRTUAL ASSISTANT CONFIGURATION & USAGE ANALYTICS (ADMIN)
+// -----------------------------------------------------------------------------
+
+adminRouter.get('/assistant', requireAdminAuth, (_req: AuthenticatedRequest, res: Response) => {
+  const store = db.getData();
+  const capabilities = assistantEngine.getCapabilities();
+  res.json({
+    config: store.assistantConfig,
+    stats: {
+      ...store.assistantStats,
+      storedConversationsCount: (store.assistantConversations || []).length,
+    },
+    capabilities,
+  });
+});
+
+adminRouter.put(
+  '/assistant',
+  requireAdminAuth,
+  requireRoles(['superadmin', 'editor']),
+  (req: AuthenticatedRequest, res: Response) => {
+    const store = db.getData();
+    const cfg = store.assistantConfig;
+    const body = req.body || {};
+
+    if (typeof body.enabled === 'boolean') cfg.enabled = body.enabled;
+    if (typeof body.voiceEnabled === 'boolean') cfg.voiceEnabled = body.voiceEnabled;
+    if (typeof body.strictBioScienceFocus === 'boolean') cfg.strictBioScienceFocus = body.strictBioScienceFocus;
+    if (typeof body.allowGuestAccess === 'boolean') cfg.allowGuestAccess = body.allowGuestAccess;
+
+    if (typeof body.assistantName === 'string' && body.assistantName.trim()) {
+      cfg.assistantName = body.assistantName.trim().slice(0, 80);
+    }
+    if (typeof body.welcomeMessageEn === 'string' && body.welcomeMessageEn.trim()) {
+      cfg.welcomeMessageEn = body.welcomeMessageEn.trim().slice(0, 500);
+    }
+    if (typeof body.welcomeMessageHinglish === 'string' && body.welcomeMessageHinglish.trim()) {
+      cfg.welcomeMessageHinglish = body.welcomeMessageHinglish.trim().slice(0, 500);
+    }
+    if (typeof body.voiceWelcomeHinglish === 'string' && body.voiceWelcomeHinglish.trim()) {
+      cfg.voiceWelcomeHinglish = body.voiceWelcomeHinglish.trim().slice(0, 500);
+    }
+    if (typeof body.customSystemBehavior === 'string') {
+      cfg.customSystemBehavior = body.customSystemBehavior.trim().slice(0, 1000);
+    }
+
+    const allowedProviders = ['auto_failover', 'gemini', 'groq', 'openrouter', 'ollama_gemma', 'ollama_qwen'];
+    if (typeof body.preferredProvider === 'string' && allowedProviders.includes(body.preferredProvider)) {
+      cfg.preferredProvider = body.preferredProvider as any;
+    }
+
+    const allowedChatModels = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'];
+    if (typeof body.aiModel === 'string' && allowedChatModels.includes(body.aiModel)) {
+      cfg.aiModel = body.aiModel;
+    }
+
+    const allowedVoices = ['Kore', 'Aoede', 'Charon', 'Fenrir', 'Puck', 'Leda'];
+    if (typeof body.voiceName === 'string' && allowedVoices.includes(body.voiceName)) {
+      cfg.voiceName = body.voiceName;
+    }
+
+    if (body.voiceTtsMode === 'gemini_tts' || body.voiceTtsMode === 'browser_fallback') {
+      cfg.voiceTtsMode = body.voiceTtsMode;
+    }
+
+    if (body.responseStyle === 'concise' || body.responseStyle === 'balanced' || body.responseStyle === 'detailed') {
+      cfg.responseStyle = body.responseStyle;
+    }
+
+    if (typeof body.maxMessageLength === 'number' && Number.isFinite(body.maxMessageLength)) {
+      cfg.maxMessageLength = Math.max(200, Math.min(4000, Math.round(body.maxMessageLength)));
+    }
+    if (typeof body.maxHistoryTurns === 'number' && Number.isFinite(body.maxHistoryTurns)) {
+      cfg.maxHistoryTurns = Math.max(2, Math.min(30, Math.round(body.maxHistoryTurns)));
+    }
+    if (typeof body.maxVoiceResponseChars === 'number' && Number.isFinite(body.maxVoiceResponseChars)) {
+      cfg.maxVoiceResponseChars = Math.max(180, Math.min(1200, Math.round(body.maxVoiceResponseChars)));
+    }
+    if (typeof body.rateLimitPerMinute === 'number' && Number.isFinite(body.rateLimitPerMinute)) {
+      cfg.rateLimitPerMinute = Math.max(3, Math.min(60, Math.round(body.rateLimitPerMinute)));
+    }
+    if (typeof body.dailyMessageCap === 'number' && Number.isFinite(body.dailyMessageCap)) {
+      cfg.dailyMessageCap = Math.max(10, Math.min(1000, Math.round(body.dailyMessageCap)));
+    }
+    if (typeof body.maxConcurrentVoiceSessions === 'number' && Number.isFinite(body.maxConcurrentVoiceSessions)) {
+      cfg.maxConcurrentVoiceSessions = Math.max(1, Math.min(50, Math.round(body.maxConcurrentVoiceSessions)));
+    }
+
+    cfg.updatedAt = new Date().toISOString();
+    db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'ASSISTANT_CONFIG_UPDATED', 'VIRTUAL_ASSISTANT', {
+      enabled: cfg.enabled,
+      voiceEnabled: cfg.voiceEnabled,
+      aiModel: cfg.aiModel,
+      preferredProvider: cfg.preferredProvider,
+    });
+    db.save();
+
+    res.json({
+      success: true,
+      config: cfg,
+      capabilities: assistantEngine.getCapabilities(),
+    });
+  }
+);
+
+adminRouter.post(
+  '/assistant/reset-stats',
+  requireAdminAuth,
+  requireRoles(['superadmin']),
+  (req: AuthenticatedRequest, res: Response) => {
+    const store = db.getData();
+    store.assistantStats = createDefaultAssistantStats();
+    db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'ASSISTANT_STATS_RESET', 'VIRTUAL_ASSISTANT');
+    db.save();
+    res.json({ success: true, stats: store.assistantStats });
+  }
+);
+
 

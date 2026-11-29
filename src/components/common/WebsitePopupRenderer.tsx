@@ -11,6 +11,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { X, ExternalLink, Clock, Calendar } from 'lucide-react';
 
+import { useTheme } from '../../context/ThemeContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
 
 interface PopupButton {
@@ -96,6 +97,7 @@ function formatDeadlineDisplay(isoDate?: string): string {
 
 export const WebsitePopupRenderer: React.FC = () => {
   const location = useLocation();
+  const { effectiveTheme } = useTheme();
   const [activePopup, setActivePopup] = useState<WebsitePopup | null>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
@@ -279,6 +281,17 @@ export const WebsitePopupRenderer: React.FC = () => {
       'fixed bottom-5 left-5 z-50 max-w-md w-full p-2 animate-in slide-in-from-bottom-5 duration-300';
   }
 
+  const rawBg = (activePopup.bgColor || '').trim().toLowerCase();
+  const rawFg = (activePopup.textColor || '').trim().toLowerCase();
+  const isDefaultLightPopup = !rawBg || rawBg === '#ffffff' || rawBg === '#fff' || rawBg === '#f8fafc';
+  const isDefaultDarkText = !rawFg || rawFg === '#0f172a' || rawFg === '#1e293b' || rawFg === '#000000' || rawFg === '#000';
+  const useDarkAdaptedSurface = effectiveTheme === 'dark' && isDefaultLightPopup;
+  const resolvedBg = useDarkAdaptedSurface ? '#0f172a' : (activePopup.bgColor || '#ffffff');
+  const resolvedFg = useDarkAdaptedSurface && isDefaultDarkText ? '#f1f5f9' : (activePopup.textColor || '#0f172a');
+  const isDarkSurface =
+    useDarkAdaptedSurface ||
+    ['#0f172a', '#020617', '#1e293b', '#111827', '#000000', '#000'].includes(rawBg);
+
   return (
     <div
       className={containerWrapper}
@@ -292,18 +305,22 @@ export const WebsitePopupRenderer: React.FC = () => {
     >
       <div
         className={`w-full ${sizeClasses} ${radiusClass} shadow-2xl border ${
-          activePopup.isAiDeadlineAlert ? 'border-amber-400/50' : 'border-slate-200/40'
+          activePopup.isAiDeadlineAlert
+            ? 'border-amber-400/50'
+            : isDarkSurface
+            ? 'border-slate-700/80'
+            : 'border-slate-200/60'
         } relative overflow-hidden transition-all`}
         style={{
-          backgroundColor: activePopup.bgColor || '#ffffff',
-          color: activePopup.textColor || '#0f172a',
+          backgroundColor: resolvedBg,
+          color: resolvedFg,
         }}
       >
         {/* Auto-close Progress Bar */}
         {remainingSeconds !== null && (
-          <div className="absolute top-0 left-0 right-0 h-1 bg-black/10">
+          <div className={`absolute top-0 left-0 right-0 h-1 ${isDarkSurface ? 'bg-white/10' : 'bg-black/10'}`}>
             <div
-              className="h-full bg-cyan-600 transition-all ease-linear"
+              className="h-full bg-cyan-500 transition-all ease-linear"
               style={{
                 width: `${(remainingSeconds / (activePopup.displayDuration || 1)) * 100}%`,
               }}
@@ -314,8 +331,10 @@ export const WebsitePopupRenderer: React.FC = () => {
         {/* Close (×) Button */}
         <button
           onClick={handleClose}
-          className="absolute top-3 right-3 p-1.5 rounded-full hover:bg-black/10 transition-colors z-10 cursor-pointer"
-          style={{ color: activePopup.textColor || '#0f172a' }}
+          className={`absolute top-3 right-3 p-1.5 rounded-full transition-colors z-10 cursor-pointer ${
+            isDarkSurface ? 'hover:bg-white/10' : 'hover:bg-black/10'
+          }`}
+          style={{ color: resolvedFg }}
           aria-label="Close Announcement"
           title="Close (Esc)"
         >
@@ -324,7 +343,11 @@ export const WebsitePopupRenderer: React.FC = () => {
 
         {/* Optional Banner Image */}
         {activePopup.imageUrl && isSafeClientUrl(activePopup.imageUrl) && (
-          <div className="w-full max-h-48 overflow-hidden bg-slate-100 border-b border-black/5">
+          <div
+            className={`w-full max-h-48 overflow-hidden border-b ${
+              isDarkSurface ? 'bg-slate-800 border-white/10' : 'bg-slate-100 border-black/5'
+            }`}
+          >
             <img
               src={activePopup.imageUrl}
               alt={activePopup.title}
@@ -340,7 +363,13 @@ export const WebsitePopupRenderer: React.FC = () => {
           {/* Field-Scoped Deadline Alert Header Strip */}
           {activePopup.isAiDeadlineAlert && (
             <div className="flex flex-wrap items-center gap-2 pr-6">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-mono font-bold uppercase tracking-wider">
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border text-[10px] font-mono font-bold uppercase tracking-wider ${
+                  isDarkSurface
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+                    : 'bg-amber-500/15 text-amber-800 border-amber-400/50'
+                }`}
+              >
                 <Clock className="w-3 h-3" />
                 <span>{activePopup.fieldCategory || 'Field'} Deadline Alert</span>
               </span>
@@ -402,8 +431,10 @@ export const WebsitePopupRenderer: React.FC = () => {
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-3 py-2 rounded-xl text-xs font-semibold opacity-70 hover:opacity-100 hover:bg-black/5 transition-colors cursor-pointer"
-                style={{ color: activePopup.textColor }}
+                className={`px-3 py-2 rounded-xl text-xs font-semibold opacity-75 hover:opacity-100 transition-colors cursor-pointer ${
+                  isDarkSurface ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                }`}
+                style={{ color: resolvedFg }}
               >
                 {activePopup.cancelButtonText || 'Dismiss'}
               </button>

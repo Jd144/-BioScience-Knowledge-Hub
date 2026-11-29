@@ -3,77 +3,81 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext.tsx';
 import { AuthProvider } from './context/AuthContext.tsx';
 import { AdminAuthProvider } from './context/AdminAuthContext.tsx';
 import { MaintenanceProvider, useMaintenance } from './context/MaintenanceContext.tsx';
-import { ThemeProvider } from './context/ThemeContext.tsx';
+import { ThemeProvider, useTheme } from './context/ThemeContext.tsx';
 import { Navbar } from './components/common/Navbar.tsx';
 import { Footer } from './components/common/Footer.tsx';
 import { BannerDisplayBar, BannerDisplayData } from './components/common/BannerDisplayBar.tsx';
 import { PublicSettingsModal } from './components/common/PublicSettingsModal.tsx';
 import { WebsitePopupRenderer } from './components/common/WebsitePopupRenderer.tsx';
+import { RouteErrorBoundary } from './components/common/RouteErrorBoundary.tsx';
 import { AdminProtectedRoute } from './components/admin/AdminProtectedRoute.tsx';
+import { VirtualAssistantWidget } from './components/assistant/VirtualAssistantWidget.tsx';
 import { safeFetchJson } from './utils/safeApi.ts';
+import { lazyWithRetry } from './utils/lazyWithRetry.ts';
 
-// Route-level code splitting via dynamic imports
-const HomePage = lazy(() => import('./pages/public/HomePage.tsx').then(m => ({ default: m.HomePage })));
-const SubjectsPage = lazy(() => import('./pages/public/SubjectsPage.tsx').then(m => ({ default: m.SubjectsPage })));
-const SubjectDetailPage = lazy(() => import('./pages/public/SubjectDetailPage.tsx').then(m => ({ default: m.SubjectDetailPage })));
-const TopicDetailPage = lazy(() => import('./pages/public/TopicDetailPage.tsx').then(m => ({ default: m.TopicDetailPage })));
-const ExamsPage = lazy(() => import('./pages/public/ExamsPage.tsx').then(m => ({ default: m.ExamsPage })));
-const ExamDetailPage = lazy(() => import('./pages/public/ExamDetailPage.tsx').then(m => ({ default: m.ExamDetailPage })));
-const LabZonePage = lazy(() => import('./pages/public/LabZonePage.tsx').then(m => ({ default: m.LabZonePage })));
-const AboutPage = lazy(() => import('./pages/public/AboutPage.tsx').then(m => ({ default: m.AboutPage })));
-const ResourcesPage = lazy(() => import('./pages/public/ResourcesPage.tsx').then(m => ({ default: m.ResourcesPage })));
-const PrivacyPolicyPage = lazy(() => import('./pages/public/LegalPages.tsx').then(m => ({ default: m.PrivacyPolicyPage })));
-const TermsPage = lazy(() => import('./pages/public/LegalPages.tsx').then(m => ({ default: m.TermsPage })));
-const ContactPage = lazy(() => import('./pages/public/LegalPages.tsx').then(m => ({ default: m.ContactPage })));
+// Route-level code splitting with automatic retry on transient module fetch errors
+const HomePage = lazyWithRetry(() => import('./pages/public/HomePage.tsx').then(m => ({ default: m.HomePage })), 'HomePage');
+const SubjectsPage = lazyWithRetry(() => import('./pages/public/SubjectsPage.tsx').then(m => ({ default: m.SubjectsPage })), 'SubjectsPage');
+const SubjectDetailPage = lazyWithRetry(() => import('./pages/public/SubjectDetailPage.tsx').then(m => ({ default: m.SubjectDetailPage })), 'SubjectDetailPage');
+const TopicDetailPage = lazyWithRetry(() => import('./pages/public/TopicDetailPage.tsx').then(m => ({ default: m.TopicDetailPage })), 'TopicDetailPage');
+const ExamsPage = lazyWithRetry(() => import('./pages/public/ExamsPage.tsx').then(m => ({ default: m.ExamsPage })), 'ExamsPage');
+const ExamDetailPage = lazyWithRetry(() => import('./pages/public/ExamDetailPage.tsx').then(m => ({ default: m.ExamDetailPage })), 'ExamDetailPage');
+const LabZonePage = lazyWithRetry(() => import('./pages/public/LabZonePage.tsx').then(m => ({ default: m.LabZonePage })), 'LabZonePage');
+const AboutPage = lazyWithRetry(() => import('./pages/public/AboutPage.tsx').then(m => ({ default: m.AboutPage })), 'AboutPage');
+const ResourcesPage = lazyWithRetry(() => import('./pages/public/ResourcesPage.tsx').then(m => ({ default: m.ResourcesPage })), 'ResourcesPage');
+const PrivacyPolicyPage = lazyWithRetry(() => import('./pages/public/LegalPages.tsx').then(m => ({ default: m.PrivacyPolicyPage })), 'PrivacyPolicyPage');
+const TermsPage = lazyWithRetry(() => import('./pages/public/LegalPages.tsx').then(m => ({ default: m.TermsPage })), 'TermsPage');
+const ContactPage = lazyWithRetry(() => import('./pages/public/LegalPages.tsx').then(m => ({ default: m.ContactPage })), 'ContactPage');
 
-const JobsPage = lazy(() => import('./pages/public/JobsPage.tsx').then(m => ({ default: m.JobsPage })));
-const JobDetailPage = lazy(() => import('./pages/public/JobDetailPage.tsx').then(m => ({ default: m.JobDetailPage })));
-const InternshipsPage = lazy(() => import('./pages/public/InternshipsPage.tsx').then(m => ({ default: m.InternshipsPage })));
-const InternshipDetailPage = lazy(() => import('./pages/public/InternshipDetailPage.tsx').then(m => ({ default: m.InternshipDetailPage })));
-const ScholarshipsAdmissionsPage = lazy(() => import('./pages/public/ScholarshipsAdmissionsPage.tsx').then(m => ({ default: m.ScholarshipsAdmissionsPage })));
-const BiotechNewsPage = lazy(() => import('./pages/public/BiotechNewsPage.tsx').then(m => ({ default: m.BiotechNewsPage })));
-const ResearchProposalsPage = lazy(() => import('./pages/public/ResearchProposalsPage.tsx').then(m => ({ default: m.ResearchProposalsPage })));
-const EventsWorkshopsPage = lazy(() => import('./pages/public/EventsWorkshopsPage.tsx').then(m => ({ default: m.EventsWorkshopsPage })));
-const CareerGuidancePage = lazy(() => import('./pages/public/CareerGuidancePage.tsx').then(m => ({ default: m.CareerGuidancePage })));
-const ResearchClubsPage = lazy(() => import('./pages/public/ResearchClubsPage.tsx').then(m => ({ default: m.ResearchClubsPage })));
-const NewsletterPage = lazy(() => import('./pages/public/NewsletterPage.tsx').then(m => ({ default: m.NewsletterPage })));
-const NotFoundPage = lazy(() => import('./pages/public/NotFoundPage.tsx').then(m => ({ default: m.NotFoundPage })));
+const JobsPage = lazyWithRetry(() => import('./pages/public/JobsPage.tsx').then(m => ({ default: m.JobsPage })), 'JobsPage');
+const JobDetailPage = lazyWithRetry(() => import('./pages/public/JobDetailPage.tsx').then(m => ({ default: m.JobDetailPage })), 'JobDetailPage');
+const InternshipsPage = lazyWithRetry(() => import('./pages/public/InternshipsPage.tsx').then(m => ({ default: m.InternshipsPage })), 'InternshipsPage');
+const InternshipDetailPage = lazyWithRetry(() => import('./pages/public/InternshipDetailPage.tsx').then(m => ({ default: m.InternshipDetailPage })), 'InternshipDetailPage');
+const ScholarshipsAdmissionsPage = lazyWithRetry(() => import('./pages/public/ScholarshipsAdmissionsPage.tsx').then(m => ({ default: m.ScholarshipsAdmissionsPage })), 'ScholarshipsAdmissionsPage');
+const BiotechNewsPage = lazyWithRetry(() => import('./pages/public/BiotechNewsPage.tsx').then(m => ({ default: m.BiotechNewsPage })), 'BiotechNewsPage');
+const ResearchProposalsPage = lazyWithRetry(() => import('./pages/public/ResearchProposalsPage.tsx').then(m => ({ default: m.ResearchProposalsPage })), 'ResearchProposalsPage');
+const EventsWorkshopsPage = lazyWithRetry(() => import('./pages/public/EventsWorkshopsPage.tsx').then(m => ({ default: m.EventsWorkshopsPage })), 'EventsWorkshopsPage');
+const CareerGuidancePage = lazyWithRetry(() => import('./pages/public/CareerGuidancePage.tsx').then(m => ({ default: m.CareerGuidancePage })), 'CareerGuidancePage');
+const ResearchClubsPage = lazyWithRetry(() => import('./pages/public/ResearchClubsPage.tsx').then(m => ({ default: m.ResearchClubsPage })), 'ResearchClubsPage');
+const NewsletterPage = lazyWithRetry(() => import('./pages/public/NewsletterPage.tsx').then(m => ({ default: m.NewsletterPage })), 'NewsletterPage');
+const NotFoundPage = lazyWithRetry(() => import('./pages/public/NotFoundPage.tsx').then(m => ({ default: m.NotFoundPage })), 'NotFoundPage');
 
 // Public Maintenance Page
-const MaintenancePage = lazy(() => import('./pages/public/MaintenancePage.tsx').then(m => ({ default: m.MaintenancePage })));
+const MaintenancePage = lazyWithRetry(() => import('./pages/public/MaintenancePage.tsx').then(m => ({ default: m.MaintenancePage })), 'MaintenancePage');
 
 // Member Portal & Auth Pages
-const LoginPage = lazy(() => import('./pages/auth/LoginPage.tsx').then(m => ({ default: m.LoginPage })));
-const RegisterPage = lazy(() => import('./pages/auth/LoginPage.tsx').then(m => ({ default: m.RegisterPage })));
-const OnboardingPage = lazy(() => import('./pages/onboarding/OnboardingPage.tsx').then(m => ({ default: m.OnboardingPage })));
-const DashboardPage = lazy(() => import('./pages/dashboard/DashboardPage.tsx').then(m => ({ default: m.DashboardPage })));
+const LoginPage = lazyWithRetry(() => import('./pages/auth/LoginPage.tsx').then(m => ({ default: m.LoginPage })), 'LoginPage');
+const RegisterPage = lazyWithRetry(() => import('./pages/auth/LoginPage.tsx').then(m => ({ default: m.RegisterPage })), 'RegisterPage');
+const OnboardingPage = lazyWithRetry(() => import('./pages/onboarding/OnboardingPage.tsx').then(m => ({ default: m.OnboardingPage })), 'OnboardingPage');
+const DashboardPage = lazyWithRetry(() => import('./pages/dashboard/DashboardPage.tsx').then(m => ({ default: m.DashboardPage })), 'DashboardPage');
 
 // Admin Pages
-const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage.tsx').then(m => ({ default: m.AdminLoginPage })));
-const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.tsx').then(m => ({ default: m.AdminLayout })));
-const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage.tsx').then(m => ({ default: m.AdminDashboardPage })));
-const AdminAiControlCenterPage = lazy(() => import('./pages/admin/AdminAiControlCenterPage.tsx').then(m => ({ default: m.AdminAiControlCenterPage })));
-const AdminMaintenancePage = lazy(() => import('./pages/admin/AdminMaintenancePage.tsx').then(m => ({ default: m.AdminMaintenancePage })));
-const AdminPopupsPage = lazy(() => import('./pages/admin/AdminPopupsPage.tsx').then(m => ({ default: m.AdminPopupsPage })));
-const AdminBannersPage = lazy(() => import('./pages/admin/AdminBannersPage.tsx').then(m => ({ default: m.AdminBannersPage })));
-const AdminSubjectsTopicsPage = lazy(() => import('./pages/admin/AdminSubjectsTopicsPage.tsx').then(m => ({ default: m.AdminSubjectsTopicsPage })));
-const AdminArticlesPage = lazy(() => import('./pages/admin/AdminArticlesPage.tsx').then(m => ({ default: m.AdminArticlesPage })));
-const AdminExamsPage = lazy(() => import('./pages/admin/AdminExamsPage.tsx').then(m => ({ default: m.AdminExamsPage })));
-const AdminOpportunitiesPage = lazy(() => import('./pages/admin/AdminOpportunitiesPage.tsx').then(m => ({ default: m.AdminOpportunitiesPage })));
-const AdminLabZonePage = lazy(() => import('./pages/admin/AdminLabZonePage.tsx').then(m => ({ default: m.AdminLabZonePage })));
-const AdminNewsEventsPage = lazy(() => import('./pages/admin/AdminNewsEventsPage.tsx').then(m => ({ default: m.AdminNewsEventsPage })));
-const AdminMediaPage = lazy(() => import('./pages/admin/AdminMediaPage.tsx').then(m => ({ default: m.AdminMediaPage })));
-const AdminEcosystemPage = lazy(() => import('./pages/admin/AdminEcosystemPage.tsx').then(m => ({ default: m.AdminEcosystemPage })));
-const AdminContactNewsletterPage = lazy(() => import('./pages/admin/AdminContactNewsletterPage.tsx').then(m => ({ default: m.AdminContactNewsletterPage })));
-const AdminSeoSettingsPage = lazy(() => import('./pages/admin/AdminSeoSettingsPage.tsx').then(m => ({ default: m.AdminSeoSettingsPage })));
-const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage.tsx').then(m => ({ default: m.AdminSettingsPage })));
-const AdminUsersAuditPage = lazy(() => import('./pages/admin/AdminUsersAuditPage.tsx').then(m => ({ default: m.AdminUsersAuditPage })));
+const AdminLoginPage = lazyWithRetry(() => import('./pages/admin/AdminLoginPage.tsx').then(m => ({ default: m.AdminLoginPage })), 'AdminLoginPage');
+const AdminLayout = lazyWithRetry(() => import('./pages/admin/AdminLayout.tsx').then(m => ({ default: m.AdminLayout })), 'AdminLayout');
+const AdminDashboardPage = lazyWithRetry(() => import('./pages/admin/AdminDashboardPage.tsx').then(m => ({ default: m.AdminDashboardPage })), 'AdminDashboardPage');
+const AdminAiControlCenterPage = lazyWithRetry(() => import('./pages/admin/AdminAiControlCenterPage.tsx').then(m => ({ default: m.AdminAiControlCenterPage })), 'AdminAiControlCenterPage');
+const AdminAssistantPage = lazyWithRetry(() => import('./pages/admin/AdminAssistantPage.tsx').then(m => ({ default: m.AdminAssistantPage })), 'AdminAssistantPage');
+const AdminMaintenancePage = lazyWithRetry(() => import('./pages/admin/AdminMaintenancePage.tsx').then(m => ({ default: m.AdminMaintenancePage })), 'AdminMaintenancePage');
+const AdminPopupsPage = lazyWithRetry(() => import('./pages/admin/AdminPopupsPage.tsx').then(m => ({ default: m.AdminPopupsPage })), 'AdminPopupsPage');
+const AdminBannersPage = lazyWithRetry(() => import('./pages/admin/AdminBannersPage.tsx').then(m => ({ default: m.AdminBannersPage })), 'AdminBannersPage');
+const AdminSubjectsTopicsPage = lazyWithRetry(() => import('./pages/admin/AdminSubjectsTopicsPage.tsx').then(m => ({ default: m.AdminSubjectsTopicsPage })), 'AdminSubjectsTopicsPage');
+const AdminArticlesPage = lazyWithRetry(() => import('./pages/admin/AdminArticlesPage.tsx').then(m => ({ default: m.AdminArticlesPage })), 'AdminArticlesPage');
+const AdminExamsPage = lazyWithRetry(() => import('./pages/admin/AdminExamsPage.tsx').then(m => ({ default: m.AdminExamsPage })), 'AdminExamsPage');
+const AdminOpportunitiesPage = lazyWithRetry(() => import('./pages/admin/AdminOpportunitiesPage.tsx').then(m => ({ default: m.AdminOpportunitiesPage })), 'AdminOpportunitiesPage');
+const AdminLabZonePage = lazyWithRetry(() => import('./pages/admin/AdminLabZonePage.tsx').then(m => ({ default: m.AdminLabZonePage })), 'AdminLabZonePage');
+const AdminNewsEventsPage = lazyWithRetry(() => import('./pages/admin/AdminNewsEventsPage.tsx').then(m => ({ default: m.AdminNewsEventsPage })), 'AdminNewsEventsPage');
+const AdminMediaPage = lazyWithRetry(() => import('./pages/admin/AdminMediaPage.tsx').then(m => ({ default: m.AdminMediaPage })), 'AdminMediaPage');
+const AdminEcosystemPage = lazyWithRetry(() => import('./pages/admin/AdminEcosystemPage.tsx').then(m => ({ default: m.AdminEcosystemPage })), 'AdminEcosystemPage');
+const AdminContactNewsletterPage = lazyWithRetry(() => import('./pages/admin/AdminContactNewsletterPage.tsx').then(m => ({ default: m.AdminContactNewsletterPage })), 'AdminContactNewsletterPage');
+const AdminSeoSettingsPage = lazyWithRetry(() => import('./pages/admin/AdminSeoSettingsPage.tsx').then(m => ({ default: m.AdminSeoSettingsPage })), 'AdminSeoSettingsPage');
+const AdminSettingsPage = lazyWithRetry(() => import('./pages/admin/AdminSettingsPage.tsx').then(m => ({ default: m.AdminSettingsPage })), 'AdminSettingsPage');
+const AdminUsersAuditPage = lazyWithRetry(() => import('./pages/admin/AdminUsersAuditPage.tsx').then(m => ({ default: m.AdminUsersAuditPage })), 'AdminUsersAuditPage');
 
 function PageLoadingFallback() {
   return (
@@ -86,9 +90,14 @@ function PageLoadingFallback() {
 
 function AppContent() {
   const { isMaintenanceActive, loading: maintenanceLoading } = useMaintenance();
+  const { syncRouteTheme } = useTheme();
   const location = useLocation();
   const isAdmin = location.pathname.startsWith('/admin');
   const [aboveFooterBanner, setAboveFooterBanner] = useState<BannerDisplayData | null>(null);
+
+  useEffect(() => {
+    syncRouteTheme(location.pathname);
+  }, [location.pathname, syncRouteTheme]);
 
   useEffect(() => {
     if (isAdmin) return;
@@ -111,47 +120,52 @@ function AppContent() {
   // If maintenance is enabled AND user is NOT on an admin route, show the Public Maintenance Page
   if (!maintenanceLoading && isMaintenanceActive && !isAdmin) {
     return (
-      <Suspense fallback={<PageLoadingFallback />}>
-        <MaintenancePage />
-      </Suspense>
+      <RouteErrorBoundary>
+        <Suspense fallback={<PageLoadingFallback />}>
+          <MaintenancePage />
+        </Suspense>
+      </RouteErrorBoundary>
     );
   }
 
   // Admin Routes (Isolated layout, no public navbar or footer)
   if (isAdmin) {
     return (
-      <Suspense fallback={<PageLoadingFallback />}>
-        <Routes>
-          <Route path="/admin/login" element={<AdminLoginPage />} />
-          <Route
-            path="/admin"
-            element={
-              <AdminProtectedRoute>
-                <AdminLayout />
-              </AdminProtectedRoute>
-            }
-          >
-            <Route index element={<AdminDashboardPage />} />
-            <Route path="ai" element={<AdminAiControlCenterPage />} />
-            <Route path="maintenance" element={<AdminMaintenancePage />} />
-            <Route path="popups" element={<AdminPopupsPage />} />
-            <Route path="banners" element={<AdminBannersPage />} />
-            <Route path="subjects" element={<AdminSubjectsTopicsPage />} />
-            <Route path="articles" element={<AdminArticlesPage />} />
-            <Route path="exams" element={<AdminExamsPage />} />
-            <Route path="opportunities" element={<AdminOpportunitiesPage />} />
-            <Route path="lab-zone" element={<AdminLabZonePage />} />
-            <Route path="news-events" element={<AdminNewsEventsPage />} />
-            <Route path="media" element={<AdminMediaPage />} />
-            <Route path="ecosystem" element={<AdminEcosystemPage />} />
-            <Route path="contacts" element={<AdminContactNewsletterPage />} />
-            <Route path="seo" element={<AdminSeoSettingsPage />} />
-            <Route path="settings" element={<AdminSettingsPage />} />
-            <Route path="users" element={<AdminUsersAuditPage />} />
-          </Route>
-          <Route path="*" element={<Navigate to="/admin" replace />} />
-        </Routes>
-      </Suspense>
+      <RouteErrorBoundary>
+        <Suspense fallback={<PageLoadingFallback />}>
+          <Routes>
+            <Route path="/admin/login" element={<AdminLoginPage />} />
+            <Route
+              path="/admin"
+              element={
+                <AdminProtectedRoute>
+                  <AdminLayout />
+                </AdminProtectedRoute>
+              }
+            >
+              <Route index element={<AdminDashboardPage />} />
+              <Route path="ai" element={<AdminAiControlCenterPage />} />
+              <Route path="assistant" element={<AdminAssistantPage />} />
+              <Route path="maintenance" element={<AdminMaintenancePage />} />
+              <Route path="popups" element={<AdminPopupsPage />} />
+              <Route path="banners" element={<AdminBannersPage />} />
+              <Route path="subjects" element={<AdminSubjectsTopicsPage />} />
+              <Route path="articles" element={<AdminArticlesPage />} />
+              <Route path="exams" element={<AdminExamsPage />} />
+              <Route path="opportunities" element={<AdminOpportunitiesPage />} />
+              <Route path="lab-zone" element={<AdminLabZonePage />} />
+              <Route path="news-events" element={<AdminNewsEventsPage />} />
+              <Route path="media" element={<AdminMediaPage />} />
+              <Route path="ecosystem" element={<AdminEcosystemPage />} />
+              <Route path="contacts" element={<AdminContactNewsletterPage />} />
+              <Route path="seo" element={<AdminSeoSettingsPage />} />
+              <Route path="settings" element={<AdminSettingsPage />} />
+              <Route path="users" element={<AdminUsersAuditPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Routes>
+        </Suspense>
+      </RouteErrorBoundary>
     );
   }
 
@@ -161,9 +175,10 @@ function AppContent() {
       <WebsitePopupRenderer />
       <PublicSettingsModal />
       <Navbar />
-      <main className="flex-1 overflow-x-hidden max-w-full w-full">
-        <Suspense fallback={<PageLoadingFallback />}>
-          <Routes>
+      <main className="flex-1 overflow-x-hidden max-w-full w-full public-theme-surface">
+        <RouteErrorBoundary>
+          <Suspense fallback={<PageLoadingFallback />}>
+            <Routes>
             {/* 1. Home */}
             <Route path="/" element={<HomePage />} />
 
@@ -234,11 +249,13 @@ function AppContent() {
 
             {/* Catch-all 404 Page */}
             <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </Suspense>
+            </Routes>
+          </Suspense>
+        </RouteErrorBoundary>
       </main>
       <BannerDisplayBar banner={aboveFooterBanner} />
       <Footer />
+      <VirtualAssistantWidget />
     </div>
   );
 }

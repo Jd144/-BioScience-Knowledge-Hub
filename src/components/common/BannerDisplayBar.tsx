@@ -1,5 +1,6 @@
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext.tsx';
 
 export type BannerPlacement = 'above_footer' | 'dashboard_top';
 export type BannerSizePreset = 'small' | 'medium' | 'large' | 'custom';
@@ -62,6 +63,7 @@ export const BannerDisplayBar: React.FC<BannerDisplayBarProps> = ({
   banner,
   forceMobileStyle = false,
 }) => {
+  const { effectiveTheme, effectiveAdminTheme } = useTheme();
   if (!banner || !isSafeExternalUrl(banner.destinationUrl)) {
     return null;
   }
@@ -69,8 +71,16 @@ export const BannerDisplayBar: React.FC<BannerDisplayBarProps> = ({
   const label = (banner.sponsoredLabel || 'Sponsored').trim();
   const text = (banner.bannerText || '').trim();
   const cta = (banner.buttonText || 'Explore').trim();
-  const bg = sanitizeColor(banner.bgColor);
-  const fg = sanitizeColor(banner.textColor);
+  const rawBg = sanitizeColor(banner.bgColor);
+  const rawFg = sanitizeColor(banner.textColor);
+  const isAdminPath =
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+  const isDark = (isAdminPath ? effectiveAdminTheme : effectiveTheme) === 'dark';
+  const isDefaultLightBg = rawBg ? ['#fff', '#ffffff', '#f8fafc', '#f1f5f9'].includes(rawBg.toLowerCase()) : false;
+  const isDefaultDarkFg = rawFg ? ['#000', '#000000', '#0f172a', '#1e293b'].includes(rawFg.toLowerCase()) : false;
+  // Let default light colors adapt cleanly to dark theme
+  const bg = isDark && isDefaultLightBg ? undefined : rawBg;
+  const fg = isDark && (!rawBg || isDefaultLightBg) && isDefaultDarkFg ? undefined : rawFg;
   const safeImg = isSafeImageUrl(banner.imageUrl) ? banner.imageUrl!.trim() : '';
   const preset = banner.sizePreset || 'small';
   const custom = banner.customDimensions || {
