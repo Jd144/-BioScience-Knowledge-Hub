@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Sparkles,
@@ -72,6 +73,27 @@ const DEFAULT_STARTERS = [
   'Explain enzyme kinetics simply.',
 ];
 
+const FALLBACK_PUBLIC_CONFIG: AssistantPublicConfig = {
+  enabled: true,
+  voiceEnabled: true,
+  assistantName: 'BioScience Mastery Virtual Assistant',
+  welcomeMessageEn:
+    "Hello! I'm the BioScience Mastery Virtual Assistant. You can ask me anything in Hindi, Hinglish or English. How can I help you today?",
+  welcomeMessageHinglish:
+    'Hello! Main BioScience Mastery ka Virtual Assistant hoon. Aap mujhse Hindi, Hinglish ya English mein kuch bhi pooch sakte hain. Bataiye, main aapki kya help kar sakta hoon?',
+  voiceWelcomeHinglish:
+    'Hello! Main BioScience Mastery ka Virtual Assistant hoon. Aap mujhse Hindi, Hinglish ya English mein kuch bhi pooch sakte hain. Bataiye, main aapki kya help kar sakta hoon?',
+  allowGuestAccess: true,
+  voiceTtsMode: 'gemini_tts',
+  maxMessageLength: 1500,
+  starterSuggestions: DEFAULT_STARTERS,
+  status: {
+    chatAvailable: true,
+    voiceAvailable: true,
+    serverVoiceAvailable: true,
+  },
+};
+
 function getOrCreateStorageId(storage: Storage, key: string): string {
   try {
     let val = storage.getItem(key);
@@ -100,6 +122,17 @@ async function blobToBase64(blob: Blob): Promise<string> {
     reader.onerror = reject;
     reader.readAsDataURL(blob);
   });
+}
+
+function base64ToBlobUrl(base64: string, mimeType: string): string {
+  const binary = window.atob(base64);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  const blob = new Blob([bytes], { type: mimeType || 'audio/wav' });
+  return URL.createObjectURL(blob);
 }
 
 export const VirtualAssistantWidget: React.FC = () => {
@@ -143,6 +176,7 @@ export const VirtualAssistantWidget: React.FC = () => {
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const activeAudioRef = useRef<HTMLAudioElement | null>(null);
+  const audioObjectUrlRef = useRef<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -153,18 +187,139 @@ export const VirtualAssistantWidget: React.FC = () => {
   const isMutedRef = useRef(isMuted);
   isMutedRef.current = isMuted;
 
-  // Load Assistant Config
-  const fetchConfig = useCallback(async () => {
+  const [portalMounted, setPortalMounted] = useState(false);
+
+  useEffect(() => {
+    setPortalMounted(true);
+    const handleOpenEvent = () => {
+      setIsOpen(true);
+      setIsMinimized(false);
+    };
+    window.addEventListener('bsm-open-assistant', handleOpenEvent);
+    return () => {
+      window.removeEventListener('bsm-open-assistant', handleOpenEvent);
+    };
+  }, []);
+
+  // Lock background page scroll cleanly on mobile viewports when chat panel is open
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const isMobilePanelOpen = isOpen && !isMinimized && window.innerWidth < 640;
+    if (!isMobilePanelOpen) return;
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverscroll = document.documentElement.style.overscrollBehaviorY;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overscrollBehaviorY = 'contain';
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overscrollBehaviorY = prevHtmlOverscroll;
+    };
+  }, [isOpen, isMinimized]);
+
+  // Dynamic mobile visualViewport dimensions so soft keyboards never cover the input bar
+  const [mobileViewportBox, setMobileViewportBox] = useState<{ height: number; top: number } | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !isOpen || isMinimized) {
+      setMobileViewportBox(null);
+      return;
+    }
+
+    const updateViewport = () => {
+      if (window.innerWidth >= 640) {
+        setMobileViewportBox(null);
+        return;
+      }
+      const vv = window.visualViewport;
+      if (vv) {
+        setMobileViewportBox({
+          height: Math.max(260, Math.round(vv.height)),
+          top: Math.max(0, Math.round(vv.offsetTop)),
+        });
+      } else {
+        setMobileViewportBox({
+          height: window.innerHeight,
+          top: 0,
+        });
+      }
+    };
+
+    updateViewport();
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', updateViewport);
+    vv?.addEventListener('scroll', updateViewport);
+    window.addEventListener('resize', updateViewport);
+    window.addEventListener('orientationchange', updateViewport);
+    return () => {
+      vv?.removeEventListener('resize', updateViewport);
+      vv?.removeEventListener('scroll', updateViewport);
+      window.removeEventListener('resize', updateViewport);
+      window.removeEventListener('orientationchange', updateViewport);
+    };
+  }, [isOpen, isMinimized]);
+
+  // Unlock a shared HTMLAudioElement synchronously inside tap gestures for iOS/Android playback
+  const ensureAudioElement = useCallback((): HTMLAudioElement => {
+    if (!activeAudioRef.current) {
+      const audio = new Audio();
+      audio.setAttribute('playsinline', 'true');
+      activeAudioRef.current = audio;
+    }
+    return activeAudioRef.current;
+  }, []);
+
+  const unlockMobileAudio = useCallback(() => {
+    try {
+      const audio = ensureAudioElement();
+      // Silent 1-frame WAV unlock inside user tap gesture
+      if (!audio.src) {
+        audio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.then(() => {
+            audio.pause();
+            audio.currentTime = 0;
+          }).catch(() => {});
+        }
+      }
+    } catch {
+      // non-fatal
+    }
+  }, [ensureAudioElement]);
+
+  // Load Assistant Config with automatic mobile retry resilience
+  const fetchConfig = useCallback(async (attempt: number = 0) => {
     const res = await safeFetchJson<AssistantPublicConfig>('/api/assistant/config', {
       cache: 'no-store',
     });
     if (res.ok && res.data) {
       setConfig(res.data);
+      return;
+    }
+    if (attempt < 2) {
+      window.setTimeout(() => {
+        fetchConfig(attempt + 1);
+      }, 1500 * (attempt + 1));
+    } else {
+      setConfig((prev) => prev || FALLBACK_PUBLIC_CONFIG);
     }
   }, []);
 
   useEffect(() => {
-    fetchConfig();
+    fetchConfig(0);
+    const handleOnlineOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        fetchConfig(0);
+      }
+    };
+    window.addEventListener('online', handleOnlineOrVisible);
+    document.addEventListener('visibilitychange', handleOnlineOrVisible);
+    return () => {
+      window.removeEventListener('online', handleOnlineOrVisible);
+      document.removeEventListener('visibilitychange', handleOnlineOrVisible);
+    };
   }, [fetchConfig]);
 
   // Initialize Signed Owner Session Token whenever user/session changes
@@ -254,12 +409,22 @@ export const VirtualAssistantWidget: React.FC = () => {
     }
     if (activeAudioRef.current) {
       try {
+        activeAudioRef.current.onended = null;
+        activeAudioRef.current.onerror = null;
         activeAudioRef.current.pause();
-        activeAudioRef.current.src = '';
+        activeAudioRef.current.removeAttribute('src');
+        activeAudioRef.current.load();
       } catch {
         // ignore
       }
-      activeAudioRef.current = null;
+    }
+    if (audioObjectUrlRef.current) {
+      try {
+        URL.revokeObjectURL(audioObjectUrlRef.current);
+      } catch {
+        // ignore
+      }
+      audioObjectUrlRef.current = null;
     }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
@@ -417,8 +582,12 @@ export const VirtualAssistantWidget: React.FC = () => {
         }
 
         const mime = data.mimeType || 'audio/wav';
-        const audio = new Audio(`data:${mime};base64,${data.audioBase64}`);
-        activeAudioRef.current = audio;
+        const objectUrl = base64ToBlobUrl(data.audioBase64, mime);
+        audioObjectUrlRef.current = objectUrl;
+
+        const audio = ensureAudioElement();
+        audio.src = objectUrl;
+        audio.setAttribute('playsinline', 'true');
 
         speakingPulseTimerRef.current = window.setInterval(() => {
           setAudioLevel(0.28 + Math.random() * 0.58);
@@ -430,14 +599,24 @@ export const VirtualAssistantWidget: React.FC = () => {
               window.clearInterval(speakingPulseTimerRef.current);
               speakingPulseTimerRef.current = null;
             }
+            if (audioObjectUrlRef.current === objectUrl) {
+              try {
+                URL.revokeObjectURL(objectUrl);
+              } catch {
+                // ignore
+              }
+              audioObjectUrlRef.current = null;
+            }
             setAudioLevel(0);
             setVoiceState((prev) => (prev === 'speaking' ? 'idle' : prev));
             resolve();
           };
           audio.onended = cleanup;
-          audio.onerror = cleanup;
+          audio.onerror = async () => {
+            cleanup();
+          };
           audio.play().catch(async () => {
-            // Browser autoplay prevented before user interaction: clean fallback
+            // Mobile OS blocked audio autoplay after async call: fallback gracefully to SpeechSynthesis or idle
             cleanup();
           });
         });
@@ -445,7 +624,7 @@ export const VirtualAssistantWidget: React.FC = () => {
         await speakWithBrowserFallback(text);
       }
     },
-    [config, ownerToken, initSessionToken, stopAudioPlayback, speakWithBrowserFallback]
+    [config, ownerToken, initSessionToken, stopAudioPlayback, speakWithBrowserFallback, ensureAudioElement]
   );
 
   // Core Chat Request (supports SSE streaming & Voice return text)
@@ -608,7 +787,8 @@ export const VirtualAssistantWidget: React.FC = () => {
 
   // Enter Voice Mode cleanly & play first-time welcome greeting
   const enterVoiceMode = async () => {
-    if (!config?.voiceEnabled) return;
+    if (!(config || FALLBACK_PUBLIC_CONFIG).voiceEnabled) return;
+    unlockMobileAudio();
     setActiveMode('voice');
     setVoiceError(null);
     setVoiceState('idle');
@@ -643,7 +823,8 @@ export const VirtualAssistantWidget: React.FC = () => {
     if (!hasPlayedVoiceWelcome) {
       setHasPlayedVoiceWelcome(true);
       const welcome =
-        config.voiceWelcomeHinglish ||
+        config?.voiceWelcomeHinglish ||
+        FALLBACK_PUBLIC_CONFIG.voiceWelcomeHinglish ||
         'Hello! Main BioScience Mastery ka Virtual Assistant hoon. Aap mujhse Hindi, Hinglish ya English mein kuch bhi pooch sakte hain. Bataiye, main aapki kya help kar sakta hoon?';
       setLastSpokenAnswer(welcome);
       if (!isMutedRef.current) {
@@ -763,7 +944,7 @@ export const VirtualAssistantWidget: React.FC = () => {
     }
 
     // If server Gemini transcription is unconfigured, go directly to browser speech recognition
-    if (!config?.status.serverVoiceAvailable) {
+    if (!(config || FALLBACK_PUBLIC_CONFIG).status.serverVoiceAvailable) {
       startBrowserSpeechRecognition();
       return;
     }
@@ -772,13 +953,18 @@ export const VirtualAssistantWidget: React.FC = () => {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaStreamRef.current = stream;
 
-      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-        ? 'audio/webm;codecs=opus'
-        : MediaRecorder.isTypeSupported('audio/webm')
-        ? 'audio/webm'
-        : MediaRecorder.isTypeSupported('audio/mp4')
-        ? 'audio/mp4'
-        : '';
+      const mimeType =
+        typeof MediaRecorder.isTypeSupported === 'function'
+          ? MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+            ? 'audio/webm;codecs=opus'
+            : MediaRecorder.isTypeSupported('audio/webm')
+            ? 'audio/webm'
+            : MediaRecorder.isTypeSupported('audio/mp4')
+            ? 'audio/mp4'
+            : MediaRecorder.isTypeSupported('audio/aac')
+            ? 'audio/aac'
+            : ''
+          : '';
 
       const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
       mediaRecorderRef.current = recorder;
@@ -788,9 +974,12 @@ export const VirtualAssistantWidget: React.FC = () => {
         if (ev.data && ev.data.size > 0) chunks.push(ev.data);
       };
 
-      // Live Audio Level + Silence Auto-Stop Detector
+      // Live Audio Level + Silence Auto-Stop Detector (resuming AudioContext for mobile browsers)
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
       const ctx = new AudioCtx();
+      if (ctx.state === 'suspended') {
+        await ctx.resume().catch(() => {});
+      }
       audioCtxRef.current = ctx;
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
@@ -909,6 +1098,7 @@ export const VirtualAssistantWidget: React.FC = () => {
   ]);
 
   const handleOrbClick = () => {
+    unlockMobileAudio();
     if (voiceState === 'listening') {
       if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
         mediaRecorderRef.current.stop();
@@ -1007,65 +1197,104 @@ export const VirtualAssistantWidget: React.FC = () => {
     }
   };
 
-  // Hide widget cleanly if disabled or not yet loaded
-  if (!config || !config.enabled) {
+  // Hide widget cleanly only if explicitly disabled by Admin
+  if (config && !config.enabled) {
     return null;
   }
 
-  const starters = config.starterSuggestions?.length ? config.starterSuggestions : DEFAULT_STARTERS;
-  const maxLen = config.maxMessageLength || 1500;
-  const isGuestBlocked = !config.allowGuestAccess && !user;
-  const isOnline = config.status.chatAvailable;
+  const activeConfig = config || FALLBACK_PUBLIC_CONFIG;
+  const starters = activeConfig.starterSuggestions?.length ? activeConfig.starterSuggestions : DEFAULT_STARTERS;
+  const maxLen = activeConfig.maxMessageLength || 1500;
+  const isGuestBlocked = !activeConfig.allowGuestAccess && !user;
+  const isOnline = activeConfig.status.chatAvailable;
 
-  // Floating Trigger Button (Closed or Minimized)
+  // Floating Trigger Button (Closed or Minimized) — Portal rendered directly on document.body with GPU layer & mobile touch guarantees
   if (!isOpen || isMinimized) {
-    return (
-      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2">
+    const launcher = (
+      <div
+        style={{
+          position: 'fixed',
+          bottom: '16px',
+          right: '16px',
+          maxWidth: 'calc(100vw - 24px)',
+          zIndex: 2147483000,
+          visibility: 'visible',
+          opacity: 1,
+          pointerEvents: 'auto',
+          transform: 'translate3d(0, 0, 0)',
+          WebkitTransform: 'translate3d(0, 0, 0)',
+        }}
+        className="bsm-assistant-launcher flex items-center gap-2 touch-manipulation select-none"
+      >
         <button
           type="button"
           onClick={() => {
             setIsOpen(true);
             setIsMinimized(false);
           }}
-          aria-label={`Open ${config.assistantName}`}
-          className="group relative flex items-center gap-2.5 pl-3.5 pr-4 py-2.5 rounded-full bg-slate-900 dark:bg-slate-800 text-white border border-teal-500/45 shadow-xl hover:shadow-2xl hover:bg-slate-800 dark:hover:bg-slate-700 transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950"
+          style={{
+            WebkitTapHighlightColor: 'transparent',
+            touchAction: 'manipulation',
+            cursor: 'pointer',
+          }}
+          aria-label={`Open ${activeConfig.assistantName}`}
+          className="group relative flex items-center gap-2 sm:gap-2.5 min-h-[44px] pl-2.5 pr-3.5 sm:pl-3.5 sm:pr-4 py-2 sm:py-2.5 rounded-full bg-slate-900 dark:bg-slate-800 text-white border border-teal-500/55 shadow-2xl hover:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-slate-950 touch-manipulation select-none"
         >
-          <span className="relative flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 text-white shadow-inner">
+          <span className="relative flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 text-white shadow-inner shrink-0">
             <Sparkles className="w-4 h-4 transition-transform duration-300 group-hover:scale-110" />
           </span>
-          <div className="text-left">
-            <span className="text-xs font-bold tracking-tight block leading-tight">
-              {isMinimized ? 'Resume Assistant' : 'Virtual Assistant'}
+          <div className="text-left min-w-0">
+            <span className="text-xs font-bold tracking-tight block leading-tight whitespace-nowrap">
+              {isMinimized ? 'Resume AI' : 'Virtual Assistant'}
             </span>
-            <span className="text-[10px] text-teal-300 font-medium hidden sm:flex items-center gap-1 leading-tight">
+            <span className="text-[10px] text-teal-300 font-medium flex items-center gap-1 leading-tight whitespace-nowrap">
               <span
-                className={`w-1.5 h-1.5 rounded-full ${
+                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                   isOnline ? 'bg-teal-400' : 'bg-amber-400'
                 }`}
               />
-              <span>{isOnline ? 'BioScience AI · Text & Voice' : 'Offline'}</span>
+              <span>{isOnline ? 'Chat & Voice' : 'Offline'}</span>
             </span>
           </div>
         </button>
       </div>
     );
+    return portalMounted && typeof document !== 'undefined' ? createPortal(launcher, document.body) : launcher;
   }
 
-  return (
+  const panelNode = (
     <section
       role="dialog"
-      aria-label={config.assistantName}
-      className="fixed inset-0 sm:inset-auto sm:bottom-5 sm:right-5 w-full h-[100dvh] sm:w-[415px] md:w-[435px] sm:h-[min(650px,calc(100dvh-2.5rem))] z-50 flex flex-col bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 sm:rounded-2xl border-0 sm:border border-slate-200 dark:border-slate-700/80 shadow-2xl overflow-hidden font-sans"
+      aria-modal="true"
+      aria-label={activeConfig.assistantName}
+      style={{
+        position: 'fixed',
+        zIndex: 2147483001,
+        visibility: 'visible',
+        opacity: 1,
+        pointerEvents: 'auto',
+        ...(mobileViewportBox
+          ? {
+              height: `${mobileViewportBox.height}px`,
+              maxHeight: `${mobileViewportBox.height}px`,
+              top: `${mobileViewportBox.top}px`,
+              left: 0,
+              right: 0,
+              bottom: 'auto',
+            }
+          : undefined),
+      }}
+      className="bsm-assistant-panel fixed inset-0 sm:inset-auto sm:bottom-5 sm:right-5 w-full h-full sm:w-[415px] md:w-[435px] sm:h-[min(650px,calc(100dvh-2.5rem))] flex flex-col bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 sm:rounded-2xl border-0 sm:border border-slate-200 dark:border-slate-700/80 shadow-2xl overflow-hidden font-sans overscroll-contain"
     >
       {/* Top Header */}
-      <header className="shrink-0 bg-slate-900 dark:bg-slate-950 text-white px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
+      <header className="shrink-0 bg-slate-900 dark:bg-slate-950 text-white px-3.5 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 border-b border-slate-800 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shrink-0 shadow-sm border border-teal-400/30">
             <Sparkles className="w-4 h-4 text-white" />
           </div>
           <div className="min-w-0">
             <h2 className="text-xs sm:text-[13px] font-bold tracking-tight truncate text-white">
-              {config.assistantName}
+              {activeConfig.assistantName}
             </h2>
             <div className="flex items-center gap-1.5 text-[10px] text-slate-300 mt-0.5">
               <span
@@ -1086,7 +1315,7 @@ export const VirtualAssistantWidget: React.FC = () => {
               onClick={() => setShowHistory((v) => !v)}
               title="Saved Conversations"
               aria-label="Toggle saved conversations"
-              className={`p-1.5 rounded-lg transition-colors ${
+              className={`min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg transition-colors touch-manipulation ${
                 showHistory
                   ? 'bg-teal-600 text-white'
                   : 'text-slate-300 hover:text-white hover:bg-slate-800'
@@ -1101,7 +1330,7 @@ export const VirtualAssistantWidget: React.FC = () => {
               onClick={handleClearConversation}
               title="Clear conversation"
               aria-label="Clear conversation"
-              className="p-1.5 rounded-lg text-slate-300 hover:text-rose-300 hover:bg-slate-800 transition-colors"
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-300 hover:text-rose-300 hover:bg-slate-800 transition-colors touch-manipulation"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -1111,7 +1340,7 @@ export const VirtualAssistantWidget: React.FC = () => {
             onClick={() => setIsMinimized(true)}
             title="Minimize"
             aria-label="Minimize assistant"
-            className="hidden sm:inline-flex p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+            className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors touch-manipulation"
           >
             <Minus className="w-4 h-4" />
           </button>
@@ -1123,7 +1352,7 @@ export const VirtualAssistantWidget: React.FC = () => {
             }}
             title="Close"
             aria-label="Close assistant"
-            className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors touch-manipulation"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1140,7 +1369,7 @@ export const VirtualAssistantWidget: React.FC = () => {
                 if (activeMode === 'voice') exitVoiceMode(false);
                 else setActiveMode('text');
               }}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all touch-manipulation ${
                 activeMode === 'text'
                   ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -1150,11 +1379,11 @@ export const VirtualAssistantWidget: React.FC = () => {
               <span>Live Chat</span>
             </button>
 
-            {config.voiceEnabled && (
+            {activeConfig.voiceEnabled && (
               <button
                 type="button"
                 onClick={enterVoiceMode}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all touch-manipulation ${
                   activeMode === 'voice'
                     ? 'bg-teal-600 text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -1194,7 +1423,10 @@ export const VirtualAssistantWidget: React.FC = () => {
         </div>
       ) : showHistory ? (
         /* Member Saved Conversations Drawer */
-        <div className="flex-1 overflow-y-auto p-3 space-y-2 bg-slate-50/70 dark:bg-slate-950/40">
+        <div
+          style={{ WebkitOverflowScrolling: 'touch' }}
+          className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-2 bg-slate-50/70 dark:bg-slate-950/40"
+        >
           <div className="flex items-center justify-between px-1 pb-2 border-b border-slate-200 dark:border-slate-800">
             <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
               Your Saved Conversations
@@ -1262,7 +1494,10 @@ export const VirtualAssistantWidget: React.FC = () => {
         </div>
       ) : activeMode === 'voice' ? (
         /* Dedicated Minimal Voice AI Mode */
-        <div className="flex-1 flex flex-col justify-between p-4 overflow-y-auto bg-gradient-to-b from-slate-50 via-white to-teal-50/30 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div
+          style={{ WebkitOverflowScrolling: 'touch' }}
+          className="flex-1 flex flex-col justify-between p-4 overflow-y-auto overscroll-contain bg-gradient-to-b from-slate-50 via-white to-teal-50/30 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950"
+        >
           <div className="flex items-center justify-between">
             <button
               type="button"
@@ -1324,7 +1559,18 @@ export const VirtualAssistantWidget: React.FC = () => {
           </div>
 
           {/* Voice Action Controls */}
-          <div className="shrink-0 pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-center gap-2 flex-wrap">
+          <div className="shrink-0 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] border-t border-slate-200 dark:border-slate-800 flex items-center justify-center gap-2 flex-wrap">
+            {voiceState === 'listening' && (
+              <button
+                type="button"
+                onClick={handleOrbClick}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-600 text-white text-xs font-semibold shadow-sm touch-manipulation"
+              >
+                <Square className="w-3 h-3 fill-current" />
+                Stop & Send
+              </button>
+            )}
+
             {voiceState === 'speaking' && (
               <button
                 type="button"
@@ -1332,7 +1578,7 @@ export const VirtualAssistantWidget: React.FC = () => {
                   stopAudioPlayback();
                   setVoiceState('idle');
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-semibold touch-manipulation"
               >
                 <Square className="w-3 h-3 fill-current" />
                 Stop Speaking
@@ -1342,8 +1588,11 @@ export const VirtualAssistantWidget: React.FC = () => {
             {lastSpokenAnswer && voiceState !== 'speaking' && voiceState !== 'listening' && (
               <button
                 type="button"
-                onClick={() => speakText(lastSpokenAnswer)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-teal-400 text-xs font-semibold transition-colors"
+                onClick={() => {
+                  unlockMobileAudio();
+                  speakText(lastSpokenAnswer);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-teal-400 text-xs font-semibold transition-colors touch-manipulation"
               >
                 <RotateCcw className="w-3.5 h-3.5 text-teal-600 dark:text-cyan-400" />
                 Replay Answer
@@ -1353,7 +1602,7 @@ export const VirtualAssistantWidget: React.FC = () => {
             <button
               type="button"
               onClick={() => exitVoiceMode(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/50 dark:hover:text-rose-300 text-xs font-semibold transition-colors touch-manipulation"
             >
               End Voice Session
             </button>
@@ -1364,7 +1613,8 @@ export const VirtualAssistantWidget: React.FC = () => {
         <>
           <div
             ref={chatScrollRef}
-            className="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-3 bg-slate-50/70 dark:bg-slate-950/40"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+            className="flex-1 overflow-y-auto overscroll-contain px-3.5 py-3.5 space-y-3 bg-slate-50/70 dark:bg-slate-950/40"
           >
             {/* Bilingual Welcome Card & Starter Suggestions when thread is empty */}
             {messages.length === 0 && !streamingContent && (
@@ -1372,13 +1622,13 @@ export const VirtualAssistantWidget: React.FC = () => {
                 <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 shadow-2xs space-y-2">
                   <div className="flex items-center gap-2 text-teal-700 dark:text-cyan-400 text-xs font-bold">
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Welcome to {config.assistantName}</span>
+                    <span>Welcome to {activeConfig.assistantName}</span>
                   </div>
                   <p className="text-[13px] text-slate-800 dark:text-slate-100 leading-relaxed">
-                    {config.welcomeMessageHinglish}
+                    {activeConfig.welcomeMessageHinglish}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed pt-1 border-t border-slate-100 dark:border-slate-700/70">
-                    {config.welcomeMessageEn}
+                    {activeConfig.welcomeMessageEn}
                   </p>
                 </div>
 
@@ -1393,7 +1643,7 @@ export const VirtualAssistantWidget: React.FC = () => {
                         type="button"
                         disabled={!isOnline || isSending}
                         onClick={() => sendChatMessage(prompt, 'text')}
-                        className="text-left px-3 py-2 rounded-xl bg-white dark:bg-slate-800/70 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 border border-slate-200 dark:border-slate-700/80 hover:border-teal-300 dark:hover:border-cyan-700 text-xs text-slate-700 dark:text-slate-200 font-medium transition-colors disabled:opacity-50"
+                        className="text-left px-3 py-2.5 min-h-[40px] rounded-xl bg-white dark:bg-slate-800/70 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 border border-slate-200 dark:border-slate-700/80 hover:border-teal-300 dark:hover:border-cyan-700 text-xs text-slate-700 dark:text-slate-200 font-medium transition-colors disabled:opacity-50 touch-manipulation"
                       >
                         {prompt}
                       </button>
@@ -1449,11 +1699,14 @@ export const VirtualAssistantWidget: React.FC = () => {
                         )}
                       </button>
 
-                      {config.voiceEnabled && (
+                      {activeConfig.voiceEnabled && (
                         <button
                           type="button"
-                          onClick={() => speakText(msg.content)}
-                          className="inline-flex items-center gap-1 hover:text-teal-700 dark:hover:text-cyan-400 transition-colors"
+                          onClick={() => {
+                            unlockMobileAudio();
+                            speakText(msg.content);
+                          }}
+                          className="inline-flex items-center gap-1 hover:text-teal-700 dark:hover:text-cyan-400 transition-colors touch-manipulation"
                           title="Listen to this response"
                         >
                           <Volume2 className="w-3 h-3" />
@@ -1495,7 +1748,7 @@ export const VirtualAssistantWidget: React.FC = () => {
           {/* Input Composer */}
           <form
             onSubmit={handleTextSubmit}
-            className="shrink-0 p-2.5 sm:p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800"
+            className="shrink-0 p-2.5 sm:p-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800"
           >
             {!isOnline && (
               <div className="mb-2 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300">
@@ -1518,17 +1771,17 @@ export const VirtualAssistantWidget: React.FC = () => {
                   }
                 }}
                 placeholder="Ask in Hindi, Hinglish, or English..."
-                className="flex-1 bg-transparent text-[13px] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none resize-none max-h-28 leading-snug py-1"
+                className="flex-1 bg-transparent text-base sm:text-[13px] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none resize-none max-h-28 leading-snug py-1"
               />
 
-              {config.voiceEnabled && (
+              {activeConfig.voiceEnabled && (
                 <button
                   type="button"
                   disabled={!isOnline}
                   onClick={enterVoiceMode}
                   title="Switch to Voice AI"
                   aria-label="Start Voice AI"
-                  className="p-2 rounded-lg text-slate-500 dark:text-slate-300 hover:text-teal-700 dark:hover:text-cyan-400 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors shrink-0 disabled:opacity-40"
+                  className="min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-lg text-slate-500 dark:text-slate-300 hover:text-teal-700 dark:hover:text-cyan-400 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors shrink-0 disabled:opacity-40 touch-manipulation"
                 >
                   <Mic className="w-4 h-4" />
                 </button>
@@ -1538,7 +1791,7 @@ export const VirtualAssistantWidget: React.FC = () => {
                 type="submit"
                 disabled={!isOnline || isSending || !inputValue.trim()}
                 aria-label="Send message"
-                className="p-2 rounded-lg bg-teal-600 hover:bg-teal-700 dark:bg-teal-600 dark:hover:bg-teal-500 text-white transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-lg bg-teal-600 hover:bg-teal-700 dark:bg-teal-600 dark:hover:bg-teal-500 text-white transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed touch-manipulation"
               >
                 {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               </button>
@@ -1554,4 +1807,6 @@ export const VirtualAssistantWidget: React.FC = () => {
       )}
     </section>
   );
+
+  return portalMounted && typeof document !== 'undefined' ? createPortal(panelNode, document.body) : panelNode;
 };

@@ -338,6 +338,26 @@ export const Navbar: React.FC = () => {
               <span className="text-[11px] font-bold text-cyan-300">Open →</span>
             </a>
 
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                window.dispatchEvent(new CustomEvent('bsm-open-assistant'));
+              }}
+              className="w-full flex items-center justify-between p-3 rounded-xl bg-teal-950/90 hover:bg-teal-900 text-white border border-teal-500/40 shadow-sm mb-3 touch-manipulation"
+            >
+              <div className="flex items-center gap-2.5 text-left">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center shrink-0">
+                  <Sparkles className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-xs font-bold block leading-tight">AI Virtual Assistant</span>
+                  <span className="text-[10px] text-teal-300">Live Chat & Voice · Hindi / Hinglish / EN</span>
+                </div>
+              </div>
+              <span className="text-[11px] font-bold text-teal-300">Ask AI →</span>
+            </button>
+
             <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400 px-3 pt-1">
               Primary Knowledge Hub
             </div>

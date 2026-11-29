@@ -88,7 +88,8 @@ export const VoiceOrbVisualizer: React.FC<VoiceOrbVisualizerProps> = ({
           onClick={onOrbClick}
           disabled={disabled}
           aria-label={STATE_LABELS[state]}
-          className={`relative w-24 h-24 rounded-full bg-gradient-to-br ${coreGradient} text-white shadow-lg border border-white/20 flex flex-col items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 disabled:opacity-50`}
+          style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
+          className={`relative w-24 h-24 rounded-full bg-gradient-to-br ${coreGradient} text-white shadow-lg border border-white/20 flex flex-col items-center justify-center transition-transform duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 disabled:opacity-50 touch-manipulation cursor-pointer select-none`}
         >
           {state === 'thinking' ? (
             <Loader2 className="w-7 h-7 animate-spin text-cyan-200" />

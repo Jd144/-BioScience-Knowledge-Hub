@@ -171,11 +171,11 @@ function AppContent() {
 
   // Standard Public Website Layout
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-serif transition-colors overflow-x-hidden max-w-full w-full">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-serif transition-colors overflow-x-clip max-w-full w-full">
       <WebsitePopupRenderer />
       <PublicSettingsModal />
       <Navbar />
-      <main className="flex-1 overflow-x-hidden max-w-full w-full public-theme-surface">
+      <main className="flex-1 overflow-x-clip max-w-full w-full public-theme-surface">
         <RouteErrorBoundary>
           <Suspense fallback={<PageLoadingFallback />}>
             <Routes>

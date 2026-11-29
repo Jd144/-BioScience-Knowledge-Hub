@@ -12,7 +12,7 @@
   }
 
   html {
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     max-width: 100vw !important;
     width: 100% !important;
     margin: 0;
@@ -20,17 +20,16 @@
   }
 
   body {
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     max-width: 100vw !important;
     width: 100% !important;
     margin: 0;
     padding: 0;
     font-family: "Times New Roman", Times, serif !important;
-    position: relative;
   }
 
   #root {
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     max-width: 100% !important;
     width: 100% !important;
     min-height: 100vh;
@@ -260,5 +259,29 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 .dark .public-theme-surface .bg-cyan-400.text-slate-950,
 .dark .public-theme-surface .bg-cyan-300.text-slate-950 {
   color: #020617;
+}
+
+/* Mobile-guaranteed viewport anchoring for BioScience Mastery Virtual Assistant */
+.bsm-assistant-launcher {
+  position: fixed !important;
+  bottom: 16px !important;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  right: 16px !important;
+  right: calc(16px + env(safe-area-inset-right, 0px)) !important;
+  z-index: 2147483000 !important;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+}
+
+.bsm-assistant-panel {
+  position: fixed !important;
+  z-index: 2147483001 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
 }
 
