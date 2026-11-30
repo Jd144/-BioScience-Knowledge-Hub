@@ -30,6 +30,7 @@ import {
   Moon
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext.tsx';
+import { safeFetchJson } from '../../utils/safeApi.ts';
 
 export const Navbar: React.FC = () => {
   const { language, setLanguage } = useLanguage();
@@ -57,8 +58,28 @@ export const Navbar: React.FC = () => {
     return location.pathname.startsWith(path);
   };
 
+  const [weeklyIssueBadge, setWeeklyIssueBadge] = useState<number | null>(null);
+
+  React.useEffect(() => {
+    let active = true;
+    safeFetchJson<{ hasLiveEdition?: boolean; latestIssueNumber?: number | null }>(
+      '/api/weekly-edition/status-notification',
+      { cache: 'no-store' }
+    )
+      .then((res) => {
+        if (active && res.ok && res.data?.hasLiveEdition && res.data.latestIssueNumber) {
+          setWeeklyIssueBadge(res.data.latestIssueNumber);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [location.pathname]);
+
   const quickRibbonItems = [
     { label: '🎓 Exam Preparation (Mastery)', path: 'https://biosciencemastery.vercel.app/', isExternal: true, highlight: true },
+    { label: weeklyIssueBadge ? `Weekly Edition · #${weeklyIssueBadge}` : 'Weekly Edition', path: '/weekly-edition', highlight: false },
     { label: '⚡ Live Alerts', path: '/exams', highlight: false },
     { label: 'Govt Jobs', path: '/jobs' },
     { label: 'Summer Internships', path: '/internships' },
@@ -151,6 +172,14 @@ export const Navbar: React.FC = () => {
               }`}
             >
               Biotech News
+            </Link>
+            <Link
+              to="/weekly-edition"
+              className={`hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 ${
+                isActive('/weekly-edition') ? 'text-slate-900 dark:text-white font-bold border-b-2 border-cyan-600 pb-0.5' : ''
+              }`}
+            >
+              Weekly Edition
             </Link>
           </nav>
 
@@ -476,6 +505,19 @@ export const Navbar: React.FC = () => {
             >
               <Users className="w-4 h-4 text-pink-600" />
               <span>Research Clubs</span>
+            </Link>
+            <Link
+              to="/weekly-edition"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between gap-2.5 px-3 py-2 text-xs font-semibold text-teal-900 dark:text-teal-300 bg-teal-50/70 dark:bg-teal-950/40 hover:bg-teal-100/70 dark:hover:bg-teal-900/40 rounded-lg"
+            >
+              <span className="flex items-center gap-2.5">
+                <Newspaper className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                <span>BioScience Weekly Edition</span>
+              </span>
+              {weeklyIssueBadge && (
+                <span className="font-mono text-[10px]">#{weeklyIssueBadge}</span>
+              )}
             </Link>
             <Link
               to="/newsletter"

@@ -46,6 +46,7 @@ const EventsWorkshopsPage = lazyWithRetry(() => import('./pages/public/EventsWor
 const CareerGuidancePage = lazyWithRetry(() => import('./pages/public/CareerGuidancePage.tsx').then(m => ({ default: m.CareerGuidancePage })), 'CareerGuidancePage');
 const ResearchClubsPage = lazyWithRetry(() => import('./pages/public/ResearchClubsPage.tsx').then(m => ({ default: m.ResearchClubsPage })), 'ResearchClubsPage');
 const NewsletterPage = lazyWithRetry(() => import('./pages/public/NewsletterPage.tsx').then(m => ({ default: m.NewsletterPage })), 'NewsletterPage');
+const WeeklyEditionPage = lazyWithRetry(() => import('./pages/public/WeeklyEditionPage.tsx').then(m => ({ default: m.WeeklyEditionPage })), 'WeeklyEditionPage');
 const NotFoundPage = lazyWithRetry(() => import('./pages/public/NotFoundPage.tsx').then(m => ({ default: m.NotFoundPage })), 'NotFoundPage');
 
 // Public Maintenance Page
@@ -63,6 +64,7 @@ const AdminLayout = lazyWithRetry(() => import('./pages/admin/AdminLayout.tsx').
 const AdminDashboardPage = lazyWithRetry(() => import('./pages/admin/AdminDashboardPage.tsx').then(m => ({ default: m.AdminDashboardPage })), 'AdminDashboardPage');
 const AdminAiControlCenterPage = lazyWithRetry(() => import('./pages/admin/AdminAiControlCenterPage.tsx').then(m => ({ default: m.AdminAiControlCenterPage })), 'AdminAiControlCenterPage');
 const AdminAssistantPage = lazyWithRetry(() => import('./pages/admin/AdminAssistantPage.tsx').then(m => ({ default: m.AdminAssistantPage })), 'AdminAssistantPage');
+const AdminWeeklyEditionPage = lazyWithRetry(() => import('./pages/admin/AdminWeeklyEditionPage.tsx').then(m => ({ default: m.AdminWeeklyEditionPage })), 'AdminWeeklyEditionPage');
 const AdminMaintenancePage = lazyWithRetry(() => import('./pages/admin/AdminMaintenancePage.tsx').then(m => ({ default: m.AdminMaintenancePage })), 'AdminMaintenancePage');
 const AdminPopupsPage = lazyWithRetry(() => import('./pages/admin/AdminPopupsPage.tsx').then(m => ({ default: m.AdminPopupsPage })), 'AdminPopupsPage');
 const AdminBannersPage = lazyWithRetry(() => import('./pages/admin/AdminBannersPage.tsx').then(m => ({ default: m.AdminBannersPage })), 'AdminBannersPage');
@@ -146,6 +148,7 @@ function AppContent() {
               <Route index element={<AdminDashboardPage />} />
               <Route path="ai" element={<AdminAiControlCenterPage />} />
               <Route path="assistant" element={<AdminAssistantPage />} />
+              <Route path="weekly-edition" element={<AdminWeeklyEditionPage />} />
               <Route path="maintenance" element={<AdminMaintenancePage />} />
               <Route path="popups" element={<AdminPopupsPage />} />
               <Route path="banners" element={<AdminBannersPage />} />
@@ -230,8 +233,10 @@ function AppContent() {
             {/* 16. Research Clubs */}
             <Route path="/research-clubs" element={<ResearchClubsPage />} />
 
-            {/* 17. Newsletter */}
+            {/* 17. Newsletter & Weekly Science Edition */}
             <Route path="/newsletter" element={<NewsletterPage />} />
+            <Route path="/weekly-edition" element={<WeeklyEditionPage />} />
+            <Route path="/weekly-edition/:issueNumber" element={<WeeklyEditionPage />} />
 
             {/* 18 & 19. About & Contact */}
             <Route path="/about" element={<AboutPage />} />

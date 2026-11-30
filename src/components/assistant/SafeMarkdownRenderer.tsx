@@ -45,7 +45,7 @@ function formatMathTokens(expr: string): string {
 
 function isSafeUrl(rawUrl: string): boolean {
   const trimmed = rawUrl.trim();
-  if (trimmed.startsWith('/')) return true;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';

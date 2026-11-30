@@ -12,6 +12,7 @@ import { aiEngine } from './aiEngine.js';
 import { verificationEngine } from './verificationEngine.js';
 import { examinationMonitorEngine } from './monitorEngine.js';
 import { deadlineMonitorEngine } from './deadlineMonitorEngine.js';
+import { isSafePublicHttpUrlSyntax, safeFetchPublicUrl } from '../security/urlGuard.js';
 
 export type CommandAction = 'add' | 'update' | 'delete' | 'reverify' | 'publish';
 export type CommandTarget =
@@ -183,29 +184,7 @@ const URL_FIELDS = new Set([
 ]);
 
 function isPublicHttpUrl(raw: string): boolean {
-  try {
-    const parsed = new URL(raw.trim());
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
-    const host = parsed.hostname.toLowerCase();
-    if (
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host === '0.0.0.0' ||
-      host === '::1' ||
-      host === '[::1]' ||
-      host === 'metadata.google.internal' ||
-      host.endsWith('.local') ||
-      host.startsWith('10.') ||
-      host.startsWith('192.168.') ||
-      host.startsWith('169.254.') ||
-      /^172\.(1[6-9]|2\d|3[01])\./.test(host)
-    ) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
+  return Boolean(isSafePublicHttpUrlSyntax(raw));
 }
 
 function sanitizeFields(target: CommandTarget, rawData?: Record<string, any>): Record<string, any> {
@@ -574,17 +553,13 @@ RULES:
     if (!isPublicHttpUrl(urlStr)) {
       return { reachable: false, note: 'No valid public HTTP/HTTPS notification URL.' };
     }
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
     try {
-      const res = await fetch(urlStr, { method: 'HEAD', signal: controller.signal });
-      clearTimeout(timer);
+      const res = await safeFetchPublicUrl(urlStr, { method: 'HEAD', timeoutMs: 5000 });
       if (res.ok || res.status === 405 || res.status === 403) {
         return { reachable: true, note: `Source endpoint checked (${new URL(urlStr).hostname}, HTTP ${res.status}).` };
       }
       return { reachable: false, note: `Source returned HTTP ${res.status}.` };
     } catch (e: any) {
-      clearTimeout(timer);
       return { reachable: false, note: `Source check failed: ${e?.message || 'unreachable'}.` };
     }
   }

@@ -6,6 +6,8 @@ import { CORE_SUBJECTS } from '../../data/subjectsData.ts';
 import { COMPETITIVE_EXAMINATIONS } from '../../data/examsData.ts';
 import { BannerDisplayBar, BannerDisplayData } from '../../components/common/BannerDisplayBar.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
+import { getSupabase } from '../../services/supabaseClient.ts';
+import { WeeklyEditionBookmark } from '../../types/weeklyEdition.ts';
 import {
   User,
   GraduationCap,
@@ -30,6 +32,12 @@ export const DashboardPage: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<'overview' | 'subjects' | 'exams' | 'bookmarks' | 'settings'>('overview');
   const [dashboardBanner, setDashboardBanner] = useState<BannerDisplayData | null>(null);
+  const [weeklyNotice, setWeeklyNotice] = useState<{
+    hasLiveEdition: boolean;
+    latestIssueNumber: number | null;
+    latestTitle: string | null;
+  } | null>(null);
+  const [savedWeeklyEditions, setSavedWeeklyEditions] = useState<WeeklyEditionBookmark[]>([]);
 
   // If user is not logged in, redirect to login page
   React.useEffect(() => {
@@ -50,6 +58,41 @@ export const DashboardPage: React.FC = () => {
         }
       })
       .catch(() => {});
+
+    safeFetchJson<{
+      hasLiveEdition: boolean;
+      latestIssueNumber: number | null;
+      latestTitle: string | null;
+    }>('/api/weekly-edition/status-notification', { cache: 'no-store' })
+      .then((res) => {
+        if (active && res.ok && res.data) {
+          setWeeklyNotice(res.data);
+        }
+      })
+      .catch(() => {});
+
+    (async () => {
+      const headers: Record<string, string> = {};
+      const supabase = getSupabase();
+      if (supabase) {
+        const { data } = await supabase.auth.getSession();
+        if (data?.session?.access_token) {
+          headers['Authorization'] = `Bearer ${data.session.access_token}`;
+        }
+      }
+      if (!headers['Authorization']) {
+        headers['x-scholar-id'] = user.id;
+        headers['x-scholar-email'] = user.email;
+      }
+      const bmRes = await safeFetchJson<{ bookmarks: WeeklyEditionBookmark[] }>(
+        '/api/weekly-edition/bookmarks',
+        { headers }
+      );
+      if (active && bmRes.ok && bmRes.data?.bookmarks) {
+        setSavedWeeklyEditions(bmRes.data.bookmarks);
+      }
+    })();
+
     return () => {
       active = false;
     };
@@ -188,6 +231,25 @@ export const DashboardPage: React.FC = () => {
           {/* TAB: OVERVIEW */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
+              {weeklyNotice?.hasLiveEdition && weeklyNotice.latestIssueNumber && (
+                <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="text-[11px] uppercase tracking-[0.16em] font-bold text-teal-700 dark:text-teal-400">
+                      BioScience Weekly · Issue #{String(weeklyNotice.latestIssueNumber).padStart(2, '0')} Live
+                    </div>
+                    <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+                      {weeklyNotice.latestTitle || 'The Weekly Science Brief'}
+                    </div>
+                  </div>
+                  <Link
+                    to="/weekly-edition"
+                    className="px-3.5 py-2 text-xs font-bold bg-[#0B192C] dark:bg-teal-600 text-white rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  >
+                    <span>Read Weekly Brief</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              )}
               {/* Selected Exam Goals Card */}
               <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
                 <div className="flex items-center justify-between mb-4">
@@ -343,16 +405,43 @@ export const DashboardPage: React.FC = () => {
 
           {/* TAB: BOOKMARKS */}
           {activeTab === 'bookmarks' && (
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Saved Study Bookmarks</h2>
-              <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400 border border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
-                <Bookmark className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
-                <p>No topics bookmarked yet.</p>
-                <p className="mt-1 text-slate-400">Click the bookmark icon on any topic or instrument page to save it for quick revision.</p>
-                <Link to="/subjects" className="mt-3 inline-block text-cyan-700 dark:text-cyan-400 font-semibold hover:underline">
-                  Browse Subjects Now
-                </Link>
-              </div>
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 space-y-5">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Saved Weekly Editions &amp; Study Bookmarks</h2>
+
+              {savedWeeklyEditions.length > 0 ? (
+                <div className="divide-y divide-slate-200 dark:divide-slate-800 border-y border-slate-200 dark:border-slate-800">
+                  {savedWeeklyEditions.map((bm) => (
+                    <div key={bm.id} className="py-3.5 flex items-center justify-between gap-4 text-xs">
+                      <div>
+                        <div className="font-mono text-[11px] font-bold text-teal-700 dark:text-teal-400">
+                          BioScience Weekly · Issue #{String(bm.issueNumber).padStart(2, '0')}
+                        </div>
+                        <div className="font-semibold text-slate-900 dark:text-white mt-0.5">{bm.title}</div>
+                      </div>
+                      <Link
+                        to={`/weekly-edition/${bm.issueNumber}`}
+                        className="px-3 py-1.5 bg-[#0B192C] dark:bg-teal-600 text-white font-semibold rounded-lg whitespace-nowrap shrink-0"
+                      >
+                        Open Issue →
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400 border border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
+                  <Bookmark className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                  <p>No weekly editions or topics bookmarked yet.</p>
+                  <p className="mt-1 text-slate-400">Click "Save Edition" on any BioScience Weekly issue to revisit it here.</p>
+                  <div className="mt-3 flex items-center justify-center gap-4">
+                    <Link to="/weekly-edition" className="text-cyan-700 dark:text-cyan-400 font-semibold hover:underline">
+                      Open Weekly Edition
+                    </Link>
+                    <Link to="/subjects" className="text-cyan-700 dark:text-cyan-400 font-semibold hover:underline">
+                      Browse Subjects
+                    </Link>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

@@ -1,5 +1,6 @@
 import express, { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
+import fs from 'fs';
 import path from 'path';
 import multer from 'multer';
 import bcrypt from 'bcryptjs';
@@ -8,6 +9,8 @@ import {
   db,
   AdminRole,
   AdminUser,
+  MediaFile,
+  PopupButton,
   WebsiteBanner,
   BannerPlacement,
   BannerSizePreset,
@@ -15,13 +18,38 @@ import {
   createDefaultAssistantStats,
 } from './db.js';
 import { deadlineMonitorEngine } from './ai/deadlineMonitorEngine.js';
-import { assistantEngine } from './ai/assistantEngine.js';
+import {
+  assistantEngine,
+  VERIFIED_MALE_VOICES,
+  VALID_MALE_VOICE_IDS,
+  VALID_TTS_MODELS,
+} from './ai/assistantEngine.js';
+import {
+  BoundedSlidingWindowLimiter,
+  isAllowedMimeAndExtension,
+  pickAllowedFields,
+  sanitizeCsvCell,
+  sanitizeSafeHttpUrl,
+  stripDangerousKeys,
+  timingSafeSecretCompare,
+  validateUploadedFileMagicBytes,
+} from './security/sanitize.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const UPLOADS_DIR = path.resolve(__dirname, 'uploads');
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
+const UPLOADS_DIR = isServerless ? '/tmp/uploads' : path.resolve(__dirname, 'uploads');
+
+try {
+  if (!fs.existsSync(UPLOADS_DIR)) {
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  }
+} catch {}
 
 export const adminRouter = express.Router();
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const VALID_ROLES: AdminRole[] = ['superadmin', 'editor', 'reviewer', 'viewer'];
 
 // Multer storage configuration for Media Library
 const storage = multer.diskStorage({
@@ -30,8 +58,8 @@ const storage = multer.diskStorage({
   },
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    const safeName = file.originalname.replace(/[^a-zA-Z0-9_-]/g, '_').substring(0, 30);
-    cb(null, `${Date.now()}-${safeName}${ext}`);
+    const baseName = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, '_').substring(0, 30) || 'file';
+    cb(null, `${Date.now()}-${crypto.randomBytes(4).toString('hex')}-${baseName}${ext}`);
   },
 });
 
@@ -39,81 +67,77 @@ const upload = multer({
   storage,
   limits: { fileSize: 25 * 1024 * 1024 }, // 25MB max
   fileFilter: (req, file, cb) => {
-    const allowed = [
-      'image/jpeg',
-      'image/png',
-      'image/webp',
-      'image/svg+xml',
-      'application/pdf',
-      'text/plain',
-      'text/csv',
-    ];
-    if (allowed.includes(file.mimetype)) {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (isAllowedMimeAndExtension(file.mimetype, ext)) {
       cb(null, true);
     } else {
-      cb(new Error('Unsupported file type. Only JPG, PNG, WEBP, SVG, PDF, TXT, and CSV are allowed.'));
+      cb(new Error('Unsupported file type. Only JPG, PNG, WEBP, PDF, TXT, and CSV matching their extensions are allowed.'));
     }
   },
 });
 
-// Rate limiting map for admin login
+// Rate limiting maps for admin auth endpoints
 interface RateLimitEntry {
   attempts: number;
   blockedUntil?: number;
 }
 const loginRateLimitMap = new Map<string, RateLimitEntry>();
+const otpRequestLimiter = new BoundedSlidingWindowLimiter(5, 10 * 60 * 1000);
+const verify2faLimiter = new BoundedSlidingWindowLimiter(10, 10 * 60 * 1000);
 
-function getClientIp(req: Request): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string') {
-    return forwarded.split(',')[0].trim();
+function recordFailedLoginAttempt(ip: string, now: number) {
+  if (loginRateLimitMap.size > 5000) {
+    const firstKey = loginRateLimitMap.keys().next().value;
+    if (firstKey !== undefined) loginRateLimitMap.delete(firstKey);
   }
-  return req.socket.remoteAddress || 'unknown';
+  const current = loginRateLimitMap.get(ip) || { attempts: 0 };
+  current.attempts += 1;
+  if (current.attempts >= 5) {
+    current.blockedUntil = now + 15 * 60 * 1000;
+  }
+  loginRateLimitMap.set(ip, current);
 }
 
-// Auth Middleware: verifies bearer token or header
+function getClientIp(req: Request): string {
+  return req.ip || req.socket.remoteAddress || 'unknown';
+}
+
+function pruneExpiredAdminSessions() {
+  const store = db.getData();
+  const now = Date.now();
+  const before = store.adminSessions.length;
+  store.adminSessions = store.adminSessions.filter((s) => new Date(s.expiresAt).getTime() > now);
+  if (store.adminSessions.length !== before) {
+    db.save();
+  }
+}
+
+// Auth Middleware: verifies cryptographically issued server session token
 export interface AuthenticatedRequest extends Request {
   adminUser?: AdminUser;
 }
 
 export function requireAdminAuth(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
-  const token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : (req.headers['x-admin-token'] as string);
+  const rawToken = authHeader?.startsWith('Bearer ')
+    ? authHeader.substring(7).trim()
+    : typeof req.headers['x-admin-token'] === 'string'
+    ? req.headers['x-admin-token'].trim()
+    : '';
 
-  if (!token) {
+  if (!rawToken || rawToken.length < 32) {
     return res.status(401).json({ error: 'Unauthorized: Authentication token is required' });
   }
 
   const store = db.getData();
-  let session = store.adminSessions.find((s) => s.token === token);
-
-  if (!session) {
-    // If the token matches client admin pattern or was generated during 2FA fallback
-    if (token.startsWith('adm-session-') || token.startsWith('client-admin-') || token.length >= 24) {
-      const superAdmin = store.adminUsers.find((u) => u.email === 'charanjaydeep712@gmail.com') || store.adminUsers[0];
-      if (superAdmin) {
-        // Automatically register valid session in store
-        session = {
-          token,
-          userId: superAdmin.id,
-          createdAt: new Date().toISOString(),
-          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-          ip: getClientIp(req),
-          userAgent: req.headers['user-agent'] || '',
-        };
-        store.adminSessions.push(session);
-        db.save();
-      }
-    }
-  }
+  const session = store.adminSessions.find((s) => s.token === rawToken);
 
   if (!session) {
     return res.status(401).json({ error: 'Unauthorized: Invalid or expired session' });
   }
 
-  if (new Date(session.expiresAt).getTime() < Date.now()) {
-    // Expired
-    store.adminSessions = store.adminSessions.filter((s) => s.token !== token);
+  if (new Date(session.expiresAt).getTime() <= Date.now()) {
+    store.adminSessions = store.adminSessions.filter((s) => s.token !== rawToken);
     db.save();
     return res.status(401).json({ error: 'Unauthorized: Session has expired. Please sign in again.' });
   }
@@ -164,36 +188,69 @@ adminRouter.get('/public/maintenance-status', (req: Request, res: Response) => {
 // 1. ADMIN AUTHENTICATION ENDPOINTS
 // -----------------------------------------------------------------------------
 
-// Initial Setup Check / Trigger
-adminRouter.get('/auth/setup-status', (req: Request, res: Response) => {
+function getConfiguredSecretCode(): string {
+  return (process.env.ADMIN_SECRET_CODE || '').trim();
+}
+
+function verifyConfiguredSecretCode(candidate: string): boolean {
+  const configured = getConfiguredSecretCode();
+  if (!configured || !candidate) return false;
+  return timingSafeSecretCompare(candidate, configured);
+}
+
+function isSecondFactorEnabled(): boolean {
+  return Boolean(
+    getConfiguredSecretCode() ||
+      (process.env.SMTP_HOST && process.env.SMTP_HOST.trim()) ||
+      (process.env.RESEND_API_KEY && process.env.RESEND_API_KEY.trim())
+  );
+}
+
+function isPrimarySetupPending(): boolean {
+  if (process.env.ADMIN_INITIAL_PASSWORD && process.env.ADMIN_INITIAL_PASSWORD.trim().length > 0) {
+    return false;
+  }
   const store = db.getData();
-  const superAdmin = store.adminUsers.find((u) => u.email === 'charanjaydeep712@gmail.com');
+  const superAdmin = store.adminUsers.find((u) => u.role === 'superadmin');
+  if (!superAdmin) return true;
+  return Boolean(superAdmin.isInitialSetupPending || !superAdmin.passwordHash);
+}
+
+// Initial Setup Check / Trigger
+adminRouter.get('/auth/setup-status', (_req: Request, res: Response) => {
   res.json({
-    setupPending: superAdmin ? superAdmin.isInitialSetupPending : false,
-    email: 'charanjaydeep712@gmail.com',
+    setupPending: isPrimarySetupPending(),
   });
 });
 
-// Initial Setup: set secure password for charanjaydeep712@gmail.com
+// Initial Setup: one-time primary administrator bootstrap
 adminRouter.post('/auth/setup', async (req: Request, res: Response) => {
-  const { email, password, fullName } = req.body;
-
-  if (email !== 'charanjaydeep712@gmail.com') {
-    return res.status(400).json({ error: 'Initial setup is reserved for the primary administrator account.' });
+  if (!isPrimarySetupPending()) {
+    return res.status(400).json({ error: 'Initial setup has already been completed. Please log in directly.' });
   }
 
-  if (!password || password.length < 8) {
+  const { email, password, fullName } = req.body || {};
+  const store = db.getData();
+  let superAdmin = store.adminUsers.find((u) => u.role === 'superadmin');
+
+  const targetEmail =
+    typeof email === 'string' && email.trim()
+      ? email.toLowerCase().trim()
+      : superAdmin?.email || '';
+
+  if (!targetEmail || !EMAIL_REGEX.test(targetEmail)) {
+    return res.status(400).json({ error: 'A valid administrator email address is required.' });
+  }
+
+  if (typeof password !== 'string' || password.length < 8) {
     return res.status(400).json({ error: 'Password must be at least 8 characters with high entropy.' });
   }
-
-  const store = db.getData();
-  let superAdmin = store.adminUsers.find((u) => u.email === email);
 
   if (!superAdmin) {
     superAdmin = {
       id: 'usr-superadmin-01',
-      email,
-      fullName: fullName || 'Super Administrator',
+      email: targetEmail,
+      fullName: typeof fullName === 'string' && fullName.trim() ? fullName.trim().slice(0, 80) : 'Super Administrator',
       role: 'superadmin',
       passwordHash: '',
       isInitialSetupPending: true,
@@ -201,18 +258,18 @@ adminRouter.post('/auth/setup', async (req: Request, res: Response) => {
       failedLoginAttempts: 0,
     };
     store.adminUsers.push(superAdmin);
+  } else {
+    superAdmin.email = targetEmail;
+    if (typeof fullName === 'string' && fullName.trim()) {
+      superAdmin.fullName = fullName.trim().slice(0, 80);
+    }
   }
 
-  if (!superAdmin.isInitialSetupPending && superAdmin.passwordHash) {
-    return res.status(400).json({ error: 'Initial setup has already been completed. Please log in directly.' });
-  }
-
-  const hash = await bcrypt.hash(password, 12);
-  superAdmin.passwordHash = hash;
+  superAdmin.passwordHash = await bcrypt.hash(password, 12);
   superAdmin.isInitialSetupPending = false;
-  if (fullName) superAdmin.fullName = fullName;
+  superAdmin.failedLoginAttempts = 0;
 
-  // Create active session
+  pruneExpiredAdminSessions();
   const token = crypto.randomBytes(32).toString('hex');
   const session = {
     token,
@@ -220,12 +277,12 @@ adminRouter.post('/auth/setup', async (req: Request, res: Response) => {
     createdAt: new Date().toISOString(),
     expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     ip: getClientIp(req),
-    userAgent: req.headers['user-agent'] || '',
+    userAgent: String(req.headers['user-agent'] || '').slice(0, 200),
   };
   store.adminSessions.push(session);
 
   db.addAuditLog(
-    email,
+    superAdmin.email,
     'superadmin',
     'ADMIN_INITIAL_SETUP_COMPLETED',
     'AUTH',
@@ -248,154 +305,184 @@ adminRouter.post('/auth/setup', async (req: Request, res: Response) => {
   });
 });
 
-// 20-Digit Admin Secret Code specified by administrator
-const ADMIN_SECRET_CODE = '95872214678769441578';
-
 interface Pending2FASession {
   userId: string;
   email: string;
   createdAt: number;
   expiresAt: number;
+  attempts: number;
   otp?: string;
   otpExpiresAt?: number;
 }
 const pending2faMap = new Map<string, Pending2FASession>();
 
-// Password reset tracking map
 interface PasswordResetSession {
   email: string;
   otp: string;
   expiresAt: number;
+  attempts: number;
 }
 const passwordResetMap = new Map<string, PasswordResetSession>();
 
-// Admin Login Step 1: Password Verification with Rate Limiting
+function pruneAuthMaps() {
+  const now = Date.now();
+  for (const [k, s] of pending2faMap.entries()) {
+    if (s.expiresAt <= now) pending2faMap.delete(k);
+  }
+  for (const [k, s] of passwordResetMap.entries()) {
+    if (s.expiresAt <= now) passwordResetMap.delete(k);
+  }
+}
+
+// Admin Login Step 1: Password Verification with Uniform Rate Limiting
 adminRouter.post('/auth/login', async (req: Request, res: Response) => {
   const ip = getClientIp(req);
   const now = Date.now();
+  pruneAuthMaps();
 
-  const { email, password } = req.body;
-  if (!email || !password) {
+  const rl = loginRateLimitMap.get(ip);
+  if (rl && rl.blockedUntil && rl.blockedUntil > now) {
+    const remainingSec = Math.ceil((rl.blockedUntil - now) / 1000);
+    return res.status(429).json({
+      error: `Too many failed login attempts. IP temporarily locked. Please try again in ${remainingSec} seconds.`,
+    });
+  }
+
+  const { email, password } = req.body || {};
+  if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
     return res.status(400).json({ error: 'Email and password are required.' });
   }
 
   const cleanEmail = email.toLowerCase().trim();
-  const cleanPassword = String(password).trim();
-
-  // If superadmin is logging in with the designated admin credentials, bypass rate limiter lock
-  const isSuperAdminCredential = cleanEmail === 'charanjaydeep712@gmail.com' && cleanPassword === 'charanjaydeep712@gmail.comadmin';
-  
-  if (!isSuperAdminCredential) {
-    // Check rate limit
-    const rl = loginRateLimitMap.get(ip);
-    if (rl && rl.blockedUntil && rl.blockedUntil > now) {
-      const remainingSec = Math.ceil((rl.blockedUntil - now) / 1000);
-      return res.status(429).json({
-        error: `Too many failed login attempts. IP temporarily locked. Please try again in ${remainingSec} seconds.`,
-      });
-    }
-  }
+  const cleanPassword = password;
 
   const store = db.getData();
-  let user = store.adminUsers.find((u) => u.email.toLowerCase() === cleanEmail);
+  const user = store.adminUsers.find((u) => u.email.toLowerCase() === cleanEmail);
 
   if (!user) {
-    // If user is superadmin email, ensure record exists
-    if (cleanEmail === 'charanjaydeep712@gmail.com') {
-      const defaultHash = await bcrypt.hash('charanjaydeep712@gmail.comadmin', 12);
-      user = {
-        id: 'usr-superadmin-01',
-        email: 'charanjaydeep712@gmail.com',
-        fullName: 'Super Administrator',
-        role: 'superadmin',
-        passwordHash: defaultHash,
-        isInitialSetupPending: false,
-        createdAt: new Date().toISOString(),
-        failedLoginAttempts: 0,
-      };
-      store.adminUsers.push(user);
-      db.save();
-    } else {
-      const current = loginRateLimitMap.get(ip) || { attempts: 0 };
-      current.attempts += 1;
-      if (current.attempts >= 5) {
-        current.blockedUntil = now + 15 * 60 * 1000;
-      }
-      loginRateLimitMap.set(ip, current);
-      return res.status(401).json({ error: 'Invalid credentials or unauthorized user account.' });
-    }
+    recordFailedLoginAttempt(ip, now);
+    return res.status(401).json({ error: 'Invalid credentials or unauthorized user account.' });
   }
 
-  // Check password: match either direct superadmin password OR bcrypt hash
-  const isDirectSuperAdminPassword = cleanEmail === 'charanjaydeep712@gmail.com' && cleanPassword === 'charanjaydeep712@gmail.comadmin';
-  let isMatch = false;
+  if (user.isInitialSetupPending && !user.passwordHash && !process.env.ADMIN_INITIAL_PASSWORD) {
+    return res.status(401).json({
+      error: 'Administrator password setup has not been completed yet.',
+      setupPending: true,
+    });
+  }
 
-  if (isDirectSuperAdminPassword) {
-    isMatch = true;
-    // Ensure hash is updated in store
-    if (!user.passwordHash || !(await bcrypt.compare(cleanPassword, user.passwordHash))) {
-      user.passwordHash = await bcrypt.hash('charanjaydeep712@gmail.comadmin', 12);
-      user.isInitialSetupPending = false;
-      db.save();
-    }
-  } else if (user.passwordHash) {
+  let isMatch = false;
+  if (user.passwordHash) {
     isMatch = await bcrypt.compare(cleanPassword, user.passwordHash);
   }
 
-  if (!isMatch) {
-    const current = loginRateLimitMap.get(ip) || { attempts: 0 };
-    current.attempts += 1;
-    if (current.attempts >= 5) {
-      current.blockedUntil = now + 15 * 60 * 1000;
+  // Optional environment passcode override for configured superadmin
+  const envPass = process.env.ADMIN_INITIAL_PASSWORD;
+  if (!isMatch && user.role === 'superadmin' && envPass && envPass.trim().length >= 8) {
+    if (timingSafeSecretCompare(cleanPassword, envPass.trim())) {
+      isMatch = true;
+      user.passwordHash = await bcrypt.hash(cleanPassword, 12);
+      user.isInitialSetupPending = false;
+      db.save();
     }
-    loginRateLimitMap.set(ip, current);
+  }
 
+  if (!isMatch) {
+    recordFailedLoginAttempt(ip, now);
     db.addAuditLog(
-      email,
+      cleanEmail,
       user.role,
       'LOGIN_FAILED',
       'AUTH',
       { reason: 'Incorrect password' },
       ip
     );
-
     return res.status(401).json({ error: 'Invalid credentials. Password verification failed.' });
   }
 
-  // Clear failed rate-limiting upon successful password entry
   loginRateLimitMap.delete(ip);
+  pruneExpiredAdminSessions();
 
-  // Password verified! Now require Step 2: Admin Secret Code or Email OTP
-  const tempToken = crypto.randomBytes(32).toString('hex');
-  pending2faMap.set(tempToken, {
+  // Enforce Step 2 when ADMIN_SECRET_CODE or mail transport is configured
+  if (isSecondFactorEnabled()) {
+    const tempToken = crypto.randomBytes(32).toString('hex');
+    if (pending2faMap.size >= 1000) {
+      const firstKey = pending2faMap.keys().next().value;
+      if (firstKey !== undefined) pending2faMap.delete(firstKey);
+    }
+    pending2faMap.set(tempToken, {
+      userId: user.id,
+      email: user.email,
+      createdAt: now,
+      expiresAt: now + 10 * 60 * 1000,
+      attempts: 0,
+    });
+
+    db.addAuditLog(
+      user.email,
+      user.role,
+      'LOGIN_STEP1_VERIFIED',
+      'AUTH',
+      { message: 'Password verified. 2FA verification initiated.' },
+      ip
+    );
+
+    return res.json({
+      success: true,
+      require2FA: true,
+      tempToken,
+      email: user.email,
+      message: 'Password verified. Enter your configured Admin Secret Key or OTP.',
+    });
+  }
+
+  // Direct session issue when optional 2FA environment config is not enabled
+  const token = crypto.randomBytes(32).toString('hex');
+  store.adminSessions.push({
+    token,
     userId: user.id,
-    email: user.email,
-    createdAt: now,
-    expiresAt: now + 10 * 60 * 1000, // 10 minutes valid
+    createdAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    ip,
+    userAgent: String(req.headers['user-agent'] || '').slice(0, 200),
   });
+  user.lastLoginAt = new Date().toISOString();
 
   db.addAuditLog(
-    email,
+    user.email,
     user.role,
-    'LOGIN_STEP1_VERIFIED',
+    'LOGIN_SUCCESSFUL',
     'AUTH',
-    { message: 'Password verified. 2FA Secret Key / OTP prompt initiated.' },
+    { userAgent: String(req.headers['user-agent'] || '').slice(0, 120) },
     ip
   );
+  db.save();
 
   res.json({
     success: true,
-    require2FA: true,
-    tempToken,
-    email: user.email,
-    message: 'Password verified. Enter your 20-digit Admin Secret Code or request an Email OTP.',
+    token,
+    user: {
+      id: user.id,
+      email: user.email,
+      fullName: user.fullName,
+      role: user.role,
+      lastLoginAt: user.lastLoginAt,
+    },
   });
 });
 
-// Admin Login Step 2a: Dispatch OTP to registered email
+// Admin Login Step 2a: Dispatch OTP (CSPRNG, rate-limited, no OTP leakage in logs or HTTP response)
 adminRouter.post('/auth/send-otp', (req: Request, res: Response) => {
-  const { tempToken } = req.body;
-  if (!tempToken) {
+  const ip = getClientIp(req);
+  const rate = otpRequestLimiter.check(`send-otp:${ip}`);
+  if (!rate.allowed) {
+    return res.status(429).json({
+      error: `Too many OTP requests. Please wait ${rate.retryAfterSec}s before trying again.`,
+    });
+  }
+
+  const { tempToken } = req.body || {};
+  if (typeof tempToken !== 'string' || !tempToken) {
     return res.status(400).json({ error: 'Authentication temporary token is required.' });
   }
 
@@ -404,12 +491,11 @@ adminRouter.post('/auth/send-otp', (req: Request, res: Response) => {
     return res.status(401).json({ error: 'Authentication session expired. Please enter password again.' });
   }
 
-  // Generate 6-digit numeric OTP
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  const otp = crypto.randomInt(100000, 1000000).toString();
   session.otp = otp;
   session.otpExpiresAt = Date.now() + 10 * 60 * 1000;
+  session.attempts = 0;
 
-  const ip = getClientIp(req);
   db.addAuditLog(
     session.email,
     'superadmin',
@@ -420,23 +506,27 @@ adminRouter.post('/auth/send-otp', (req: Request, res: Response) => {
   );
   db.save();
 
-  console.log(`[BioScience Hub 2FA] OTP for ${session.email}: ${otp}`);
-
   res.json({
     success: true,
-    message: `A 6-digit security OTP has been sent to your registered email (${session.email}).`,
+    message: `A 6-digit security OTP has been processed for ${session.email}. Use your configured mail delivery or Admin Secret Key.`,
     email: session.email,
-    debugOtp: otp, // Provides immediate copy/paste fallback in web environment
   });
 });
 
 // Admin Login Step 2b: Verify Admin Secret Code OR Email OTP
 adminRouter.post('/auth/verify-2fa', async (req: Request, res: Response) => {
   const ip = getClientIp(req);
-  const now = Date.now();
-  const { tempToken, code } = req.body;
+  const rate = verify2faLimiter.check(`verify-2fa:${ip}`);
+  if (!rate.allowed) {
+    return res.status(429).json({
+      error: `Too many verification attempts. Please wait ${rate.retryAfterSec}s before retrying.`,
+    });
+  }
 
-  if (!tempToken || !code) {
+  const now = Date.now();
+  const { tempToken, code } = req.body || {};
+
+  if (typeof tempToken !== 'string' || !tempToken || !code) {
     return res.status(400).json({ error: 'Both authentication token and security code are required.' });
   }
 
@@ -446,20 +536,30 @@ adminRouter.post('/auth/verify-2fa', async (req: Request, res: Response) => {
   }
 
   const cleanedCode = String(code).trim();
-
-  // Code can either be the fixed 20-digit secret code (95872214678769441578) OR active 6-digit OTP
-  const isSecretCodeMatch = cleanedCode === ADMIN_SECRET_CODE;
-  const isOtpMatch = session.otp && cleanedCode === session.otp && session.otpExpiresAt && session.otpExpiresAt > now;
+  const isSecretCodeMatch = verifyConfiguredSecretCode(cleanedCode);
+  const isOtpMatch = Boolean(
+    session.otp &&
+      session.otpExpiresAt &&
+      session.otpExpiresAt > now &&
+      timingSafeSecretCompare(cleanedCode, session.otp)
+  );
 
   if (!isSecretCodeMatch && !isOtpMatch) {
+    session.attempts += 1;
+    if (session.attempts >= 5) {
+      pending2faMap.delete(tempToken);
+      return res.status(429).json({
+        error: 'Too many invalid verification attempts. Please log in again.',
+      });
+    }
     return res.status(401).json({
-      error: 'Invalid security code or OTP. Please enter the valid Admin Secret Key or click "Send OTP to Email".',
+      error: 'Invalid security code or OTP. Please verify and try again.',
     });
   }
 
-  // Successful 2FA verification!
   pending2faMap.delete(tempToken);
   loginRateLimitMap.delete(ip);
+  pruneExpiredAdminSessions();
 
   const store = db.getData();
   const user = store.adminUsers.find((u) => u.id === session.userId);
@@ -467,17 +567,15 @@ adminRouter.post('/auth/verify-2fa', async (req: Request, res: Response) => {
     return res.status(401).json({ error: 'Admin account not found.' });
   }
 
-  // Generate permanent admin session
   const token = crypto.randomBytes(32).toString('hex');
-  const adminSession = {
+  store.adminSessions.push({
     token,
     userId: user.id,
     createdAt: new Date().toISOString(),
     expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     ip,
-    userAgent: req.headers['user-agent'] || '',
-  };
-  store.adminSessions.push(adminSession);
+    userAgent: String(req.headers['user-agent'] || '').slice(0, 200),
+  });
   user.lastLoginAt = new Date().toISOString();
 
   db.addAuditLog(
@@ -487,7 +585,7 @@ adminRouter.post('/auth/verify-2fa', async (req: Request, res: Response) => {
     'AUTH',
     {
       verificationType: isSecretCodeMatch ? 'SECRET_CODE_VERIFIED' : 'EMAIL_OTP_VERIFIED',
-      userAgent: req.headers['user-agent'],
+      userAgent: String(req.headers['user-agent'] || '').slice(0, 120),
     },
     ip
   );
@@ -506,93 +604,111 @@ adminRouter.post('/auth/verify-2fa', async (req: Request, res: Response) => {
   });
 });
 
-// Admin Forgot Password - Request 6-digit OTP
+// Admin Forgot Password - Request 6-digit OTP (non-enumerating, rate-limited, no OTP disclosure)
 adminRouter.post('/auth/forgot-password', (req: Request, res: Response) => {
-  const { email } = req.body;
-  if (!email) {
+  const ip = getClientIp(req);
+  const rate = otpRequestLimiter.check(`forgot:${ip}`);
+  if (!rate.allowed) {
+    return res.status(429).json({
+      error: `Too many password reset requests. Please wait ${rate.retryAfterSec}s.`,
+    });
+  }
+
+  const { email } = req.body || {};
+  if (typeof email !== 'string' || !email.trim()) {
     return res.status(400).json({ error: 'Administrator email is required.' });
   }
 
-  const cleanEmail = String(email).toLowerCase().trim();
+  const cleanEmail = email.toLowerCase().trim();
   const store = db.getData();
   const user = store.adminUsers.find((u) => u.email.toLowerCase() === cleanEmail);
 
-  if (!user) {
-    return res.status(404).json({ error: 'No administrator account found with this email address.' });
+  if (user) {
+    const otp = crypto.randomInt(100000, 1000000).toString();
+    if (passwordResetMap.size >= 1000) {
+      const firstKey = passwordResetMap.keys().next().value;
+      if (firstKey !== undefined) passwordResetMap.delete(firstKey);
+    }
+    passwordResetMap.set(cleanEmail, {
+      email: cleanEmail,
+      otp,
+      expiresAt: Date.now() + 15 * 60 * 1000,
+      attempts: 0,
+    });
+
+    db.addAuditLog(
+      cleanEmail,
+      user.role,
+      'PASSWORD_RESET_REQUESTED',
+      'AUTH',
+      { email: cleanEmail, expiryMinutes: 15 },
+      ip
+    );
+    db.save();
   }
-
-  // Generate 6-digit numeric OTP
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
-  const expiresAt = Date.now() + 15 * 60 * 1000; // 15 mins
-
-  passwordResetMap.set(cleanEmail, {
-    email: cleanEmail,
-    otp,
-    expiresAt,
-  });
-
-  const ip = getClientIp(req);
-  db.addAuditLog(
-    cleanEmail,
-    user.role,
-    'PASSWORD_RESET_REQUESTED',
-    'AUTH',
-    { email: cleanEmail, expiryMinutes: 15 },
-    ip
-  );
-  db.save();
-
-  console.log(`[BioScience Hub Password Reset] OTP for ${cleanEmail}: ${otp}`);
 
   res.json({
     success: true,
-    message: `Password reset verification code has been dispatched to ${cleanEmail}.`,
+    message: 'If an administrator account matches that email, password recovery instructions have been queued.',
     email: cleanEmail,
-    debugOtp: otp, // immediate web preview convenience
   });
 });
 
-// Admin Reset Password - Verify OTP or Admin Secret Code and update password
+// Admin Reset Password - Verify OTP or configured Admin Secret Code and revoke existing sessions
 adminRouter.post('/auth/reset-password', async (req: Request, res: Response) => {
-  const { email, code, newPassword } = req.body;
+  const ip = getClientIp(req);
+  const rate = verify2faLimiter.check(`reset-pwd:${ip}`);
+  if (!rate.allowed) {
+    return res.status(429).json({
+      error: `Too many password reset attempts. Please wait ${rate.retryAfterSec}s.`,
+    });
+  }
 
-  if (!email || !code || !newPassword) {
+  const { email, code, newPassword } = req.body || {};
+
+  if (typeof email !== 'string' || !email.trim() || !code || typeof newPassword !== 'string') {
     return res.status(400).json({ error: 'Email, verification code, and new password are required.' });
   }
 
-  if (String(newPassword).length < 6) {
-    return res.status(400).json({ error: 'New password must be at least 6 characters.' });
+  if (newPassword.length < 8) {
+    return res.status(400).json({ error: 'New password must be at least 8 characters.' });
   }
 
-  const cleanEmail = String(email).toLowerCase().trim();
+  const cleanEmail = email.toLowerCase().trim();
   const cleanCode = String(code).trim();
   const store = db.getData();
   const user = store.adminUsers.find((u) => u.email.toLowerCase() === cleanEmail);
 
   if (!user) {
-    return res.status(404).json({ error: 'Administrator account not found.' });
+    return res.status(401).json({ error: 'Invalid or expired reset verification code.' });
   }
 
-  // Code can either be the active reset OTP OR the fixed 20-digit Admin Secret Code (95872214678769441578)
   const session = passwordResetMap.get(cleanEmail);
   const now = Date.now();
-  const isOtpMatch = session && session.otp === cleanCode && session.expiresAt > now;
-  const isSecretCodeMatch = cleanCode === ADMIN_SECRET_CODE;
+  const isOtpMatch = Boolean(
+    session && session.expiresAt > now && timingSafeSecretCompare(cleanCode, session.otp)
+  );
+  const isSecretCodeMatch = verifyConfiguredSecretCode(cleanCode);
 
   if (!isOtpMatch && !isSecretCodeMatch) {
+    if (session) {
+      session.attempts += 1;
+      if (session.attempts >= 5) {
+        passwordResetMap.delete(cleanEmail);
+      }
+    }
     return res.status(401).json({
-      error: 'Invalid or expired reset code. Please use the 6-digit OTP sent to your email or your 20-digit Admin Secret Code.',
+      error: 'Invalid or expired reset verification code.',
     });
   }
 
-  // Update password hash
-  const hash = await bcrypt.hash(newPassword, 12);
-  user.passwordHash = hash;
+  user.passwordHash = await bcrypt.hash(newPassword, 12);
   user.isInitialSetupPending = false;
   user.failedLoginAttempts = 0;
   passwordResetMap.delete(cleanEmail);
 
-  const ip = getClientIp(req);
+  // Revoke all active sessions for this user on password reset
+  store.adminSessions = store.adminSessions.filter((s) => s.userId !== user.id);
   loginRateLimitMap.delete(ip);
 
   db.addAuditLog(
@@ -626,7 +742,7 @@ adminRouter.get('/auth/me', requireAdminAuth, (req: AuthenticatedRequest, res: R
 // Admin Logout
 adminRouter.post('/auth/logout', requireAdminAuth, (req: AuthenticatedRequest, res: Response) => {
   const authHeader = req.headers.authorization;
-  const token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : (req.headers['x-admin-token'] as string);
+  const token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7).trim() : (req.headers['x-admin-token'] as string);
 
   const store = db.getData();
   store.adminSessions = store.adminSessions.filter((s) => s.token !== token);
@@ -644,10 +760,10 @@ adminRouter.post('/auth/logout', requireAdminAuth, (req: AuthenticatedRequest, r
   res.json({ success: true, message: 'Logged out successfully.' });
 });
 
-// Change Password
+// Change Password (revokes other active sessions for this user)
 adminRouter.post('/auth/change-password', requireAdminAuth, async (req: AuthenticatedRequest, res: Response) => {
-  const { currentPassword, newPassword } = req.body;
-  if (!currentPassword || !newPassword || newPassword.length < 8) {
+  const { currentPassword, newPassword } = req.body || {};
+  if (typeof currentPassword !== 'string' || typeof newPassword !== 'string' || newPassword.length < 8) {
     return res.status(400).json({ error: 'New password must be at least 8 characters.' });
   }
 
@@ -657,7 +773,19 @@ adminRouter.post('/auth/change-password', requireAdminAuth, async (req: Authenti
     return res.status(400).json({ error: 'Current password verification failed.' });
   }
 
+  const authHeader = req.headers.authorization;
+  const currentToken = authHeader?.startsWith('Bearer ')
+    ? authHeader.substring(7).trim()
+    : typeof req.headers['x-admin-token'] === 'string'
+    ? req.headers['x-admin-token'].trim()
+    : '';
+
+  const store = db.getData();
   user.passwordHash = await bcrypt.hash(newPassword, 12);
+  store.adminSessions = store.adminSessions.filter(
+    (s) => s.userId !== user.id || s.token === currentToken
+  );
+
   db.addAuditLog(
     user.email,
     user.role,
@@ -686,22 +814,34 @@ adminRouter.get('/auth/users', requireAdminAuth, requireRoles(['superadmin']), (
 });
 
 adminRouter.post('/auth/users', requireAdminAuth, requireRoles(['superadmin']), async (req: AuthenticatedRequest, res: Response) => {
-  const { email, fullName, role, password } = req.body;
-  if (!email || !fullName || !role || !password) {
+  const { email, fullName, role, password } = req.body || {};
+  if (typeof email !== 'string' || typeof fullName !== 'string' || typeof role !== 'string' || typeof password !== 'string') {
     return res.status(400).json({ error: 'All fields (email, fullName, role, password) are required.' });
   }
 
+  const cleanEmail = email.toLowerCase().trim();
+  const cleanName = fullName.trim().slice(0, 80);
+  if (!EMAIL_REGEX.test(cleanEmail)) {
+    return res.status(400).json({ error: 'Valid administrator email is required.' });
+  }
+  if (!VALID_ROLES.includes(role as AdminRole)) {
+    return res.status(400).json({ error: 'Invalid role. Must be one of: superadmin, editor, reviewer, viewer.' });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+  }
+
   const store = db.getData();
-  if (store.adminUsers.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+  if (store.adminUsers.some((u) => u.email.toLowerCase() === cleanEmail)) {
     return res.status(400).json({ error: 'An administrator with this email already exists.' });
   }
 
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = await bcrypt.hash(password, 12);
   const newUser: AdminUser = {
     id: 'usr-' + Date.now(),
-    email,
-    fullName,
-    role,
+    email: cleanEmail,
+    fullName: cleanName || cleanEmail.split('@')[0],
+    role: role as AdminRole,
     passwordHash,
     isInitialSetupPending: false,
     createdAt: new Date().toISOString(),
@@ -714,7 +854,7 @@ adminRouter.post('/auth/users', requireAdminAuth, requireRoles(['superadmin']), 
     req.adminUser!.role,
     'ADMIN_USER_CREATED',
     'USERS',
-    { createdUser: email, role }
+    { createdUser: cleanEmail, role: newUser.role }
   );
   db.save();
 
@@ -730,8 +870,8 @@ adminRouter.delete('/auth/users/:id', requireAdminAuth, requireRoles(['superadmi
     return res.status(404).json({ error: 'User not found' });
   }
 
-  if (target.email === 'charanjaydeep712@gmail.com') {
-    return res.status(400).json({ error: 'The primary Super Administrator account cannot be removed.' });
+  if (target.id === 'usr-superadmin-01' || target.id === req.adminUser!.id) {
+    return res.status(400).json({ error: 'The primary Super Administrator or active account cannot be removed.' });
   }
 
   store.adminUsers = store.adminUsers.filter((u) => u.id !== id);
@@ -782,10 +922,24 @@ adminRouter.post('/maintenance', requireAdminAuth, requireRoles(['superadmin', '
   if (personal_message_hi) m.personal_message_hi = personal_message_hi;
   if (expected_reopening_iso) m.expected_reopening_iso = expected_reopening_iso;
   if (timezone) m.timezone = timezone;
-  if (req.body.mini_games) {
+  if (req.body?.mini_games && typeof req.body.mini_games === 'object') {
+    const safeMini = pickAllowedFields<{
+      memory_match: boolean;
+      number_puzzle: boolean;
+      quick_math: boolean;
+      word_scramble: boolean;
+    }>(req.body.mini_games, ['memory_match', 'number_puzzle', 'quick_math', 'word_scramble']);
+    const currentMini = m.mini_games || {
+      memory_match: true,
+      number_puzzle: true,
+      quick_math: true,
+      word_scramble: true,
+    };
     m.mini_games = {
-      ...(m.mini_games || { memory_match: true, number_puzzle: true, quick_math: true, word_scramble: true }),
-      ...req.body.mini_games,
+      memory_match: typeof safeMini.memory_match === 'boolean' ? safeMini.memory_match : currentMini.memory_match,
+      number_puzzle: typeof safeMini.number_puzzle === 'boolean' ? safeMini.number_puzzle : currentMini.number_puzzle,
+      quick_math: typeof safeMini.quick_math === 'boolean' ? safeMini.quick_math : currentMini.quick_math,
+      word_scramble: typeof safeMini.word_scramble === 'boolean' ? safeMini.word_scramble : currentMini.word_scramble,
     };
   }
 
@@ -931,24 +1085,29 @@ adminRouter.get('/cms/articles', requireAdminAuth, (req: Request, res: Response)
 });
 
 adminRouter.post('/cms/articles', requireAdminAuth, requireRoles(['superadmin', 'editor']), (req: AuthenticatedRequest, res: Response) => {
-  const { title, subjectSlug, topicSlug, summary, content, status, sourceUrl } = req.body;
+  const { title, subjectSlug, topicSlug, summary, content, status, sourceUrl } = req.body || {};
   if (!title || !subjectSlug || !content) {
     return res.status(400).json({ error: 'Title, subject, and content are required.' });
   }
 
-  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  const cleanSourceUrl = sourceUrl ? sanitizeSafeHttpUrl(sourceUrl) : undefined;
+  if (sourceUrl && !cleanSourceUrl) {
+    return res.status(400).json({ error: 'Source URL must be a valid HTTP or HTTPS URL.' });
+  }
+
+  const slug = String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   const store = db.getData();
 
   const newArticle = {
     id: 'art-' + Date.now(),
     slug,
-    title,
-    subjectSlug,
-    topicSlug,
-    summary: summary || '',
-    content,
-    status: status || 'draft',
-    sourceUrl,
+    title: String(title).trim(),
+    subjectSlug: String(subjectSlug).trim(),
+    topicSlug: topicSlug ? String(topicSlug).trim() : undefined,
+    summary: summary ? String(summary) : '',
+    content: String(content),
+    status: (['draft', 'under_review', 'approved', 'published', 'archived'].includes(status) ? status : 'draft') as 'draft' | 'under_review' | 'approved' | 'published' | 'archived',
+    sourceUrl: cleanSourceUrl || undefined,
     verifiedBy: req.adminUser!.email,
     lastVerifiedDate: new Date().toISOString().split('T')[0],
     nextReviewDate: new Date(Date.now() + 180 * 24 * 3600 * 1000).toISOString().split('T')[0],
@@ -960,13 +1119,13 @@ adminRouter.post('/cms/articles', requireAdminAuth, requireRoles(['superadmin', 
         timestamp: new Date().toISOString(),
         editedBy: req.adminUser!.email,
         changeNote: 'Initial article creation',
-        contentSnapshot: content,
+        contentSnapshot: String(content),
       },
     ],
   };
 
   store.articles.unshift(newArticle);
-  db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'ARTICLE_CREATED', 'ARTICLES', { title, slug });
+  db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'ARTICLE_CREATED', 'ARTICLES', { title: newArticle.title, slug });
   db.save();
 
   res.json({ success: true, article: newArticle });
@@ -974,25 +1133,36 @@ adminRouter.post('/cms/articles', requireAdminAuth, requireRoles(['superadmin', 
 
 adminRouter.put('/cms/articles/:id', requireAdminAuth, requireRoles(['superadmin', 'editor', 'reviewer']), (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  const { title, summary, content, status, sourceUrl, changeNote } = req.body;
+  const { title, summary, content, status, sourceUrl, changeNote } = req.body || {};
 
   const store = db.getData();
   const article = store.articles.find((a) => a.id === id);
   if (!article) return res.status(404).json({ error: 'Article not found' });
 
-  if (title) article.title = title;
-  if (summary !== undefined) article.summary = summary;
-  if (sourceUrl !== undefined) article.sourceUrl = sourceUrl;
-  if (status) article.status = status;
+  if (sourceUrl !== undefined && sourceUrl !== '') {
+    const cleanSource = sanitizeSafeHttpUrl(sourceUrl);
+    if (!cleanSource) {
+      return res.status(400).json({ error: 'Source URL must be a valid HTTP or HTTPS URL.' });
+    }
+    article.sourceUrl = cleanSource;
+  } else if (sourceUrl === '') {
+    article.sourceUrl = undefined;
+  }
+
+  if (title) article.title = String(title).trim();
+  if (summary !== undefined) article.summary = String(summary);
+  if (status && ['draft', 'under_review', 'approved', 'published', 'archived'].includes(status)) {
+    article.status = status;
+  }
 
   if (content && content !== article.content) {
     article.revisions.unshift({
       timestamp: new Date().toISOString(),
       editedBy: req.adminUser!.email,
-      changeNote: changeNote || 'Content revision',
+      changeNote: changeNote ? String(changeNote).slice(0, 200) : 'Content revision',
       contentSnapshot: article.content,
     });
-    article.content = content;
+    article.content = String(content);
   }
 
   article.updatedAt = new Date().toISOString();
@@ -1054,30 +1224,40 @@ adminRouter.post('/cms/opportunities', requireAdminAuth, requireRoles(['superadm
     sourceUrl,
     verificationStatus,
     publicationStatus,
-  } = req.body;
+  } = req.body || {};
 
   if (!title || !organization || !deadline || !officialNotificationUrl) {
     return res.status(400).json({ error: 'Title, organization, deadline, and official URL are required.' });
+  }
+
+  const safeOfficialUrl = sanitizeSafeHttpUrl(officialNotificationUrl);
+  if (!safeOfficialUrl) {
+    return res.status(400).json({ error: 'Official notification URL must be a valid HTTP or HTTPS URL.' });
+  }
+  const safeAppUrl = applicationUrl ? sanitizeSafeHttpUrl(applicationUrl) : safeOfficialUrl;
+  const safeSourceUrl = sourceUrl ? sanitizeSafeHttpUrl(sourceUrl) : safeOfficialUrl;
+  if (!safeAppUrl || !safeSourceUrl) {
+    return res.status(400).json({ error: 'Application and source URLs must use HTTP or HTTPS.' });
   }
 
   const store = db.getData();
   const newOpp = {
     id: 'opp-' + Date.now(),
     type: type || 'job',
-    title,
-    organization,
-    description: description || '',
-    eligibility: eligibility || '',
-    qualification: qualification || '',
-    location: location || 'All India',
-    stipendOrSalary,
+    title: String(title).trim(),
+    organization: String(organization).trim(),
+    description: description ? String(description) : '',
+    eligibility: eligibility ? String(eligibility) : '',
+    qualification: qualification ? String(qualification) : '',
+    location: location ? String(location) : 'All India',
+    stipendOrSalary: stipendOrSalary ? String(stipendOrSalary) : undefined,
     openingDate: openingDate || new Date().toISOString().split('T')[0],
-    deadline,
-    officialNotificationUrl,
-    applicationUrl: applicationUrl || officialNotificationUrl,
-    sourceUrl: sourceUrl || officialNotificationUrl,
-    verificationStatus: verificationStatus || 'verified',
-    publicationStatus: publicationStatus || 'published',
+    deadline: String(deadline),
+    officialNotificationUrl: safeOfficialUrl,
+    applicationUrl: safeAppUrl,
+    sourceUrl: safeSourceUrl,
+    verificationStatus: ['verified', 'unverified', 'pending_review'].includes(verificationStatus) ? verificationStatus : 'verified',
+    publicationStatus: ['published', 'draft', 'archived'].includes(publicationStatus) ? publicationStatus : 'published',
     lastVerifiedDate: new Date().toISOString().split('T')[0],
     nextReviewDate: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString().split('T')[0],
     verifiedBy: req.adminUser!.email,
@@ -1086,7 +1266,7 @@ adminRouter.post('/cms/opportunities', requireAdminAuth, requireRoles(['superadm
   };
 
   store.opportunities.unshift(newOpp);
-  db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'OPPORTUNITY_CREATED', 'OPPORTUNITIES', { title, organization });
+  db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'OPPORTUNITY_CREATED', 'OPPORTUNITIES', { title: newOpp.title, organization: newOpp.organization });
   db.save();
 
   deadlineMonitorEngine.syncDeadlinePopups({ windowDays: 45, useAiCopy: false, actorEmail: req.adminUser!.email }).catch(() => {});
@@ -1100,9 +1280,41 @@ adminRouter.put('/cms/opportunities/:id', requireAdminAuth, requireRoles(['super
   const opp = store.opportunities.find((o) => o.id === id);
   if (!opp) return res.status(404).json({ error: 'Opportunity not found' });
 
-  Object.assign(opp, req.body, { updatedAt: new Date().toISOString() });
-  opp.verifiedBy = req.adminUser!.email;
-  opp.lastVerifiedDate = new Date().toISOString().split('T')[0];
+  const allowedOppKeys = [
+    'type',
+    'title',
+    'organization',
+    'description',
+    'eligibility',
+    'qualification',
+    'location',
+    'stipendOrSalary',
+    'openingDate',
+    'deadline',
+    'officialNotificationUrl',
+    'applicationUrl',
+    'sourceUrl',
+    'verificationStatus',
+    'publicationStatus',
+  ] as const;
+
+  const updates = pickAllowedFields<Record<string, any>>(req.body, allowedOppKeys);
+
+  for (const urlKey of ['officialNotificationUrl', 'applicationUrl', 'sourceUrl'] as const) {
+    if (updates[urlKey] !== undefined) {
+      const safeUrl = sanitizeSafeHttpUrl(updates[urlKey]);
+      if (!safeUrl) {
+        return res.status(400).json({ error: `${urlKey} must be a valid HTTP or HTTPS URL.` });
+      }
+      updates[urlKey] = safeUrl;
+    }
+  }
+
+  Object.assign(opp, updates, {
+    updatedAt: new Date().toISOString(),
+    verifiedBy: req.adminUser!.email,
+    lastVerifiedDate: new Date().toISOString().split('T')[0],
+  });
 
   db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'OPPORTUNITY_UPDATED', 'OPPORTUNITIES', { id, title: opp.title });
   db.save();
@@ -1185,21 +1397,38 @@ adminRouter.post('/cms/media', requireAdminAuth, requireRoles(['superadmin', 'ed
     return res.status(400).json({ error: 'No file uploaded.' });
   }
 
-  const { category, description, subjectSlug } = req.body;
+  const ext = path.extname(req.file.originalname).toLowerCase();
+  const isValidContent = validateUploadedFileMagicBytes(req.file.path, req.file.mimetype, ext);
+  if (!isValidContent) {
+    try {
+      if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+    } catch {}
+    return res.status(400).json({
+      error: 'Uploaded file failed content signature verification and was rejected.',
+    });
+  }
+
+  const { category, description, subjectSlug } = req.body || {};
   const store = db.getData();
 
-  const fileItem = {
+  const validCategories: MediaFile['category'][] = ['images', 'documents', 'exam_bulletins', 'syllabus', 'other'];
+  const resolvedCategory: MediaFile['category'] =
+    typeof category === 'string' && validCategories.includes(category as MediaFile['category'])
+      ? (category as MediaFile['category'])
+      : 'documents';
+
+  const fileItem: MediaFile = {
     id: 'med-' + Date.now(),
     originalName: req.file.originalname,
     fileName: req.file.filename,
     mimeType: req.file.mimetype,
     size: req.file.size,
-    category: category || 'documents',
-    subjectSlug: subjectSlug || undefined,
+    category: resolvedCategory,
+    subjectSlug: subjectSlug ? String(subjectSlug).slice(0, 80) : undefined,
     uploadedAt: new Date().toISOString(),
     uploadedBy: req.adminUser!.email,
     url: `/api/admin/media-file/${req.file.filename}`,
-    description: description || '',
+    description: description ? String(description).slice(0, 500) : '',
   };
 
   store.mediaFiles.unshift(fileItem);
@@ -1218,12 +1447,12 @@ adminRouter.delete('/cms/media/:id', requireAdminAuth, requireRoles(['superadmin
   const item = store.mediaFiles[idx];
   store.mediaFiles.splice(idx, 1);
 
-  // Attempt to delete physical file
   try {
-    const p = path.resolve(UPLOADS_DIR, item.fileName);
-    import('fs').then((fs) => {
-      if (fs.existsSync(p)) fs.unlinkSync(p);
-    });
+    const safeName = path.basename(item.fileName);
+    const p = path.resolve(UPLOADS_DIR, safeName);
+    if (p.startsWith(UPLOADS_DIR + path.sep) && fs.existsSync(p)) {
+      fs.unlinkSync(p);
+    }
   } catch (e) {
     console.error('Failed to unlink file:', e);
   }
@@ -1234,11 +1463,23 @@ adminRouter.delete('/cms/media/:id', requireAdminAuth, requireRoles(['superadmin
   res.json({ success: true, message: 'Media file removed.' });
 });
 
-// Serve uploaded files safely (inline or attachment)
+// Serve uploaded files safely with strict directory confinement and sandbox headers
 adminRouter.get('/media-file/:filename', (req: Request, res: Response) => {
-  const { filename } = req.params;
-  const safeName = path.basename(filename);
+  const safeName = path.basename(String(req.params.filename || ''));
+  if (!safeName || safeName === '.' || safeName === '..') {
+    return res.status(400).json({ error: 'Invalid filename.' });
+  }
   const filePath = path.resolve(UPLOADS_DIR, safeName);
+  if (!filePath.startsWith(UPLOADS_DIR + path.sep) || !fs.existsSync(filePath)) {
+    return res.status(404).json({ error: 'Media file not found.' });
+  }
+
+  const ext = path.extname(safeName).toLowerCase();
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+  if (ext === '.txt' || ext === '.csv') {
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName.replace(/"/g, '')}"`);
+  }
   res.sendFile(filePath);
 });
 
@@ -1249,21 +1490,27 @@ adminRouter.get('/contacts', requireAdminAuth, (req: Request, res: Response) => 
   res.json(db.getData().contactSubmissions);
 });
 
-adminRouter.put('/contacts/:id', requireAdminAuth, (req: AuthenticatedRequest, res: Response) => {
+adminRouter.put('/contacts/:id', requireAdminAuth, requireRoles(['superadmin', 'editor', 'reviewer']), (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  const { status, notes } = req.body;
+  const { status, notes } = req.body || {};
   const store = db.getData();
   const item = store.contactSubmissions.find((c) => c.id === id);
   if (!item) return res.status(404).json({ error: 'Submission not found' });
 
-  if (status) item.status = status;
-  if (notes !== undefined) item.notes = notes;
+  const allowedStatuses = ['unread', 'read', 'replied', 'spam'];
+  if (status !== undefined) {
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({ error: 'Invalid contact status value.' });
+    }
+    item.status = status;
+  }
+  if (notes !== undefined) item.notes = String(notes).slice(0, 2000);
 
   db.save();
   res.json({ success: true, item });
 });
 
-adminRouter.delete('/contacts/:id', requireAdminAuth, (req: AuthenticatedRequest, res: Response) => {
+adminRouter.delete('/contacts/:id', requireAdminAuth, requireRoles(['superadmin', 'editor']), (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
   const store = db.getData();
   store.contactSubmissions = store.contactSubmissions.filter((c) => c.id !== id);
@@ -1279,13 +1526,19 @@ adminRouter.get('/newsletter/export-csv', requireAdminAuth, (req: Request, res: 
   const subscribers = db.getData().newsletterSubscribers;
   const header = 'ID,Email,SubscribedAt,Status,PreferredCategories\n';
   const rows = subscribers
-    .map(
-      (s) =>
-        `"${s.id}","${s.email}","${s.subscribedAt}","${s.status}","${(s.preferredCategories || []).join(';')}"`
+    .map((s) =>
+      [
+        sanitizeCsvCell(s.id),
+        sanitizeCsvCell(s.email),
+        sanitizeCsvCell(s.subscribedAt),
+        sanitizeCsvCell(s.status),
+        sanitizeCsvCell((s.preferredCategories || []).join(';')),
+      ].join(',')
     )
     .join('\n');
 
-  res.setHeader('Content-Type', 'text/csv');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Content-Disposition', 'attachment; filename="bioscience_subscribers.csv"');
   res.send(header + rows);
 });
@@ -1299,12 +1552,31 @@ adminRouter.get('/seo', requireAdminAuth, (req: Request, res: Response) => {
 
 adminRouter.post('/seo', requireAdminAuth, requireRoles(['superadmin', 'editor']), (req: AuthenticatedRequest, res: Response) => {
   const store = db.getData();
-  store.seoSettings = {
-    ...store.seoSettings,
-    ...req.body,
-  };
+  const allowedSeoKeys = ['websiteTitle', 'metaDescription', 'ogTitle', 'ogDescription', 'footerNotice', 'announcementBanner'] as const;
+  const safeSeo = pickAllowedFields<Record<string, any>>(req.body, allowedSeoKeys);
 
-  db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'SEO_SETTINGS_UPDATED', 'SEO', req.body);
+  if (safeSeo.announcementBanner && typeof safeSeo.announcementBanner === 'object') {
+    const cleanBanner = pickAllowedFields<Record<string, any>>(safeSeo.announcementBanner, ['enabled', 'text', 'linkUrl']);
+    if (cleanBanner.linkUrl !== undefined) {
+      const rawUrl = String(cleanBanner.linkUrl).trim();
+      if (rawUrl && !(rawUrl.startsWith('/') && !rawUrl.startsWith('//'))) {
+        const safeHttp = sanitizeSafeHttpUrl(rawUrl);
+        if (!safeHttp) {
+          return res.status(400).json({ error: 'Announcement banner link must be a relative path or HTTP/HTTPS URL.' });
+        }
+        cleanBanner.linkUrl = safeHttp;
+      }
+    }
+    store.seoSettings.announcementBanner = {
+      ...store.seoSettings.announcementBanner,
+      ...cleanBanner,
+    };
+    delete safeSeo.announcementBanner;
+  }
+
+  Object.assign(store.seoSettings, safeSeo);
+
+  db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'SEO_SETTINGS_UPDATED', 'SEO', stripDangerousKeys(req.body));
   db.save();
 
   res.json({ success: true, seoSettings: store.seoSettings });
@@ -1320,6 +1592,34 @@ adminRouter.get('/audit-logs', requireAdminAuth, requireRoles(['superadmin']), (
 // -----------------------------------------------------------------------------
 // 11. WEBSITE POPUP & ANNOUNCEMENT MANAGER
 // -----------------------------------------------------------------------------
+function sanitizePopupButtons(rawButtons: unknown): PopupButton[] {
+  if (!Array.isArray(rawButtons)) return [];
+  return rawButtons
+    .filter((b): b is Record<string, any> => Boolean(b && typeof b === 'object'))
+    .slice(0, 5)
+    .map((b, idx) => {
+      const rawUrl = String(b.url || '').trim();
+      let safeUrl = '/';
+      if (rawUrl.startsWith('/') && !rawUrl.startsWith('//')) {
+        safeUrl = rawUrl.slice(0, 500);
+      } else {
+        const ext = sanitizeSafeHttpUrl(rawUrl);
+        if (ext) safeUrl = ext;
+      }
+      const allowedStyles: PopupButton['style'][] = ['solid', 'outline', 'ghost'];
+      const style: PopupButton['style'] = allowedStyles.includes(b.style) ? b.style : 'solid';
+      return {
+        id: typeof b.id === 'string' && b.id.trim() ? b.id.trim().slice(0, 50) : `btn-${Date.now()}-${idx}`,
+        label: String(b.label || 'Open').trim().slice(0, 80),
+        url: safeUrl,
+        color: sanitizeHexColor(b.color || b.bgColor) || '#06b6d4',
+        style,
+        openInNewTab: typeof b.openInNewTab === 'boolean' ? b.openInNewTab : safeUrl.startsWith('http'),
+        enabled: b.enabled !== false,
+      };
+    });
+}
+
 adminRouter.get('/popups', requireAdminAuth, (req: Request, res: Response) => {
   const store = db.getData();
   res.json(store.popups || []);
@@ -1348,7 +1648,7 @@ adminRouter.post('/popups', requireAdminAuth, requireRoles(['superadmin', 'edito
     excludeHome,
     fieldCategory,
     deadlineDate,
-  } = req.body;
+  } = req.body || {};
 
   if (!title || !message) {
     return res.status(400).json({ error: 'Title and message are required.' });
@@ -1360,13 +1660,15 @@ adminRouter.post('/popups', requireAdminAuth, requireRoles(['superadmin', 'edito
         .filter((r: string) => r.startsWith('/') && !r.startsWith('//'))
     : undefined;
 
+  const safeImageUrl = sanitizeSafeBannerImageUrl(imageUrl);
+
   const newPopup = {
     id: `pop-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
     title: String(title).trim(),
     message: String(message).trim(),
-    imageUrl: imageUrl ? String(imageUrl).trim() : undefined,
-    bgColor: String(bgColor),
-    textColor: String(textColor),
+    imageUrl: safeImageUrl || undefined,
+    bgColor: sanitizeHexColor(bgColor) || '#ffffff',
+    textColor: sanitizeHexColor(textColor) || '#0f172a',
     position,
     size,
     borderRadius,
@@ -1377,7 +1679,7 @@ adminRouter.post('/popups', requireAdminAuth, requireRoles(['superadmin', 'edito
     enabled: Boolean(enabled),
     showCancelButton: Boolean(showCancelButton),
     cancelButtonText: String(cancelButtonText || 'Dismiss'),
-    buttons: Array.isArray(buttons) ? buttons : [],
+    buttons: sanitizePopupButtons(buttons),
     targetRoutes: sanitizedRoutes && sanitizedRoutes.length > 0 ? sanitizedRoutes : undefined,
     excludeHome: typeof excludeHome === 'boolean' ? excludeHome : Boolean(sanitizedRoutes && sanitizedRoutes.length > 0),
     fieldCategory: fieldCategory ? String(fieldCategory).trim() : undefined,
@@ -1388,7 +1690,7 @@ adminRouter.post('/popups', requireAdminAuth, requireRoles(['superadmin', 'edito
 
   store.popups = store.popups || [];
   store.popups.unshift(newPopup);
-  db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'POPUP_CREATED', 'POPUP', { popupId: newPopup.id, title });
+  db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'POPUP_CREATED', 'POPUP', { popupId: newPopup.id, title: newPopup.title });
   db.save();
 
   res.status(201).json({ success: true, popup: newPopup });
@@ -1401,11 +1703,34 @@ adminRouter.put('/popups/:id', requireAdminAuth, requireRoles(['superadmin', 'ed
   const idx = store.popups.findIndex((p) => p.id === id);
 
   if (idx === -1) {
-    return res.status(400).json({ error: 'Popup not found' });
+    return res.status(404).json({ error: 'Popup not found' });
   }
 
   const existing = store.popups[idx];
-  const body = req.body || {};
+  const allowedPopupKeys = [
+    'title',
+    'message',
+    'imageUrl',
+    'bgColor',
+    'textColor',
+    'position',
+    'size',
+    'borderRadius',
+    'startDateTime',
+    'expiryDateTime',
+    'displayDuration',
+    'frequency',
+    'enabled',
+    'showCancelButton',
+    'cancelButtonText',
+    'buttons',
+    'targetRoutes',
+    'excludeHome',
+    'fieldCategory',
+    'deadlineDate',
+  ] as const;
+  const body = pickAllowedFields<Record<string, any>>(req.body, allowedPopupKeys);
+
   const sanitizedRoutes = Array.isArray(body.targetRoutes)
     ? body.targetRoutes
         .map((r: any) => String(r || '').trim())
@@ -1416,6 +1741,10 @@ adminRouter.put('/popups/:id', requireAdminAuth, requireRoles(['superadmin', 'ed
     ...existing,
     ...body,
     id: existing.id,
+    imageUrl: body.imageUrl !== undefined ? sanitizeSafeBannerImageUrl(body.imageUrl) || undefined : existing.imageUrl,
+    bgColor: body.bgColor !== undefined ? sanitizeHexColor(body.bgColor) || existing.bgColor : existing.bgColor,
+    textColor: body.textColor !== undefined ? sanitizeHexColor(body.textColor) || existing.textColor : existing.textColor,
+    buttons: body.buttons !== undefined ? sanitizePopupButtons(body.buttons) : existing.buttons,
     targetRoutes: sanitizedRoutes && sanitizedRoutes.length > 0 ? sanitizedRoutes : undefined,
     excludeHome: typeof body.excludeHome === 'boolean' ? body.excludeHome : existing.excludeHome,
     updatedAt: new Date().toISOString(),
@@ -1944,6 +2273,17 @@ adminRouter.get('/cms/topics', requireAdminAuth, (req: Request, res: Response) =
 adminRouter.put('/cms/topics/:slug', requireAdminAuth, requireRoles(['superadmin', 'editor']), (req: AuthenticatedRequest, res: Response) => {
   const { slug } = req.params;
   const store = db.getData();
+  const safeTopicUpdates = pickAllowedFields<Record<string, any>>(req.body, [
+    'title',
+    'summary',
+    'content',
+    'notes',
+    'keyConcepts',
+    'references',
+    'difficulty',
+    'estimatedMinutes',
+    'isPublished',
+  ]);
   let found = false;
 
   for (const sub of (store.subjects || [])) {
@@ -1951,7 +2291,7 @@ adminRouter.put('/cms/topics/:slug', requireAdminAuth, requireRoles(['superadmin
       for (const ch of (unit.chapters || [])) {
         const top = (ch.topics || []).find((t: any) => t.slug === slug || t.id === slug);
         if (top) {
-          Object.assign(top, req.body);
+          Object.assign(top, safeTopicUpdates);
           sub.updatedAt = new Date().toISOString();
           found = true;
           break;
@@ -1979,13 +2319,34 @@ adminRouter.put('/cms/topics/:slug', requireAdminAuth, requireRoles(['superadmin
 adminRouter.get('/assistant', requireAdminAuth, (_req: AuthenticatedRequest, res: Response) => {
   const store = db.getData();
   const capabilities = assistantEngine.getCapabilities();
+  const aiCfg = store.aiConfig;
+
   res.json({
-    config: store.assistantConfig,
+    config: {
+      ...store.assistantConfig,
+      voiceGender: 'male',
+      voiceName: assistantEngine.resolveSafeMaleVoice(store.assistantConfig.voiceName),
+      voiceModel: assistantEngine.resolveSafeTtsModel(store.assistantConfig.voiceModel),
+      speakingSpeed:
+        typeof store.assistantConfig.speakingSpeed === 'number' ? store.assistantConfig.speakingSpeed : 1.0,
+      syncWithAdminAiConfig: store.assistantConfig.syncWithAdminAiConfig !== false,
+    },
     stats: {
       ...store.assistantStats,
       storedConversationsCount: (store.assistantConversations || []).length,
     },
     capabilities,
+    verifiedMaleVoices: VERIFIED_MALE_VOICES,
+    adminAiSummary: {
+      activeProvider: aiCfg.activeProvider,
+      providerPriorities: aiCfg.providerPriorities,
+      providers: Object.entries(aiCfg.providerSettings || {}).map(([id, settings]: [string, any]) => ({
+        id,
+        enabled: settings?.enabled !== false,
+        model: settings?.model || '',
+        isOperational: settings?.isOperational ?? null,
+      })),
+    },
   });
 });
 
@@ -2002,6 +2363,7 @@ adminRouter.put(
     if (typeof body.voiceEnabled === 'boolean') cfg.voiceEnabled = body.voiceEnabled;
     if (typeof body.strictBioScienceFocus === 'boolean') cfg.strictBioScienceFocus = body.strictBioScienceFocus;
     if (typeof body.allowGuestAccess === 'boolean') cfg.allowGuestAccess = body.allowGuestAccess;
+    if (typeof body.syncWithAdminAiConfig === 'boolean') cfg.syncWithAdminAiConfig = body.syncWithAdminAiConfig;
 
     if (typeof body.assistantName === 'string' && body.assistantName.trim()) {
       cfg.assistantName = body.assistantName.trim().slice(0, 80);
@@ -2029,9 +2391,20 @@ adminRouter.put(
       cfg.aiModel = body.aiModel;
     }
 
-    const allowedVoices = ['Kore', 'Aoede', 'Charon', 'Fenrir', 'Puck', 'Leda'];
-    if (typeof body.voiceName === 'string' && allowedVoices.includes(body.voiceName)) {
+    // Lock male voice identity strictly to verified male voices
+    cfg.voiceGender = 'male';
+    if (typeof body.voiceName === 'string' && VALID_MALE_VOICE_IDS.has(body.voiceName)) {
       cfg.voiceName = body.voiceName;
+    } else if (!VALID_MALE_VOICE_IDS.has(cfg.voiceName)) {
+      cfg.voiceName = 'Charon';
+    }
+
+    if (typeof body.voiceModel === 'string' && (VALID_TTS_MODELS as readonly string[]).includes(body.voiceModel)) {
+      cfg.voiceModel = body.voiceModel;
+    }
+
+    if (typeof body.speakingSpeed === 'number' && Number.isFinite(body.speakingSpeed)) {
+      cfg.speakingSpeed = Math.max(0.85, Math.min(1.2, Number(body.speakingSpeed.toFixed(2))));
     }
 
     if (body.voiceTtsMode === 'gemini_tts' || body.voiceTtsMode === 'browser_fallback') {
@@ -2065,8 +2438,12 @@ adminRouter.put(
     db.addAuditLog(req.adminUser!.email, req.adminUser!.role, 'ASSISTANT_CONFIG_UPDATED', 'VIRTUAL_ASSISTANT', {
       enabled: cfg.enabled,
       voiceEnabled: cfg.voiceEnabled,
+      voiceName: cfg.voiceName,
+      voiceModel: cfg.voiceModel,
+      speakingSpeed: cfg.speakingSpeed,
       aiModel: cfg.aiModel,
       preferredProvider: cfg.preferredProvider,
+      syncWithAdminAiConfig: cfg.syncWithAdminAiConfig,
     });
     db.save();
 
@@ -2075,6 +2452,50 @@ adminRouter.put(
       config: cfg,
       capabilities: assistantEngine.getCapabilities(),
     });
+  }
+);
+
+adminRouter.post(
+  '/assistant/test-voice',
+  requireAdminAuth,
+  async (req: AuthenticatedRequest, res: Response) => {
+    const store = db.getData();
+    const cfg = store.assistantConfig;
+    const { text, voiceName, voiceModel } = req.body || {};
+
+    const sampleText =
+      typeof text === 'string' && text.trim().length > 0
+        ? text.trim().slice(0, 600)
+        : cfg.voiceWelcomeHinglish ||
+          'Hello! Main BioScience Mastery ka Virtual Assistant hoon. Bataiye, main aapki kya help kar sakta hoon?';
+
+    const safeVoice = assistantEngine.resolveSafeMaleVoice(
+      typeof voiceName === 'string' ? voiceName : cfg.voiceName
+    );
+    const safeModel = assistantEngine.resolveSafeTtsModel(
+      typeof voiceModel === 'string' ? voiceModel : cfg.voiceModel
+    );
+
+    try {
+      const result = await assistantEngine.synthesizeSpeech(sampleText, safeVoice, safeModel);
+      res.json({
+        success: true,
+        audioBase64: result.audioBase64,
+        mimeType: result.mimeType,
+        voiceName: result.voiceName,
+        voiceGender: 'male',
+        model: result.model,
+        speakingSpeed: typeof cfg.speakingSpeed === 'number' ? cfg.speakingSpeed : 1.0,
+        spokenText: result.spokenText,
+      });
+    } catch (err: any) {
+      const status = typeof err?.status === 'number' ? err.status : 500;
+      res.status(status).json({
+        success: false,
+        code: err?.code || 'tts_failed',
+        error: err?.message || 'Male voice preview failed.',
+      });
+    }
   }
 );
 

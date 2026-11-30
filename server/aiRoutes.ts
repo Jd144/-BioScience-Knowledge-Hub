@@ -10,6 +10,8 @@ import { schedulerEngine } from './ai/schedulerEngine.js';
 import { aiCommandEngine } from './ai/commandEngine.js';
 import { deadlineMonitorEngine } from './ai/deadlineMonitorEngine.js';
 
+import { pickAllowedFields, sanitizeSafeHttpUrl } from './security/sanitize.js';
+
 export const aiRouter = express.Router();
 
 // Require admin authentication for all AI routes
@@ -49,7 +51,7 @@ aiRouter.get('/status', async (req: AuthenticatedRequest, res: Response) => {
 /**
  * 2. Provider Health Check Ping
  */
-aiRouter.post('/health-check', async (req: AuthenticatedRequest, res: Response) => {
+aiRouter.post('/health-check', requireRoles(['superadmin', 'editor']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const report = await aiEngine.getHealthReport();
     res.json({
@@ -65,24 +67,31 @@ aiRouter.post('/health-check', async (req: AuthenticatedRequest, res: Response) 
 /**
  * 3. Update AI Engine Configuration (Modes, Priorities, Settings)
  */
-aiRouter.post('/config', (req: AuthenticatedRequest, res: Response) => {
-  const { operatingMode, providerPriorities, providerSettings, autoScheduleEnabled, ollamaBaseUrl } = req.body;
+aiRouter.post('/config', requireRoles(['superadmin']), (req: AuthenticatedRequest, res: Response) => {
+  const { operatingMode, providerPriorities, providerSettings, autoScheduleEnabled, ollamaBaseUrl } = req.body || {};
   const store = db.getData();
+  const validProviders = new Set(['gemini', 'groq', 'openrouter', 'ollama_gemma', 'ollama_qwen']);
 
   if (operatingMode && ['research_only', 'review_mode', 'controlled_autonomous'].includes(operatingMode)) {
     store.aiConfig.operatingMode = operatingMode as AiOperatingMode;
   }
 
-  if (Array.isArray(providerPriorities) && providerPriorities.length > 0) {
-    store.aiConfig.providerPriorities = providerPriorities;
+  if (Array.isArray(providerPriorities)) {
+    const filteredPriorities = providerPriorities.filter(
+      (p): p is any => typeof p === 'string' && validProviders.has(p)
+    );
+    if (filteredPriorities.length > 0) {
+      store.aiConfig.providerPriorities = Array.from(new Set(filteredPriorities));
+    }
   }
 
-  if (providerSettings && typeof providerSettings === 'object') {
+  if (providerSettings && typeof providerSettings === 'object' && !Array.isArray(providerSettings)) {
     for (const [key, val] of Object.entries(providerSettings)) {
-      if ((store.aiConfig.providerSettings as any)[key]) {
+      if (validProviders.has(key) && (store.aiConfig.providerSettings as any)[key] && val && typeof val === 'object') {
+        const cleanSetting = pickAllowedFields<Record<string, any>>(val, ['enabled', 'model', 'priority']);
         (store.aiConfig.providerSettings as any)[key] = {
           ...(store.aiConfig.providerSettings as any)[key],
-          ...(val as any),
+          ...cleanSetting,
         };
       }
     }
@@ -93,7 +102,11 @@ aiRouter.post('/config', (req: AuthenticatedRequest, res: Response) => {
   }
 
   if (ollamaBaseUrl && typeof ollamaBaseUrl === 'string') {
-    store.aiConfig.ollamaBaseUrl = ollamaBaseUrl.trim();
+    const safeUrl = sanitizeSafeHttpUrl(ollamaBaseUrl);
+    if (!safeUrl) {
+      return res.status(400).json({ error: 'Ollama base URL must be a valid HTTP or HTTPS URL.' });
+    }
+    store.aiConfig.ollamaBaseUrl = safeUrl.replace(/\/$/, '');
   }
 
   db.addAuditLog(
@@ -111,8 +124,8 @@ aiRouter.post('/config', (req: AuthenticatedRequest, res: Response) => {
 /**
  * 4. Run Web Research Cycle
  */
-aiRouter.post('/research/run', async (req: AuthenticatedRequest, res: Response) => {
-  const { category, targetInstitution, targetExam, customQuery, maxResults } = req.body;
+aiRouter.post('/research/run', requireRoles(['superadmin', 'editor']), async (req: AuthenticatedRequest, res: Response) => {
+  const { category, targetInstitution, targetExam, customQuery, maxResults } = req.body || {};
 
   try {
     const records = await webResearchEngine.conductResearchCycle({
@@ -165,7 +178,7 @@ aiRouter.get('/research/queue', (req: AuthenticatedRequest, res: Response) => {
 /**
  * 6. Verify Record
  */
-aiRouter.post('/research/verify/:id', async (req: AuthenticatedRequest, res: Response) => {
+aiRouter.post('/research/verify/:id', requireRoles(['superadmin', 'editor', 'reviewer']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const record = await verificationEngine.verifyRecord(req.params.id);
     res.json({ success: true, record });
@@ -177,7 +190,7 @@ aiRouter.post('/research/verify/:id', async (req: AuthenticatedRequest, res: Res
 /**
  * 7. Approve & Publish Record to Live Site (store.opportunities)
  */
-aiRouter.post('/research/publish/:id', async (req: AuthenticatedRequest, res: Response) => {
+aiRouter.post('/research/publish/:id', requireRoles(['superadmin', 'editor']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const published = await verificationEngine.publishToLive(
       req.params.id,
@@ -192,7 +205,7 @@ aiRouter.post('/research/publish/:id', async (req: AuthenticatedRequest, res: Re
 /**
  * 7b. Batch Publish All 'Verified Official' Records
  */
-aiRouter.post('/research/publish-all-verified', async (req: AuthenticatedRequest, res: Response) => {
+aiRouter.post('/research/publish-all-verified', requireRoles(['superadmin', 'editor']), async (req: AuthenticatedRequest, res: Response) => {
   const store = db.getData();
   const eligible = store.aiResearchQueue.filter(
     (r) => r.verificationStatus === 'Verified Official' && !r.isPublishedToLive
@@ -218,7 +231,7 @@ aiRouter.post('/research/publish-all-verified', async (req: AuthenticatedRequest
 /**
  * 8. Reject / Delete Research Item
  */
-aiRouter.delete('/research/:id', (req: AuthenticatedRequest, res: Response) => {
+aiRouter.delete('/research/:id', requireRoles(['superadmin', 'editor']), (req: AuthenticatedRequest, res: Response) => {
   const store = db.getData();
   const index = store.aiResearchQueue.findIndex((r) => r.id === req.params.id);
   if (index === -1) {
@@ -248,7 +261,7 @@ aiRouter.get('/exams/proposals', (req: AuthenticatedRequest, res: Response) => {
   res.json(store.aiExamProposals || []);
 });
 
-aiRouter.post('/exams/monitor/:code', async (req: AuthenticatedRequest, res: Response) => {
+aiRouter.post('/exams/monitor/:code', requireRoles(['superadmin', 'editor']), async (req: AuthenticatedRequest, res: Response) => {
   const code = req.params.code as any;
   if (!['GAT-B', 'DBT-JRF', 'GATE-BT', 'IIT-JAM', 'CUET-PG', 'CSIR-NET'].includes(code)) {
     return res.status(400).json({ error: 'Invalid exam code. Must be one of the 6 supported examinations.' });
@@ -267,7 +280,7 @@ aiRouter.post('/exams/monitor/:code', async (req: AuthenticatedRequest, res: Res
   }
 });
 
-aiRouter.post('/exams/proposals/:id/approve', async (req: AuthenticatedRequest, res: Response) => {
+aiRouter.post('/exams/proposals/:id/approve', requireRoles(['superadmin', 'editor']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const updatedExam = await examinationMonitorEngine.applyProposal(
       req.params.id,
@@ -279,7 +292,7 @@ aiRouter.post('/exams/proposals/:id/approve', async (req: AuthenticatedRequest, 
   }
 });
 
-aiRouter.post('/exams/proposals/:id/reject', (req: AuthenticatedRequest, res: Response) => {
+aiRouter.post('/exams/proposals/:id/reject', requireRoles(['superadmin', 'editor', 'reviewer']), (req: AuthenticatedRequest, res: Response) => {
   const store = db.getData();
   const proposal = store.aiExamProposals.find((p) => p.id === req.params.id);
   if (!proposal) {
@@ -302,7 +315,7 @@ aiRouter.get('/dispatches', (req: AuthenticatedRequest, res: Response) => {
   res.json(store.aiWeeklyDispatches || []);
 });
 
-aiRouter.post('/dispatches/generate', async (req: AuthenticatedRequest, res: Response) => {
+aiRouter.post('/dispatches/generate', requireRoles(['superadmin', 'editor']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const draft = await weeklyDispatchEngine.generateWeeklyDispatchDraft();
     res.json({ success: true, draft });
@@ -311,7 +324,7 @@ aiRouter.post('/dispatches/generate', async (req: AuthenticatedRequest, res: Res
   }
 });
 
-aiRouter.post('/dispatches/:id/publish', (req: AuthenticatedRequest, res: Response) => {
+aiRouter.post('/dispatches/:id/publish', requireRoles(['superadmin', 'editor']), (req: AuthenticatedRequest, res: Response) => {
   const store = db.getData();
   const draft = store.aiWeeklyDispatches.find((d) => d.id === req.params.id);
   if (!draft) {
@@ -324,7 +337,7 @@ aiRouter.post('/dispatches/:id/publish', (req: AuthenticatedRequest, res: Respon
 
   db.addAuditLog(
     req.adminUser?.email || 'admin',
-    'superadmin',
+    req.adminUser?.role || 'editor',
     'WEEKLY_DISPATCH_PUBLISHED',
     'NEWSLETTER',
     { id: draft.id, weekNumber: draft.weekNumber, year: draft.year }
@@ -356,7 +369,7 @@ aiRouter.get('/logs', (req: AuthenticatedRequest, res: Response) => {
     logs = logs.filter((l) => l.action.toLowerCase().includes(s) || l.taskType.toLowerCase().includes(s));
   }
 
-  const max = limit ? parseInt(limit as string, 10) : 100;
+  const max = limit ? Math.min(500, Math.max(1, parseInt(limit as string, 10) || 100)) : 100;
   res.json({
     total: logs.length,
     logs: logs.slice(0, max),
@@ -366,7 +379,7 @@ aiRouter.get('/logs', (req: AuthenticatedRequest, res: Response) => {
 /**
  * 12. Manual Task Triggers (Daily Cycle / Expiry Audit)
  */
-aiRouter.post('/tasks/run-daily', async (req: AuthenticatedRequest, res: Response) => {
+aiRouter.post('/tasks/run-daily', requireRoles(['superadmin', 'editor']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const result = await schedulerEngine.runDailyCycle();
     res.json({ success: true, result });
@@ -375,7 +388,7 @@ aiRouter.post('/tasks/run-daily', async (req: AuthenticatedRequest, res: Respons
   }
 });
 
-aiRouter.post('/tasks/audit-expired', async (req: AuthenticatedRequest, res: Response) => {
+aiRouter.post('/tasks/audit-expired', requireRoles(['superadmin', 'editor']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const result = await verificationEngine.auditExpiredOpportunities();
     res.json({ success: true, result });

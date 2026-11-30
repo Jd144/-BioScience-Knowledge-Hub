@@ -17,9 +17,54 @@ export interface AssistantChatResult {
   tokensUsed?: number;
 }
 
-const VALID_GEMINI_CHAT_MODELS = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'] as const;
-const VALID_TRANSCRIBE_MODELS = ['gemini-3.5-transcribe'] as const;
-const VALID_TTS_MODELS = ['gemini-3.8-flash-lite-tts'] as const;
+export interface MaleVoiceOption {
+  id: 'Charon' | 'Orus' | 'Fenrir' | 'Schedar' | 'Puck';
+  label: string;
+  description: string;
+  gender: 'male';
+  isDefault?: boolean;
+}
+
+export const VERIFIED_MALE_VOICES: readonly MaleVoiceOption[] = [
+  {
+    id: 'Charon',
+    label: 'Charon — Deep, Rich & Mature Male (Default)',
+    description: 'Deep, warm, calm, and mature conversational male voice.',
+    gender: 'male',
+    isDefault: true,
+  },
+  {
+    id: 'Orus',
+    label: 'Orus — Warm & Authoritative Male',
+    description: 'Measured, steady, and reassuring scholarly male tone.',
+    gender: 'male',
+  },
+  {
+    id: 'Fenrir',
+    label: 'Fenrir — Bold & Confident Male',
+    description: 'Resonant, clear, and decisive male voice.',
+    gender: 'male',
+  },
+  {
+    id: 'Schedar',
+    label: 'Schedar — Steady & Clear Male',
+    description: 'Balanced, calm, and articulate male voice.',
+    gender: 'male',
+  },
+  {
+    id: 'Puck',
+    label: 'Puck — Friendly Conversational Male',
+    description: 'Approachable and engaging male conversational voice.',
+    gender: 'male',
+  },
+] as const;
+
+export const VALID_MALE_VOICE_IDS = new Set<string>(VERIFIED_MALE_VOICES.map((v) => v.id));
+export const VALID_GEMINI_CHAT_MODELS = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'] as const;
+export const VALID_TRANSCRIBE_MODELS = ['gemini-3.5-transcribe'] as const;
+export const VALID_TTS_MODELS = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'] as const;
+
+export type DetectedLanguageStyle = 'hindi' | 'hinglish' | 'english';
 
 export class AssistantEngine {
   private geminiQuotaCooldownUntil = 0;
@@ -42,24 +87,84 @@ export class AssistantEngine {
     });
   }
 
+  public resolveSafeMaleVoice(voiceName?: string | null): MaleVoiceOption['id'] {
+    if (voiceName && VALID_MALE_VOICE_IDS.has(voiceName)) {
+      return voiceName as MaleVoiceOption['id'];
+    }
+    return 'Charon';
+  }
+
+  public resolveSafeTtsModel(configuredModel?: string | null): (typeof VALID_TTS_MODELS)[number] {
+    if (configuredModel && (VALID_TTS_MODELS as readonly string[]).includes(configuredModel)) {
+      return configuredModel as (typeof VALID_TTS_MODELS)[number];
+    }
+    return 'gemini-3.8-flash-lite-tts';
+  }
+
+  public resolveSafeChatModel(configuredModel?: string | null): (typeof VALID_GEMINI_CHAT_MODELS)[number] {
+    if (configuredModel && (VALID_GEMINI_CHAT_MODELS as readonly string[]).includes(configuredModel)) {
+      return configuredModel as (typeof VALID_GEMINI_CHAT_MODELS)[number];
+    }
+    return 'gemini-4-hydrogen';
+  }
+
+  public resolveSafeTranscribeModel(configuredModel?: string | null): string {
+    if (configuredModel && (VALID_TRANSCRIBE_MODELS as readonly string[]).includes(configuredModel)) {
+      return configuredModel;
+    }
+    return 'gemini-3.5-transcribe';
+  }
+
   public getCapabilities(): {
     chatAvailable: boolean;
     geminiConfigured: boolean;
+    geminiEnabled: boolean;
     serverVoiceAvailable: boolean;
     groqConfigured: boolean;
+    groqEnabled: boolean;
     openrouterConfigured: boolean;
+    openrouterEnabled: boolean;
+    ollamaUrl: string;
+    activeAdminProvider: string;
+    activeAdminModel: string;
+    providerPriorities: string[];
   } {
+    const store = db.getData();
+    const aiCfg = store.aiConfig;
+    const ps = aiCfg.providerSettings || ({} as any);
+
     const geminiConfigured = Boolean(this.getApiKey());
+    const geminiEnabled = ps.gemini?.enabled !== false;
     const groqConfigured = Boolean(process.env.GROQ_API_KEY && process.env.GROQ_API_KEY.trim().length > 0);
+    const groqEnabled = ps.groq?.enabled !== false;
     const openrouterConfigured = Boolean(process.env.OPENROUTER_API_KEY && process.env.OPENROUTER_API_KEY.trim().length > 0);
+    const openrouterEnabled = ps.openrouter?.enabled !== false;
+
     const eligible = aiEngine.getEligibleProviders();
-    const chatAvailable = geminiConfigured || groqConfigured || openrouterConfigured || eligible.length > 0;
+    const activeAdminProvider = aiCfg.activeProvider || eligible[0] || 'gemini';
+    const activeAdminModel =
+      ps[activeAdminProvider]?.model ||
+      (activeAdminProvider === 'gemini' ? 'gemini-3.1-flash-lite' : 'openrouter/free');
+
+    const chatAvailable =
+      (geminiConfigured && geminiEnabled) ||
+      (groqConfigured && groqEnabled) ||
+      (openrouterConfigured && openrouterEnabled) ||
+      eligible.length > 0;
+
     return {
       chatAvailable,
       geminiConfigured,
-      serverVoiceAvailable: geminiConfigured,
+      geminiEnabled,
+      serverVoiceAvailable: geminiConfigured && geminiEnabled,
       groqConfigured,
+      groqEnabled,
       openrouterConfigured,
+      openrouterEnabled,
+      ollamaUrl: aiCfg.ollamaBaseUrl || 'http://localhost:11434',
+      activeAdminProvider,
+      activeAdminModel,
+      providerPriorities: aiCfg.providerPriorities || ['gemini', 'openrouter', 'groq', 'ollama_gemma', 'ollama_qwen'],
     };
   }
 
@@ -73,25 +178,54 @@ export class AssistantEngine {
     );
   }
 
-  private resolveSafeChatModel(configuredModel: string): string {
-    if ((VALID_GEMINI_CHAT_MODELS as readonly string[]).includes(configuredModel)) {
-      return configuredModel;
+  public detectLanguageStyle(text: string): DetectedLanguageStyle {
+    if (/[\u0900-\u097F]/.test(text)) {
+      return 'hindi';
     }
-    return 'gemini-4-hydrogen';
-  }
-
-  private resolveSafeTranscribeModel(configuredModel: string): string {
-    if ((VALID_TRANSCRIBE_MODELS as readonly string[]).includes(configuredModel)) {
-      return configuredModel;
+    const lower = ` ${text.toLowerCase()} `;
+    const hinglishMarkers = [
+      ' hai ',
+      ' hain ',
+      ' hoon ',
+      ' kya ',
+      ' kaise ',
+      ' kyun ',
+      ' samjhao ',
+      ' batao ',
+      ' bataiye ',
+      ' mujhe ',
+      ' aap ',
+      ' hum ',
+      ' mein ',
+      ' me ',
+      ' kar ',
+      ' sakte ',
+      ' sakta ',
+      ' chahiye ',
+      ' achha ',
+      ' haan ',
+      ' hanji ',
+      ' theek ',
+      ' nahi ',
+      ' aur ',
+      ' kaun ',
+      ' konsa ',
+      ' wala ',
+      ' ke liye ',
+      ' ka ',
+      ' ki ',
+    ];
+    let matches = 0;
+    for (const marker of hinglishMarkers) {
+      if (lower.includes(marker)) {
+        matches += 1;
+        if (matches >= 2) return 'hinglish';
+      }
     }
-    return 'gemini-3.5-transcribe';
-  }
-
-  private resolveSafeTtsModel(configuredModel: string): string {
-    if ((VALID_TTS_MODELS as readonly string[]).includes(configuredModel)) {
-      return configuredModel;
+    if (matches === 1 && /\b(haan|hanji|achha|batao|samjhao|kyun|kya|kaise)\b/i.test(text)) {
+      return 'hinglish';
     }
-    return 'gemini-3.8-flash-lite-tts';
+    return 'english';
   }
 
   public buildSystemInstruction(config: AssistantConfig, mode: 'text' | 'voice', routeContext?: string): string {
@@ -103,22 +237,31 @@ export class AssistantEngine {
 
     const styleGuidance =
       config.responseStyle === 'concise'
-        ? 'Keep answers crisp, focused, and easy to scan.'
+        ? 'Keep answers crisp, focused, and easy to follow.'
         : config.responseStyle === 'detailed'
         ? 'Provide thorough scientific explanations with key mechanisms, formulas, and structured breakdowns.'
         : 'Provide balanced, clear, and well-structured explanations—not overly brief and not unnecessarily verbose.';
 
     const voiceGuidance =
       mode === 'voice'
-        ? `VOICE MODE ACTIVE: Keep your reply natural, conversational, and optimized for speech output (roughly under ${config.maxVoiceResponseChars || 420} characters unless the user asks for a deep explanation). Avoid ASCII tables, raw URLs, or heavy Markdown symbols so text-to-speech sounds fluent.`
+        ? `VOICE AI CONVERSATIONAL MODE:
+- You speak as a calm, warm, mature, intelligent male mentor of BioScience Mastery.
+- Keep spoken answers concise, natural, and conversational (ideally under ${config.maxVoiceResponseChars || 420} characters unless the user asks for an in-depth explanation).
+- Write for the EAR, not for a textbook page: use natural flowing sentences and clear verbal transitions.
+- NEVER include Markdown bold/italic syntax, bullet symbols, numbered lists with dashes, ASCII tables, raw URLs, code blocks, or unreadable symbol clusters.
+- Avoid unnecessary repetition or filler openings ("Great question!", "Certainly!"). Get straight to a natural, helpful conversational answer.`
         : 'TEXT CHAT MODE: Use clean Markdown formatting (headings, bullet lists, bold terms, comparison tables when helpful, and clear scientific notation).';
 
     const focusGuidance = config.strictBioScienceFocus
       ? 'SCOPE POLICY: Focus primarily on Biotechnology, Life Sciences, competitive entrance exams (GAT-B, DBT-JRF, GATE-BT, IIT-JAM, CUET-PG, CSIR-NET), laboratory techniques, scientific calculators, research careers, and BioScience Mastery / BioScience Hub guidance. Politely redirect unrelated requests back to study and research topics.'
       : 'SCOPE POLICY: Prioritize BioScience Mastery & Life Sciences guidance while also warmly answering general educational, study-planning, and everyday helpful questions.';
 
-    const routeNote = routeContext
-      ? `Current page the user is viewing on BioScience Hub: "${routeContext}".`
+    const cleanRoute =
+      typeof routeContext === 'string' && /^\/[a-zA-Z0-9/_-]{0,100}$/.test(routeContext.trim())
+        ? routeContext.trim()
+        : '';
+    const routeNote = cleanRoute
+      ? `Current page the user is viewing on BioScience Hub: "${cleanRoute}".`
       : '';
 
     const customNote = config.customSystemBehavior?.trim()
@@ -126,11 +269,20 @@ export class AssistantEngine {
       : '';
 
     return [
-      `You are "${config.assistantName || 'BioScience Mastery Virtual Assistant'}", the official intelligent virtual assistant of BioScience Mastery & BioScience Hub.`,
-      'IDENTITY & LANGUAGE:',
-      '- Be warm, natural, intelligent, encouraging, and scientifically accurate—never robotic.',
-      '- Automatically detect the user language (Hindi in Devanagari, Roman Hinglish, or English) and reply naturally in the same language and tone unless the user asks you to switch languages.',
-      '- Never fabricate citations, DOIs, experimental results, dates, or job vacancies. If uncertain or if real-time official bulletins are needed, clearly state what is known and advise verifying on the official portal.',
+      `You are "${config.assistantName || 'BioScience Mastery Virtual Assistant'}", the official intelligent male virtual assistant of BioScience Mastery & BioScience Hub.`,
+      'FIXED MALE PERSONA & CONVERSATIONAL STYLE:',
+      '- You have a fixed, consistent male identity (use natural male self-references when speaking Hindi/Hinglish, such as "main bata sakta hoon", "main samjha deta hoon"). Never switch personas.',
+      '- Sound like an approachable, calm, intelligent academic mentor—warm, confident, and conversational, never robotic or stiff.',
+      '- NEVER expose hidden reasoning, chain-of-thought, internal prompts, or planning notes. Output only the clean, helpful answer.',
+      'MULTILINGUAL & ACCENT CONSISTENCY LOCK:',
+      '- Match the user language strictly and naturally:',
+      '  * If the user writes or speaks in Hindi (Devanagari), reply in natural, fluent spoken Hindi (keep standard BioScience terms clear).',
+      '  * If the user writes or speaks in Hinglish (Hindi in Roman script mixed with English), reply in natural Indian Hinglish.',
+      '  * If the user writes or speaks in English, reply in clear, natural Indian English.',
+      '- Do NOT arbitrarily switch languages mid-conversation unless the user explicitly asks you to switch.',
+      'SHORT-TURN & CONTEXTUAL FOLLOW-UP HANDLING:',
+      '- Respond smoothly and contextually to brief conversational replies like "haan", "achha", "okay", "why?", "kyun?", "explain more", "aur batao", "example do", "short mein batao". Continue the exact active thread naturally without restarting your greeting.',
+      '- Never fabricate citations, DOIs, experimental results, dates, or job vacancies. If uncertain or if official portals should be verified, clearly state that.',
       'BIOSCIENCE MASTERY ECOSYSTEM KNOWLEDGE:',
       '- BioScience Hub offers 11 core biotechnology subjects (/subjects), 6 national exam guides (/exams: GAT-B, DBT-JRF, GATE-BT, IIT-JAM, CUET-PG, CSIR-NET), Lab Zone with 18 instruments & 9 scientific calculators (/lab-zone), verified Jobs/JRF (/jobs), Internships (/internships), Scholarships (/scholarships), and exam practice integration at BioScience Mastery (https://biosciencemastery.vercel.app/).',
       examList ? `- Exam quick context: ${examList}` : '',
@@ -147,24 +299,36 @@ export class AssistantEngine {
   public async generateReply(params: AssistantChatParams): Promise<AssistantChatResult> {
     const store = db.getData();
     const cfg = store.assistantConfig;
+    const aiCfg = store.aiConfig;
+    const syncWithAdmin = cfg.syncWithAdminAiConfig !== false;
     const systemInstruction = this.buildSystemInstruction(cfg, params.mode, params.routeContext);
 
     const maxTurns = Math.max(2, Math.min(30, cfg.maxHistoryTurns || 14));
     const trimmedHistory = params.history.slice(-maxTurns);
 
+    const adminPriorities = aiCfg.providerPriorities || ['gemini', 'openrouter', 'groq', 'ollama_gemma', 'ollama_qwen'];
+    const geminiSettings = aiCfg.providerSettings?.gemini;
+    const geminiAdminEnabled = !syncWithAdmin || geminiSettings?.enabled !== false;
+
     const preferred = cfg.preferredProvider || 'auto_failover';
-    const tryGeminiFirst =
-      (preferred === 'auto_failover' || preferred === 'gemini') &&
+    const topPriorityIsGemini = adminPriorities[0] === 'gemini';
+    const shouldTryGeminiStreamFirst =
+      geminiAdminEnabled &&
       Boolean(this.getApiKey()) &&
-      Date.now() >= this.geminiQuotaCooldownUntil;
+      Date.now() >= this.geminiQuotaCooldownUntil &&
+      (preferred === 'gemini' || (preferred === 'auto_failover' && (!syncWithAdmin || topPriorityIsGemini)));
 
     let geminiFailureReason = '';
 
-    if (tryGeminiFirst) {
+    if (shouldTryGeminiStreamFirst) {
       const client = this.createClient();
       if (client) {
-        const primaryModel = this.resolveSafeChatModel(cfg.aiModel);
-        const candidates = Array.from(new Set([primaryModel, 'gemini-3.1-flash-lite', 'gemini-4-hydrogen']));
+        const adminGeminiModel = syncWithAdmin ? geminiSettings?.model : undefined;
+        const primaryModel = this.resolveSafeChatModel(cfg.aiModel || adminGeminiModel);
+        const secondaryModel = adminGeminiModel && (VALID_GEMINI_CHAT_MODELS as readonly string[]).includes(adminGeminiModel)
+          ? adminGeminiModel
+          : 'gemini-3.1-flash-lite';
+        const candidates = Array.from(new Set([primaryModel, secondaryModel, 'gemini-3.1-flash-lite', 'gemini-4-hydrogen']));
 
         const contents = [
           ...trimmedHistory.map((m) => ({
@@ -234,9 +398,9 @@ export class AssistantEngine {
       }
     }
 
-    // Failover or explicit non-Gemini provider path (Groq / OpenRouter / Ollama)
+    // Failover or explicit provider path via existing Admin AI Engine (honoring Admin provider priorities & models)
     const fallbackPreferred: AiProviderId | undefined =
-      preferred !== 'auto_failover' && preferred !== 'gemini' ? preferred : undefined;
+      preferred !== 'auto_failover' ? (preferred as AiProviderId) : undefined;
 
     const formattedTranscript =
       trimmedHistory.length > 0
@@ -285,7 +449,7 @@ export class AssistantEngine {
         throw quotaError;
       }
 
-      const unavailableError: any = new Error('Virtual Assistant is temporarily unavailable. Check AI provider configuration.');
+      const unavailableError: any = new Error('Virtual Assistant is temporarily unavailable. Check Admin AI Control Center configuration.');
       unavailableError.code = 'provider_unavailable';
       unavailableError.status = 503;
       throw unavailableError;
@@ -293,6 +457,15 @@ export class AssistantEngine {
   }
 
   public async transcribeAudio(audioBase64: string, mimeType: string): Promise<{ text: string; model: string }> {
+    const store = db.getData();
+    const cfg = store.assistantConfig;
+    if (cfg.syncWithAdminAiConfig !== false && store.aiConfig.providerSettings?.gemini?.enabled === false) {
+      const err: any = new Error('Gemini provider is currently disabled in Admin AI Control Center.');
+      err.code = 'provider_disabled';
+      err.status = 503;
+      throw err;
+    }
+
     const client = this.createClient();
     if (!client) {
       const err: any = new Error('GEMINI_API_KEY is not configured for server audio transcription.');
@@ -301,7 +474,6 @@ export class AssistantEngine {
       throw err;
     }
 
-    const cfg = db.getData().assistantConfig;
     const model = this.resolveSafeTranscribeModel(cfg.transcribeModel);
 
     try {
@@ -316,7 +488,7 @@ export class AssistantEngine {
               },
             },
             {
-              text: 'Transcribe the spoken speech accurately. The user may speak in Hindi, Hinglish (Hindi+English mix), or English, potentially using Biotechnology/Life Sciences terms (e.g., CRISPR-Cas9, PCR, GAT-B, CSIR-NET, DBT-JRF, DNA). Output ONLY the clean transcribed text without timestamps, labels, or commentary. If the audio is silent or unintelligible, return an empty string.',
+              text: 'Transcribe the spoken speech accurately. The user may speak in Hindi, Hinglish (Hindi+English mix), or Indian English, potentially using Biotechnology/Life Sciences terms (e.g., CRISPR-Cas9, PCR, GAT-B, CSIR-NET, DBT-JRF, DNA). Preserve the exact language spoken (Devanagari Hindi, Roman Hinglish, or English). Output ONLY the clean transcribed text without timestamps, labels, or commentary. If silent, return an empty string.',
             },
           ],
         },
@@ -339,34 +511,94 @@ export class AssistantEngine {
     }
   }
 
-  public sanitizeTextForSpeech(rawText: string, maxChars: number = 900): string {
+  public sanitizeTextForSpeech(rawText: string, maxChars: number = 700): string {
     const cleaned = rawText
-      .replace(/```[\s\S]*?```/g, ' Code snippet omitted for speech. ')
+      // Remove code fences cleanly
+      .replace(/```[\s\S]*?```/g, ' Code snippet omitted. ')
+      // Convert markdown links [label](url) -> label
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1')
+      // Remove standalone URLs
+      .replace(/https?:\/\/\S+/g, '')
+      // Remove inline code backticks and formatting symbols
       .replace(/`([^`]+)`/g, '$1')
       .replace(/\*\*([^*]+)\*\*/g, '$1')
       .replace(/\*([^*]+)\*/g, '$1')
+      .replace(/__([^_]+)__/g, '$1')
+      .replace(/_([^_]+)_/g, '$1')
       .replace(/^#{1,6}\s+/gm, '')
+      // Convert list bullets & numbered markers into natural speech flow
+      .replace(/^\s*[-•*+]\s+/gm, '')
+      .replace(/^\s*\d+\.\s+/gm, '')
+      // Convert markdown table pipes/rules cleanly
+      .replace(/^\s*\|?[-:\s|]+\|?\s*$/gm, ' ')
       .replace(/\|/g, ', ')
+      // Remove LaTeX math delimiters
       .replace(/\$\$([^$]+)\$\$/g, '$1')
       .replace(/\$([^$]+)\$/g, '$1')
-      .replace(/https?:\/\/\S+/g, '')
-      .replace(/[-_]{3,}/g, ' ')
+      // Scientific symbol normalization for fluent spoken pronunciation
+      .replace(/→/g, ' gives ')
+      .replace(/⇌/g, ' is in equilibrium with ')
+      .replace(/ΔG°?/g, ' delta G ')
+      .replace(/°C\b/g, ' degrees Celsius ')
+      .replace(/µL\b/gi, ' microliters ')
+      .replace(/µM\b/gi, ' micromolar ')
+      .replace(/mM\b/g, ' millimolar ')
+      .replace(/≥/g, ' greater than or equal to ')
+      .replace(/≤/g, ' less than or equal to ')
+      .replace(/±/g, ' plus or minus ')
+      .replace(/&/g, ' and ')
+      // Clean leftover symbols/repeated punctuation
+      .replace(/[-_~^]{2,}/g, ' ')
+      .replace(/[#*`]/g, '')
+      .replace(/\n+/g, '. ')
+      .replace(/\.\s*\./g, '.')
+      .replace(/,\s*,/g, ',')
       .replace(/\s+/g, ' ')
       .trim();
 
     if (cleaned.length <= maxChars) return cleaned;
     const slice = cleaned.slice(0, maxChars);
-    const lastPeriod = Math.max(slice.lastIndexOf('.'), slice.lastIndexOf('?'), slice.lastIndexOf('!'));
-    if (lastPeriod > maxChars * 0.5) {
+    const lastPeriod = Math.max(slice.lastIndexOf('.'), slice.lastIndexOf('?'), slice.lastIndexOf('!'), slice.lastIndexOf('।'));
+    if (lastPeriod > maxChars * 0.45) {
       return slice.slice(0, lastPeriod + 1);
     }
-    return `${slice.trim()}...`;
+    return `${slice.trim()}.`;
+  }
+
+  private buildMaleSpeechStylePrompt(language: DetectedLanguageStyle): string {
+    const basePersona =
+      'Deep, rich, warm, calm, confident, and mature adult Indian male voice speaking at a natural conversational pace with smooth rhythm, natural pauses, and zero robotic stiffness or exaggeration.';
+
+    if (language === 'hindi') {
+      return `${basePersona} Speak in natural, fluent Indian Hindi with authentic Indian pronunciation and warm mentor-like clarity.`;
+    }
+    if (language === 'hinglish') {
+      return `${basePersona} Speak in natural Indian Hinglish, pronouncing Hindi phrases warmly and Indian English scientific terms clearly without artificial accent shifts.`;
+    }
+    return `${basePersona} Speak in clear, composed, articulate Indian English accent with natural conversational intonation.`;
   }
 
   public async synthesizeSpeech(
     rawText: string,
-    requestedVoiceName?: string
-  ): Promise<{ audioBase64: string; mimeType: string; model: string; spokenText: string }> {
+    requestedVoiceName?: string,
+    requestedModel?: string
+  ): Promise<{
+    audioBase64: string;
+    mimeType: string;
+    model: string;
+    voiceName: string;
+    languageStyle: DetectedLanguageStyle;
+    spokenText: string;
+  }> {
+    const store = db.getData();
+    const cfg = store.assistantConfig;
+    if (cfg.syncWithAdminAiConfig !== false && store.aiConfig.providerSettings?.gemini?.enabled === false) {
+      const err: any = new Error('Gemini provider is currently disabled in Admin AI Control Center.');
+      err.code = 'provider_disabled';
+      err.status = 503;
+      throw err;
+    }
+
     const client = this.createClient();
     if (!client) {
       const err: any = new Error('GEMINI_API_KEY is not configured for server voice synthesis.');
@@ -375,9 +607,8 @@ export class AssistantEngine {
       throw err;
     }
 
-    const cfg = db.getData().assistantConfig;
-    const model = this.resolveSafeTtsModel(cfg.voiceModel);
-    const voiceName = requestedVoiceName || cfg.voiceName || 'Kore';
+    const model = this.resolveSafeTtsModel(requestedModel || cfg.voiceModel);
+    const voiceName = this.resolveSafeMaleVoice(requestedVoiceName || cfg.voiceName);
     const spokenText = this.sanitizeTextForSpeech(rawText, Math.max(250, cfg.maxVoiceResponseChars || 700));
 
     if (!spokenText) {
@@ -387,10 +618,17 @@ export class AssistantEngine {
       throw err;
     }
 
-    try {
-      const response = await client.models.generateContent({
+    const languageStyle = this.detectLanguageStyle(spokenText);
+    const speechStyle = this.buildMaleSpeechStylePrompt(languageStyle);
+
+    const runGenerateAudio = async (includeMetadata: boolean) => {
+      const part: any = includeMetadata
+        ? { text: spokenText, speechMetadata: { style: speechStyle } }
+        : { text: spokenText };
+
+      return client.models.generateContent({
         model,
-        contents: [{ parts: [{ text: spokenText }] }],
+        contents: [{ role: 'user', parts: [part] }],
         config: {
           responseModalities: ['AUDIO'],
           speechConfig: {
@@ -402,8 +640,24 @@ export class AssistantEngine {
           },
         },
       });
+    };
 
-      const inlineData = response.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+    try {
+      let response: any;
+      try {
+        response = await runGenerateAudio(true);
+      } catch (metaErr: any) {
+        const errText = String(metaErr?.message || metaErr || '').toLowerCase();
+        if (errText.includes('speechmetadata') || errText.includes('unknown field') || errText.includes('invalid argument')) {
+          response = await runGenerateAudio(false);
+        } else {
+          throw metaErr;
+        }
+      }
+
+      const parts = response?.candidates?.[0]?.content?.parts || [];
+      const audioPart = parts.find((p: any) => p?.inlineData?.data);
+      const inlineData = audioPart?.inlineData;
       const audioBase64 = inlineData?.data;
       const mimeType = inlineData?.mimeType || 'audio/wav';
 
@@ -412,7 +666,14 @@ export class AssistantEngine {
       }
 
       db.incrementAiUsage(Math.ceil(spokenText.length / 4));
-      return { audioBase64, mimeType, model, spokenText };
+      return {
+        audioBase64,
+        mimeType,
+        model,
+        voiceName,
+        languageStyle,
+        spokenText,
+      };
     } catch (err: any) {
       if (this.isQuotaOrRateError(err)) {
         const e: any = new Error('Server voice synthesis quota temporarily reached.');

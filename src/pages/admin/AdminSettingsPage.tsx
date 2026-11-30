@@ -14,6 +14,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Settings,
   Sparkles,
@@ -26,19 +27,17 @@ import {
   Sun,
   Moon,
   Monitor,
-  Save,
   CheckCircle,
   AlertCircle,
-  RefreshCw,
   Gamepad2
 } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext.tsx';
 import { useTheme } from '../../context/ThemeContext.tsx';
 import { useMaintenance } from '../../context/MaintenanceContext.tsx';
-import { BIOSCIENCE_MASTERY_URLS } from '../../data/ecosystemLinks.ts';
+import { safeFetchJson } from '../../utils/safeApi.ts';
 
 export const AdminSettingsPage: React.FC = () => {
-  const { token, adminUser } = useAdminAuth();
+  const { adminUser } = useAdminAuth();
   const { adminTheme, setAdminTheme, theme: publicTheme, setTheme: setPublicTheme } = useTheme();
   const { data: maintenanceData, refresh: refetchMaintenance } = useMaintenance();
 
@@ -95,12 +94,10 @@ export const AdminSettingsPage: React.FC = () => {
   const handleSaveMiniGames = async () => {
     try {
       setSaving(true);
-      const res = await fetch('/api/admin/maintenance/config', {
+      setSuccessMsg(null);
+      setErrorMsg(null);
+      const res = await safeFetchJson('/api/admin/maintenance', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify({
           mini_games: miniGames,
         }),
@@ -109,7 +106,7 @@ export const AdminSettingsPage: React.FC = () => {
         setSuccessMsg('Mini-games settings saved successfully.');
         refetchMaintenance();
       } else {
-        setErrorMsg('Failed to save mini games configuration.');
+        setErrorMsg(res.error || 'Failed to save mini games configuration.');
       }
     } catch {
       setErrorMsg('Network error while saving settings.');
@@ -425,13 +422,13 @@ export const AdminSettingsPage: React.FC = () => {
                     Create new popups, configure background/text color pickers, and customize CTA buttons.
                   </p>
                 </div>
-                <a
-                  href="/admin/popups"
+                <Link
+                  to="/admin/popups"
                   className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold shadow-xs flex items-center gap-1.5"
                 >
                   <span>Open Popup Manager</span>
                   <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -451,12 +448,12 @@ export const AdminSettingsPage: React.FC = () => {
                 </p>
               </div>
 
-              <a
-                href="/admin/maintenance"
+              <Link
+                to="/admin/maintenance"
                 className="px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
               >
                 Maintenance Control Panel →
-              </a>
+              </Link>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -572,13 +569,13 @@ export const AdminSettingsPage: React.FC = () => {
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Configure meta tags, OpenGraph sharing cards, and academic descriptions.
             </p>
-            <a
-              href="/admin/seo"
+            <Link
+              to="/admin/seo"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold shadow-xs"
             >
               <span>Open Dedicated SEO Editor</span>
               <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+            </Link>
           </div>
         )}
 
@@ -694,13 +691,13 @@ export const AdminSettingsPage: React.FC = () => {
             </div>
 
             <div className="pt-2">
-              <a
-                href="/admin/ecosystem"
+              <Link
+                to="/admin/ecosystem"
                 className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs shadow-xs inline-flex items-center gap-1.5"
               >
                 <span>Edit Full Ecosystem Config</span>
                 <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+              </Link>
             </div>
           </div>
         )}

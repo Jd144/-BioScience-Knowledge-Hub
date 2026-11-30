@@ -1,7 +1,11 @@
 import express, { Request, Response } from 'express';
 import { db, OpportunityItem } from './db.js';
+import { BoundedSlidingWindowLimiter } from './security/sanitize.js';
 
 export const publicRouter = express.Router();
+
+const newsletterLimiter = new BoundedSlidingWindowLimiter(8, 10 * 60 * 1000);
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
  * GET /api/public/opportunities
@@ -89,19 +93,39 @@ publicRouter.get('/dispatches', (req: Request, res: Response) => {
  * Public newsletter subscription
  */
 publicRouter.post('/newsletter/subscribe', (req: Request, res: Response) => {
-  const { email, preferredCategories } = req.body;
-  if (!email || typeof email !== 'string' || !email.includes('@')) {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const rate = newsletterLimiter.check(`newsletter:${ip}`);
+  if (!rate.allowed) {
+    return res.status(429).json({
+      error: `Too many subscription requests. Please try again in ${rate.retryAfterSec}s.`,
+    });
+  }
+
+  const { email, preferredCategories } = req.body || {};
+  if (!email || typeof email !== 'string') {
     return res.status(400).json({ error: 'Valid email address is required.' });
   }
 
   const cleanEmail = email.toLowerCase().trim();
+  if (cleanEmail.length > 180 || !EMAIL_REGEX.test(cleanEmail)) {
+    return res.status(400).json({ error: 'Valid email address is required.' });
+  }
+
+  const safeCategories = Array.isArray(preferredCategories)
+    ? preferredCategories
+        .filter((c): c is string => typeof c === 'string')
+        .map((c) => c.trim().slice(0, 50))
+        .filter(Boolean)
+        .slice(0, 10)
+    : undefined;
+
   const store = db.getData();
 
   const existing = store.newsletterSubscribers.find((s) => s.email === cleanEmail);
   if (existing) {
     if (existing.status === 'unsubscribed') {
       existing.status = 'active';
-      existing.preferredCategories = preferredCategories || existing.preferredCategories;
+      existing.preferredCategories = safeCategories || existing.preferredCategories;
       db.save();
     }
     return res.json({ success: true, message: 'Subscription preferences updated successfully.' });
@@ -112,7 +136,7 @@ publicRouter.post('/newsletter/subscribe', (req: Request, res: Response) => {
     email: cleanEmail,
     subscribedAt: new Date().toISOString(),
     status: 'active' as const,
-    preferredCategories: Array.isArray(preferredCategories) ? preferredCategories : ['Jobs', 'Exams', 'Internships'],
+    preferredCategories: safeCategories && safeCategories.length > 0 ? safeCategories : ['Jobs', 'Exams', 'Internships'],
   };
 
   store.newsletterSubscribers.push(newSub);
@@ -139,11 +163,13 @@ publicRouter.get('/subjects', (req: Request, res: Response) => {
 
 /**
  * GET /api/public/subjects/:slug
- * Returns specific subject with its units, chapters, and topics
+ * Returns specific published subject with its units, chapters, and topics
  */
 publicRouter.get('/subjects/:slug', (req: Request, res: Response) => {
   const store = db.getData();
-  const sub = (store.subjects || []).find((s) => s.slug === req.params.slug || s.id === req.params.slug);
+  const sub = (store.subjects || []).find(
+    (s) => s.isPublished !== false && (s.slug === req.params.slug || s.id === req.params.slug)
+  );
   if (!sub) {
     return res.status(404).json({ error: 'Subject not found' });
   }

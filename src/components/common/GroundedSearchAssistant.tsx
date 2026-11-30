@@ -8,6 +8,15 @@ interface GroundedSearchAssistantProps {
   subjectName?: string;
 }
 
+function isSafeExternalUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 export const GroundedSearchAssistant: React.FC<GroundedSearchAssistantProps> = ({
   initialTopicTitle = 'Biotechnology & Life Sciences Research',
   subjectName = 'BioScience Hub',
@@ -26,7 +35,8 @@ export const GroundedSearchAssistant: React.FC<GroundedSearchAssistantProps> = (
   ];
 
   const handleSearch = async (promptToSend: string) => {
-    if (!promptToSend.trim()) return;
+    const cleanPrompt = promptToSend.trim();
+    if (!cleanPrompt) return;
     setIsLoading(true);
     setErrorMsg(null);
     setResultText(null);
@@ -36,7 +46,7 @@ export const GroundedSearchAssistant: React.FC<GroundedSearchAssistantProps> = (
       const res = await safeFetchJson<{ text: string; sources: { title: string; url: string }[] }>('/api/gemini-search-grounding', {
         method: 'POST',
         body: JSON.stringify({
-          prompt: `You are an expert scientific researcher and biotechnology professor at BioScience Hub. Provide a detailed, accurate, and evidence-based explanation for: "${promptToSend}". Include scientific principles, real protein/chemical identifiers, and cite authoritative sources. Answer thoroughly in English with clear headings.`,
+          prompt: cleanPrompt,
         }),
       });
 
@@ -167,18 +177,20 @@ export const GroundedSearchAssistant: React.FC<GroundedSearchAssistantProps> = (
                 Google Search Grounding Citations:
               </span>
               <div className="flex flex-wrap gap-2">
-                {sources.map((src, i) => (
-                  <a
-                    key={i}
-                    href={src.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] text-slate-300 bg-slate-800/90 hover:bg-slate-700 hover:text-cyan-300 border border-slate-700 px-2.5 py-1 rounded-md transition-colors"
-                  >
-                    <span className="truncate max-w-[220px]">{src.title}</span>
-                    <ExternalLink className="w-3 h-3 shrink-0 text-cyan-400" />
-                  </a>
-                ))}
+                {sources
+                  .filter((src) => isSafeExternalUrl(src.url))
+                  .map((src, i) => (
+                    <a
+                      key={i}
+                      href={src.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] text-slate-300 bg-slate-800/90 hover:bg-slate-700 hover:text-cyan-300 border border-slate-700 px-2.5 py-1 rounded-md transition-colors"
+                    >
+                      <span className="truncate max-w-[220px]">{src.title}</span>
+                      <ExternalLink className="w-3 h-3 shrink-0 text-cyan-400" />
+                    </a>
+                  ))}
               </div>
             </div>
           )}

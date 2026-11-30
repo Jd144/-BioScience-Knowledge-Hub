@@ -28,42 +28,47 @@ export const AdminContactNewsletterPage: React.FC = () => {
   }, [token]);
 
   const updateStatus = async (id: string, status: string) => {
-    try {
-      const res = await fetch(`/api/admin/contacts/${id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ status }),
-      });
-      if (res.ok) {
-        setSuccessMsg(`Status updated to "${status}".`);
-        fetchData();
-      }
-    } catch (e) {
-      console.error(e);
+    const res = await safeFetchJson(`/api/admin/contacts/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) {
+      setSuccessMsg(`Status updated to "${status}".`);
+      fetchData();
     }
   };
 
   const deleteSubmission = async (id: string) => {
     if (!window.confirm('Delete this contact message?')) return;
-    try {
-      const res = await fetch(`/api/admin/contacts/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        setSuccessMsg('Submission removed.');
-        fetchData();
-      }
-    } catch (e) {
-      console.error(e);
+    const res = await safeFetchJson(`/api/admin/contacts/${id}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) {
+      setSuccessMsg('Submission removed.');
+      fetchData();
     }
   };
 
-  const downloadCsv = () => {
-    window.open(`/api/admin/newsletter/export-csv?auth=${token}`, '_blank');
+  const downloadCsv = async () => {
+    try {
+      const headers: Record<string, string> = {};
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      const res = await fetch('/api/admin/newsletter/export-csv', { headers });
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = 'bioscience_subscribers.csv';
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      URL.revokeObjectURL(objectUrl);
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   return (

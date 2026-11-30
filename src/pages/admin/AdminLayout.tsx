@@ -67,6 +67,13 @@ export const AdminLayout: React.FC = () => {
       badgeColor: 'bg-teal-600 text-white',
     },
     {
+      to: '/admin/weekly-edition',
+      label: 'BioScience Weekly',
+      icon: Newspaper,
+      badge: 'TUESDAY 6AM',
+      badgeColor: 'bg-slate-700 text-white',
+    },
+    {
       to: '/admin/maintenance',
       label: 'Maintenance Control',
       icon: ShieldAlert,

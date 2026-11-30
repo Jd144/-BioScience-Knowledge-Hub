@@ -35,6 +35,10 @@ interface AssistantPublicConfig {
   welcomeMessageHinglish: string;
   voiceWelcomeHinglish: string;
   allowGuestAccess: boolean;
+  voiceGender?: 'male';
+  voiceName?: string;
+  voiceModel?: string;
+  speakingSpeed?: number;
   voiceTtsMode: 'gemini_tts' | 'browser_fallback';
   maxMessageLength: number;
   starterSuggestions: string[];
@@ -42,6 +46,7 @@ interface AssistantPublicConfig {
     chatAvailable: boolean;
     voiceAvailable: boolean;
     serverVoiceAvailable: boolean;
+    activeProvider?: string;
   };
 }
 
@@ -84,6 +89,10 @@ const FALLBACK_PUBLIC_CONFIG: AssistantPublicConfig = {
   voiceWelcomeHinglish:
     'Hello! Main BioScience Mastery ka Virtual Assistant hoon. Aap mujhse Hindi, Hinglish ya English mein kuch bhi pooch sakte hain. Bataiye, main aapki kya help kar sakta hoon?',
   allowGuestAccess: true,
+  voiceGender: 'male',
+  voiceName: 'Charon',
+  voiceModel: 'gemini-3.8-flash-lite-tts',
+  speakingSpeed: 1.0,
   voiceTtsMode: 'gemini_tts',
   maxMessageLength: 1500,
   starterSuggestions: DEFAULT_STARTERS,
@@ -480,7 +489,7 @@ export const VirtualAssistantWidget: React.FC = () => {
     };
   }, [stopAudioPlayback, stopMicCapture]);
 
-  // Browser SpeechSynthesis Fallback
+  // Browser SpeechSynthesis Fallback — Strictly Male Voice Priority & Female Exclusion
   const speakWithBrowserFallback = useCallback(
     (text: string): Promise<void> => {
       return new Promise((resolve) => {
@@ -492,6 +501,8 @@ export const VirtualAssistantWidget: React.FC = () => {
           window.speechSynthesis.cancel();
           const clean = text
             .replace(/```[\s\S]*?```/g, '')
+            .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1')
+            .replace(/https?:\/\/\S+/g, '')
             .replace(/[*_`#$|]/g, ' ')
             .replace(/\s+/g, ' ')
             .trim()
@@ -501,46 +512,109 @@ export const VirtualAssistantWidget: React.FC = () => {
             return;
           }
 
-          const utter = new SpeechSynthesisUtterance(clean);
-          const hasDevanagari = /[\u0900-\u097F]/.test(clean);
-          utter.lang = hasDevanagari ? 'hi-IN' : 'en-IN';
-          utter.rate = 1.0;
+          const pickMaleVoice = (voices: SpeechSynthesisVoice[], isHindiScript: boolean) => {
+            if (!voices.length) return { voice: null as SpeechSynthesisVoice | null, confirmedMale: false };
+            const femalePattern =
+              /heera|kalpana|swara|lekha|veena|zira|samantha|victoria|karen|neerja|kavya|aditi|raveena|tessa|moira|fiona|female|woman|girl|cortana|susan|linda|hazel|kate|serena|siri/i;
+            const malePattern =
+              /ravi|prabhat|madhur|hemant|rishi|daniel|george|ryan|arthur|oliver|guy|david|mark|james|alex|aaron|andrew|steven|thomas|male/i;
 
-          setVoiceState('speaking');
-          speakingPulseTimerRef.current = window.setInterval(() => {
-            setAudioLevel(0.25 + Math.random() * 0.55);
-          }, 140);
+            const nonFemaleVoices = voices.filter((v) => !femalePattern.test(v.name));
+            const targetLangPrefix = isHindiScript ? 'hi' : 'en';
 
-          utter.onend = () => {
-            if (speakingPulseTimerRef.current) {
-              window.clearInterval(speakingPulseTimerRef.current);
-              speakingPulseTimerRef.current = null;
-            }
-            setAudioLevel(0);
-            setVoiceState((prev) => (prev === 'speaking' ? 'idle' : prev));
-            resolve();
+            const preferredRegionalMale =
+              nonFemaleVoices.find(
+                (v) =>
+                  (v.lang.toLowerCase().startsWith(targetLangPrefix) || v.lang.toLowerCase().includes('-in')) &&
+                  malePattern.test(v.name)
+              ) ||
+              nonFemaleVoices.find((v) => v.lang.toLowerCase().includes('-in') && !femalePattern.test(v.name)) ||
+              nonFemaleVoices.find((v) => v.lang.toLowerCase().startsWith(targetLangPrefix) && malePattern.test(v.name)) ||
+              nonFemaleVoices.find((v) => malePattern.test(v.name)) ||
+              nonFemaleVoices.find((v) => v.lang.toLowerCase().startsWith(targetLangPrefix)) ||
+              null;
+
+            return {
+              voice: preferredRegionalMale,
+              confirmedMale: Boolean(preferredRegionalMale && malePattern.test(preferredRegionalMale.name)),
+            };
           };
-          utter.onerror = () => {
-            if (speakingPulseTimerRef.current) {
-              window.clearInterval(speakingPulseTimerRef.current);
-              speakingPulseTimerRef.current = null;
+
+          const executeSpeak = (voices: SpeechSynthesisVoice[]) => {
+            if (isMutedRef.current) {
+              resolve();
+              return;
             }
-            setAudioLevel(0);
-            setVoiceState((prev) => (prev === 'speaking' ? 'idle' : prev));
-            resolve();
+            const utter = new SpeechSynthesisUtterance(clean);
+            const hasDevanagari = /[\u0900-\u097F]/.test(clean);
+            utter.lang = hasDevanagari ? 'hi-IN' : 'en-IN';
+            const speed = Math.max(0.85, Math.min(1.2, config?.speakingSpeed || 1.0));
+            utter.rate = speed;
+
+            const { voice, confirmedMale } = pickMaleVoice(voices, hasDevanagari);
+            if (voice) {
+              utter.voice = voice;
+            }
+            // Keep natural deep/calm male pitch (slightly lower if voice gender couldn't be confirmed by name)
+            utter.pitch = confirmedMale ? 0.94 : 0.84;
+
+            setVoiceState('speaking');
+            speakingPulseTimerRef.current = window.setInterval(() => {
+              setAudioLevel(0.25 + Math.random() * 0.55);
+            }, 140);
+
+            utter.onend = () => {
+              if (speakingPulseTimerRef.current) {
+                window.clearInterval(speakingPulseTimerRef.current);
+                speakingPulseTimerRef.current = null;
+              }
+              setAudioLevel(0);
+              setVoiceState((prev) => (prev === 'speaking' ? 'idle' : prev));
+              resolve();
+            };
+            utter.onerror = () => {
+              if (speakingPulseTimerRef.current) {
+                window.clearInterval(speakingPulseTimerRef.current);
+                speakingPulseTimerRef.current = null;
+              }
+              setAudioLevel(0);
+              setVoiceState((prev) => (prev === 'speaking' ? 'idle' : prev));
+              resolve();
+            };
+
+            window.speechSynthesis.speak(utter);
           };
 
-          window.speechSynthesis.speak(utter);
+          const existingVoices = window.speechSynthesis.getVoices();
+          if (existingVoices.length > 0) {
+            executeSpeak(existingVoices);
+          } else {
+            let spoken = false;
+            const onVoicesReady = () => {
+              if (spoken) return;
+              spoken = true;
+              window.speechSynthesis.removeEventListener?.('voiceschanged', onVoicesReady);
+              executeSpeak(window.speechSynthesis.getVoices());
+            };
+            window.speechSynthesis.addEventListener?.('voiceschanged', onVoicesReady);
+            window.setTimeout(() => {
+              if (!spoken) {
+                spoken = true;
+                window.speechSynthesis.removeEventListener?.('voiceschanged', onVoicesReady);
+                executeSpeak(window.speechSynthesis.getVoices());
+              }
+            }, 350);
+          }
         } catch {
           setVoiceState('idle');
           resolve();
         }
       });
     },
-    []
+    [config?.speakingSpeed]
   );
 
-  // Speak Text via Server TTS (gemini-3.8-flash-lite-tts) with graceful browser fallback
+  // Speak Text via Server TTS (deep verified male Gemini voice) with graceful male-first browser fallback
   const speakText = useCallback(
     async (text: string) => {
       if (!text.trim() || isMutedRef.current) return;
@@ -567,7 +641,7 @@ export const VirtualAssistantWidget: React.FC = () => {
             'Content-Type': 'application/json',
             'X-Assistant-Owner-Token': activeToken,
           },
-          body: JSON.stringify({ text }),
+          body: JSON.stringify({ text, voiceName: config?.voiceName }),
         });
 
         if (!res.ok) {
@@ -587,6 +661,13 @@ export const VirtualAssistantWidget: React.FC = () => {
 
         const audio = ensureAudioElement();
         audio.src = objectUrl;
+        const targetSpeed =
+          typeof data.speakingSpeed === 'number'
+            ? data.speakingSpeed
+            : typeof config?.speakingSpeed === 'number'
+            ? config.speakingSpeed
+            : 1.0;
+        audio.playbackRate = Math.max(0.85, Math.min(1.2, targetSpeed));
         audio.setAttribute('playsinline', 'true');
 
         speakingPulseTimerRef.current = window.setInterval(() => {
@@ -616,7 +697,6 @@ export const VirtualAssistantWidget: React.FC = () => {
             cleanup();
           };
           audio.play().catch(async () => {
-            // Mobile OS blocked audio autoplay after async call: fallback gracefully to SpeechSynthesis or idle
             cleanup();
           });
         });
@@ -1302,7 +1382,11 @@ export const VirtualAssistantWidget: React.FC = () => {
                   isOnline ? 'bg-emerald-400' : 'bg-amber-400'
                 }`}
               />
-              <span>{isOnline ? 'Online · Hindi / Hinglish / EN' : 'Service Unavailable'}</span>
+              <span>
+                {isOnline
+                  ? `Online · Male Voice (${activeConfig.voiceName || 'Charon'}) · HI / EN`
+                  : 'Service Unavailable'}
+              </span>
             </div>
           </div>
         </div>

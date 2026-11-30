@@ -111,6 +111,11 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/weekly-edition" className="text-cyan-400 font-semibold hover:underline">
+                  BioScience Weekly Edition →
+                </Link>
+              </li>
+              <li>
                 <Link to="/newsletter" className="text-cyan-400 hover:underline">
                   Weekly Newsletter →
                 </Link>

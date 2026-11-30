@@ -37,8 +37,10 @@ import {
   Wand2,
   Eye
 } from 'lucide-react';
+import DOMPurify from 'dompurify';
 import { useAdminAuth } from '../../context/AdminAuthContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
+import { AssistantControlSection } from '../../components/admin/AssistantControlSection.tsx';
 
 interface ProviderHealth {
   provider: string;
@@ -123,7 +125,7 @@ interface AiLog {
 export const AdminAiControlCenterPage: React.FC = () => {
   const { token } = useAdminAuth();
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'deadlines' | 'command' | 'research' | 'verification' | 'exams' | 'dispatches' | 'logs' | 'settings'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'assistant' | 'deadlines' | 'command' | 'research' | 'verification' | 'exams' | 'dispatches' | 'logs' | 'settings'>('overview');
   const [statusData, setStatusData] = useState<AiStatusData | null>(null);
   const [providerHealth, setProviderHealth] = useState<ProviderHealth[]>([]);
   const [researchItems, setResearchItems] = useState<ResearchItem[]>([]);
@@ -701,6 +703,7 @@ export const AdminAiControlCenterPage: React.FC = () => {
       <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 overflow-x-auto pb-1 text-xs font-semibold">
         {[
           { id: 'overview', label: 'Overview & Providers', icon: Cpu },
+          { id: 'assistant', label: 'Virtual Assistant & Male Voice', icon: Sparkles },
           { id: 'deadlines', label: `Deadline Alerts (${deadlinePreview?.liveToday?.length || 0} Live)`, icon: Clock },
           { id: 'command', label: 'AI Prompt Command', icon: Terminal },
           { id: 'research', label: 'Research Control', icon: Search },
@@ -962,6 +965,13 @@ export const AdminAiControlCenterPage: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* ------------------------------------------------------------------------ */}
+      {/* TAB: VIRTUAL ASSISTANT & MALE VOICE AI (UNIFIED ADMIN AI CONFIG) */}
+      {/* ------------------------------------------------------------------------ */}
+      {activeTab === 'assistant' && (
+        <AssistantControlSection compactHeader />
       )}
 
       {/* ------------------------------------------------------------------------ */}
@@ -1800,7 +1810,9 @@ export const AdminAiControlCenterPage: React.FC = () => {
                   {/* HTML Preview Box */}
                   <div
                     className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 max-h-80 overflow-y-auto text-xs"
-                    dangerouslySetInnerHTML={{ __html: dispatch.fullDraftHtml }}
+                    dangerouslySetInnerHTML={{
+                      __html: DOMPurify.sanitize(dispatch.fullDraftHtml || '', { USE_PROFILES: { html: true } }),
+                    }}
                   />
                 </div>
               ))

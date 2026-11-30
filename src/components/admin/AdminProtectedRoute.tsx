@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext.tsx';
 import { ShieldAlert } from 'lucide-react';
 
@@ -34,12 +34,12 @@ export const AdminProtectedRoute: React.FC<Props> = ({ children, allowedRoles })
           <p className="text-xs text-slate-400">
             Your role (<strong className="text-cyan-400 uppercase">{adminUser.role}</strong>) does not have sufficient permissions to access this admin module. Required roles: {allowedRoles.join(', ')}.
           </p>
-          <a
-            href="/admin"
+          <Link
+            to="/admin"
             className="inline-block px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs"
           >
             Return to Dashboard
-          </a>
+          </Link>
         </div>
       </div>
     );

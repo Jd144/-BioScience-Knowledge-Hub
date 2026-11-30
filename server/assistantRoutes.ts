@@ -79,6 +79,10 @@ async function verifySupabaseBearer(accessToken: string): Promise<string | null>
     if (!res.ok) return null;
     const data = await res.json();
     if (data && typeof data.id === 'string' && data.id.length > 0) {
+      if (verifiedSupabaseCache.size >= 2000) {
+        const firstKey = verifiedSupabaseCache.keys().next().value;
+        if (firstKey !== undefined) verifiedSupabaseCache.delete(firstKey);
+      }
       verifiedSupabaseCache.set(accessToken, {
         userId: data.id,
         expiresAt: Date.now() + 5 * 60 * 1000,
@@ -96,11 +100,7 @@ function hashOwnerKey(rawKey: string): string {
 }
 
 function getClientIp(req: Request): string {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string') {
-    return forwarded.split(',')[0].trim();
-  }
-  return req.socket.remoteAddress || 'unknown';
+  return req.ip || req.socket.remoteAddress || 'unknown';
 }
 
 // Sliding window rate limiter & daily usage guard
@@ -112,6 +112,13 @@ function cleanupExpiredVoiceSessions() {
   const cutoff = Date.now() - 2 * 60 * 1000;
   for (const [id, ts] of activeVoiceSessions.entries()) {
     if (ts < cutoff) activeVoiceSessions.delete(id);
+  }
+}
+
+function pruneBoundedMap<K, V>(map: Map<K, V>, maxEntries: number) {
+  if (map.size >= maxEntries) {
+    const firstKey = map.keys().next().value;
+    if (firstKey !== undefined) map.delete(firstKey);
   }
 }
 
@@ -143,6 +150,8 @@ function checkRateLimit(rateKey: string): { allowed: boolean; reason?: string; r
     };
   }
 
+  pruneBoundedMap(minuteRateMap, 5000);
+  pruneBoundedMap(dailyUsageMap, 5000);
   timestamps.push(now);
   minuteRateMap.set(rateKey, timestamps);
 
@@ -177,6 +186,8 @@ assistantRouter.get('/config', (_req: Request, res: Response) => {
   const store = db.getData();
   const cfg = store.assistantConfig;
   const capabilities = assistantEngine.getCapabilities();
+  const resolvedVoiceName = assistantEngine.resolveSafeMaleVoice(cfg.voiceName);
+  const resolvedVoiceModel = assistantEngine.resolveSafeTtsModel(cfg.voiceModel);
 
   res.json({
     enabled: cfg.enabled,
@@ -186,6 +197,10 @@ assistantRouter.get('/config', (_req: Request, res: Response) => {
     welcomeMessageHinglish: cfg.welcomeMessageHinglish,
     voiceWelcomeHinglish: cfg.voiceWelcomeHinglish,
     allowGuestAccess: cfg.allowGuestAccess,
+    voiceGender: 'male',
+    voiceName: resolvedVoiceName,
+    voiceModel: resolvedVoiceModel,
+    speakingSpeed: typeof cfg.speakingSpeed === 'number' ? cfg.speakingSpeed : 1.0,
     voiceTtsMode: cfg.voiceTtsMode,
     maxMessageLength: cfg.maxMessageLength,
     starterSuggestions: STARTER_SUGGESTIONS,
@@ -193,6 +208,7 @@ assistantRouter.get('/config', (_req: Request, res: Response) => {
       chatAvailable: cfg.enabled && capabilities.chatAvailable,
       voiceAvailable: cfg.enabled && cfg.voiceEnabled && capabilities.chatAvailable,
       serverVoiceAvailable: capabilities.serverVoiceAvailable,
+      activeProvider: capabilities.activeAdminProvider,
     },
   });
 });
@@ -374,6 +390,10 @@ assistantRouter.post('/chat', async (req: Request, res: Response) => {
   }
 
   const normalizedMode: 'text' | 'voice' = mode === 'voice' ? 'voice' : 'text';
+  const safeRouteContext =
+    typeof routeContext === 'string' && /^\/[a-zA-Z0-9/_-]{0,100}$/.test(routeContext.trim())
+      ? routeContext.trim()
+      : undefined;
   const nowIso = new Date().toISOString();
 
   // Resolve or create owned conversation
@@ -434,7 +454,7 @@ assistantRouter.post('/chat', async (req: Request, res: Response) => {
         history: contextHistory,
         userMessage: cleanMessage,
         mode: normalizedMode,
-        routeContext: typeof routeContext === 'string' ? routeContext.slice(0, 120) : undefined,
+        routeContext: safeRouteContext,
         onChunk: (delta) => {
           sendEvent('chunk', { text: delta });
         },
@@ -505,7 +525,7 @@ assistantRouter.post('/chat', async (req: Request, res: Response) => {
       history: contextHistory,
       userMessage: cleanMessage,
       mode: normalizedMode,
-      routeContext: typeof routeContext === 'string' ? routeContext.slice(0, 120) : undefined,
+      routeContext: safeRouteContext,
     });
 
     const assistantMsgObj: AssistantMessage = {
@@ -704,8 +724,20 @@ assistantRouter.post('/tts', async (req: Request, res: Response) => {
     return res.status(400).json({ error: 'Speech text exceeds 2000 characters.', code: 'invalid_input' });
   }
 
+  const ttsRate = checkRateLimit(`tts:${owner.ownerHash}:${getClientIp(req)}`);
+  if (!ttsRate.allowed) {
+    store.assistantStats.rateLimitedCount += 1;
+    db.save();
+    return res.status(429).json({ error: ttsRate.reason, code: 'rate_limited', retryAfterSec: ttsRate.retryAfterSec });
+  }
+
+  const safeRequestedVoice =
+    typeof voiceName === 'string' && voiceName.trim()
+      ? assistantEngine.resolveSafeMaleVoice(voiceName.trim())
+      : undefined;
+
   try {
-    const result = await assistantEngine.synthesizeSpeech(text, typeof voiceName === 'string' ? voiceName : undefined);
+    const result = await assistantEngine.synthesizeSpeech(text, safeRequestedVoice);
     store.assistantStats.totalTtsRequests += 1;
     store.assistantStats.lastActivityAt = new Date().toISOString();
     db.save();
@@ -714,6 +746,10 @@ assistantRouter.post('/tts', async (req: Request, res: Response) => {
       audioBase64: result.audioBase64,
       mimeType: result.mimeType,
       model: result.model,
+      voiceName: result.voiceName,
+      voiceGender: 'male',
+      languageStyle: result.languageStyle,
+      speakingSpeed: typeof cfg.speakingSpeed === 'number' ? cfg.speakingSpeed : 1.0,
       spokenText: result.spokenText,
     });
   } catch (err: any) {

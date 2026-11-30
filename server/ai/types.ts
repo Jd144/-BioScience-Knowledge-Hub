@@ -40,10 +40,14 @@ export interface ProviderHealthStatus {
 export function sanitizeUntrustedContent(raw: string, maxChars: number = 25000): string {
   if (!raw || typeof raw !== 'string') return '';
 
-  let cleaned = raw
+  // Bound input length prior to regex stripping to prevent ReDoS on pathological HTML payloads
+  const preLimit = Math.max(maxChars * 4, 100000);
+  const boundedRaw = raw.length > preLimit ? raw.slice(0, preLimit) : raw;
+
+  let cleaned = boundedRaw
     // Strip script and style tags and their contents
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, ' ')
-    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, ' ')
+    .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
     // Strip HTML tags to plain text
     .replace(/<[^>]+>/g, ' ')
     // Normalize excessive whitespace

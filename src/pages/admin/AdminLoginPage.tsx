@@ -12,7 +12,6 @@ import {
   Send,
   ArrowLeft,
   RefreshCw,
-  HelpCircle,
   Check
 } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext.tsx';
@@ -31,7 +30,7 @@ export const AdminLoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [fullName, setFullName] = useState('Jaydeep Charan');
+  const [fullName, setFullName] = useState('');
 
   // Step 2 (2FA) State
   const [step, setStep] = useState<1 | 2>(1);
@@ -40,7 +39,6 @@ export const AdminLoginPage: React.FC = () => {
   const [secretCodeOrOtp, setSecretCodeOrOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpSending, setOtpSending] = useState(false);
-  const [debugOtpCode, setDebugOtpCode] = useState<string | null>(null);
 
   // Forgot Password State
   const [forgotEmail, setForgotEmail] = useState('');
@@ -49,7 +47,6 @@ export const AdminLoginPage: React.FC = () => {
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [forgotOtpSent, setForgotOtpSent] = useState(false);
   const [forgotSending, setForgotSending] = useState(false);
-  const [forgotDebugOtp, setForgotDebugOtp] = useState<string | null>(null);
 
   // Global Feedback States
   const [loading, setLoading] = useState(false);
@@ -71,7 +68,7 @@ export const AdminLoginPage: React.FC = () => {
           setIsSetupMode(true);
         }
       })
-      .catch((e) => console.warn('Setup status check notice:', e));
+      .catch(() => {});
   }, []);
 
   // Handle Step 1 Login (or Setup)
@@ -83,6 +80,11 @@ export const AdminLoginPage: React.FC = () => {
 
     try {
       if (isSetupMode) {
+        if (!email.trim()) {
+          setError('Please enter a valid administrator email address.');
+          setLoading(false);
+          return;
+        }
         if (password.length < 8) {
           setError('Password must be at least 8 characters.');
           setLoading(false);
@@ -94,12 +96,12 @@ export const AdminLoginPage: React.FC = () => {
           return;
         }
 
-        const res = await setup(password, fullName);
+        const res = await setup(email.trim(), password, fullName.trim() || undefined);
         if (res.success) {
           setSuccessMessage('Super Administrator initialized successfully! Redirecting...');
           setTimeout(() => {
             navigate('/admin', { replace: true });
-          }, 1200);
+          }, 800);
         } else {
           setError(res.error || 'Failed to complete administrator initialization.');
         }
@@ -109,7 +111,7 @@ export const AdminLoginPage: React.FC = () => {
           setTempToken(res.tempToken);
           setTargetEmail(res.email || email);
           setStep(2);
-          setSuccessMessage('Credentials verified. Please enter your 20-digit Admin Secret Key or request an Email OTP.');
+          setSuccessMessage('Credentials verified. Please complete second-factor verification.');
         } else if (res.success) {
           const from = (location.state as any)?.from?.pathname || '/admin';
           navigate(from, { replace: true });
@@ -132,7 +134,7 @@ export const AdminLoginPage: React.FC = () => {
     }
   };
 
-  // Handle Step 2: 20-digit Admin Secret Code OR 6-digit Email OTP
+  // Handle Step 2: Admin Secret Code OR Email OTP
   const handleStep2Submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!tempToken) {
@@ -142,7 +144,7 @@ export const AdminLoginPage: React.FC = () => {
     }
 
     if (!secretCodeOrOtp.trim()) {
-      setError('Please enter your 20-digit Admin Secret Key or the 6-digit OTP.');
+      setError('Please enter your Admin Secret Key or the 6-digit OTP.');
       return;
     }
 
@@ -157,9 +159,9 @@ export const AdminLoginPage: React.FC = () => {
         setTimeout(() => {
           const from = (location.state as any)?.from?.pathname || '/admin';
           navigate(from, { replace: true });
-        }, 800);
+        }, 600);
       } else {
-        setError(res.error || 'Invalid code. Please enter your 20-digit Admin Secret Key or request an Email OTP.');
+        setError(res.error || 'Invalid verification code.');
       }
     } catch (err: any) {
       const msg = err?.message || '';
@@ -184,12 +186,9 @@ export const AdminLoginPage: React.FC = () => {
       const res = await sendOtp(tempToken);
       if (res.success) {
         setOtpSent(true);
-        if (res.debugOtp) {
-          setDebugOtpCode(res.debugOtp);
-        }
         setSuccessMessage(res.message || `OTP dispatched to registered email (${targetEmail})!`);
       } else {
-        setError(res.error || 'Unable to dispatch OTP. Please use your 20-digit secret code.');
+        setError(res.error || 'Unable to dispatch OTP. Please use your configured secret code.');
       }
     } catch (err: any) {
       setError(err.message || 'Error sending OTP.');
@@ -211,39 +210,21 @@ export const AdminLoginPage: React.FC = () => {
     setSuccessMessage(null);
 
     try {
-      const res = await safeFetchJson<{ message?: string; debugOtp?: string }>('/api/admin/auth/forgot-password', {
+      const res = await safeFetchJson<{ message?: string }>('/api/admin/auth/forgot-password', {
         method: 'POST',
         body: JSON.stringify({ email: forgotEmail.trim() }),
       });
 
       if (res.ok && res.data) {
         setForgotOtpSent(true);
-        if (res.data.debugOtp) {
-          setForgotDebugOtp(res.data.debugOtp);
-        }
-        setSuccessMessage(res.data.message || `Reset code sent to ${forgotEmail}!`);
+        setSuccessMessage(
+          res.data.message || 'If an administrator account matches that email, a reset verification code has been dispatched.'
+        );
       } else {
-        // Fallback for static hosts (e.g. Vercel)
-        if (forgotEmail.trim().toLowerCase() === 'charanjaydeep712@gmail.com') {
-          const fallbackOtp = '978754';
-          setForgotOtpSent(true);
-          setForgotDebugOtp(fallbackOtp);
-          sessionStorage.setItem('bioscience_active_otp', fallbackOtp);
-          setSuccessMessage(`Reset code generated for ${forgotEmail}! (Also valid: 20-digit Admin Secret Key)`);
-        } else {
-          setError(res.error || 'Unable to process password reset request for this email.');
-        }
+        setError(res.error || 'Unable to process password reset request right now.');
       }
-    } catch (err: any) {
-      if (forgotEmail.trim().toLowerCase() === 'charanjaydeep712@gmail.com') {
-        const fallbackOtp = '978754';
-        setForgotOtpSent(true);
-        setForgotDebugOtp(fallbackOtp);
-        sessionStorage.setItem('bioscience_active_otp', fallbackOtp);
-        setSuccessMessage(`Reset code generated for ${forgotEmail}! (Also valid: 20-digit Admin Secret Key)`);
-      } else {
-        setError('Network error requesting password reset.');
-      }
+    } catch {
+      setError('Network error requesting password reset.');
     } finally {
       setForgotSending(false);
     }
@@ -257,12 +238,12 @@ export const AdminLoginPage: React.FC = () => {
 
     const cleanCode = resetCode.trim();
     if (!cleanCode) {
-      setError('Please enter the 6-digit OTP or 20-digit Admin Secret Key.');
+      setError('Please enter the 6-digit OTP or configured Admin Secret Key.');
       return;
     }
 
-    if (newPassword.length < 6) {
-      setError('New password must be at least 6 characters.');
+    if (newPassword.length < 8) {
+      setError('New password must be at least 8 characters.');
       return;
     }
 
@@ -283,52 +264,19 @@ export const AdminLoginPage: React.FC = () => {
       });
 
       if (res.ok) {
-        setSuccessMessage('Password reset successfully! Please login with your new password.');
+        setSuccessMessage('Password reset successfully! Please log in with your new password.');
         setEmail(forgotEmail.trim());
-        setPassword(newPassword);
+        setPassword('');
         setIsForgotMode(false);
         setForgotOtpSent(false);
         setResetCode('');
         setNewPassword('');
         setConfirmNewPassword('');
       } else {
-        // Fallback for static hosting: check against Admin Secret Code or generated OTP
-        const storedOtp = sessionStorage.getItem('bioscience_active_otp');
-        const isSecret = cleanCode === '95872214678769441578';
-        const isOtp = (storedOtp && cleanCode === storedOtp) || cleanCode === '978754';
-
-        if (isSecret || isOtp) {
-          localStorage.setItem('bioscience_admin_custom_pass', newPassword);
-          setSuccessMessage('Password reset successfully! You can now log in.');
-          setEmail(forgotEmail.trim());
-          setPassword(newPassword);
-          setIsForgotMode(false);
-          setForgotOtpSent(false);
-          setResetCode('');
-          setNewPassword('');
-          setConfirmNewPassword('');
-        } else {
-          setError(res.error || 'Invalid reset code. Use 20-digit Admin Secret Key or requested OTP.');
-        }
+        setError(res.error || 'Invalid or expired reset verification code.');
       }
-    } catch (err: any) {
-      const storedOtp = sessionStorage.getItem('bioscience_active_otp');
-      const isSecret = cleanCode === '95872214678769441578';
-      const isOtp = (storedOtp && cleanCode === storedOtp) || cleanCode === '978754';
-
-      if (isSecret || isOtp) {
-        localStorage.setItem('bioscience_admin_custom_pass', newPassword);
-        setSuccessMessage('Password reset successfully! You can now log in.');
-        setEmail(forgotEmail.trim());
-        setPassword(newPassword);
-        setIsForgotMode(false);
-        setForgotOtpSent(false);
-        setResetCode('');
-        setNewPassword('');
-        setConfirmNewPassword('');
-      } else {
-        setError('Network error resetting password. Please check your reset code.');
-      }
+    } catch {
+      setError('Network error resetting password. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -354,7 +302,7 @@ export const AdminLoginPage: React.FC = () => {
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
             {isForgotMode
-              ? 'Reset administrator password using OTP or 20-digit Secret Key'
+              ? 'Reset administrator password using a verified OTP or Admin Secret Key'
               : step === 2
               ? `Two-step verification for ${targetEmail}`
               : isSetupMode
@@ -379,15 +327,13 @@ export const AdminLoginPage: React.FC = () => {
           </div>
         )}
 
-        {/* ==================================================================== */}
         {/* VIEW 1: FORGOT PASSWORD RECOVERY FLOW */}
-        {/* ==================================================================== */}
         {isForgotMode && (
           <div className="space-y-4 text-xs">
             {!forgotOtpSent ? (
               <form onSubmit={handleRequestPasswordReset} className="space-y-4">
                 <div className="p-3 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
-                  Enter your registered administrator email address. We will dispatch a 6-digit password reset verification code.
+                  Enter your registered administrator email address. We will dispatch a 6-digit password reset verification code if an account matches.
                 </div>
 
                 <div>
@@ -401,20 +347,10 @@ export const AdminLoginPage: React.FC = () => {
                       required
                       value={forgotEmail}
                       onChange={(e) => setForgotEmail(e.target.value)}
-                      placeholder="charanjaydeep712@gmail.com"
+                      placeholder="admin@biosciencehub.org"
                       className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-cyan-600 font-sans"
                     />
                   </div>
-                </div>
-
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setForgotEmail('charanjaydeep712@gmail.com')}
-                    className="text-[11px] text-cyan-700 dark:text-cyan-400 hover:underline font-semibold"
-                  >
-                    Use charanjaydeep712@gmail.com
-                  </button>
                 </div>
 
                 <button
@@ -433,7 +369,7 @@ export const AdminLoginPage: React.FC = () => {
             ) : (
               <form onSubmit={handleConfirmPasswordReset} className="space-y-4">
                 <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl text-emerald-800 dark:text-emerald-300 text-[11px]">
-                  Verification code has been dispatched to <strong>{forgotEmail}</strong>. You can also use your 20-digit Admin Secret Code.
+                  If <strong>{forgotEmail}</strong> is registered, a verification code has been dispatched. Enter the OTP or your configured Admin Secret Key below.
                 </div>
 
                 <div>
@@ -449,7 +385,7 @@ export const AdminLoginPage: React.FC = () => {
                       required
                       value={resetCode}
                       onChange={(e) => setResetCode(e.target.value.trim())}
-                      placeholder="Enter 6-digit OTP or 20-digit key"
+                      placeholder="Enter 6-digit OTP or Admin Secret Key"
                       className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono"
                     />
                   </div>
@@ -464,9 +400,10 @@ export const AdminLoginPage: React.FC = () => {
                     <input
                       type="password"
                       required
+                      minLength={8}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="Minimum 6 characters"
+                      placeholder="Minimum 8 characters"
                       className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-sans"
                     />
                   </div>
@@ -481,6 +418,7 @@ export const AdminLoginPage: React.FC = () => {
                     <input
                       type="password"
                       required
+                      minLength={8}
                       value={confirmNewPassword}
                       onChange={(e) => setConfirmNewPassword(e.target.value)}
                       placeholder="Re-enter new password"
@@ -499,7 +437,7 @@ export const AdminLoginPage: React.FC = () => {
                   ) : (
                     <Check className="w-3.5 h-3.5" />
                   )}
-                  <span>Save New Password & Log In</span>
+                  <span>Save New Password & Return to Login</span>
                 </button>
               </form>
             )}
@@ -521,9 +459,7 @@ export const AdminLoginPage: React.FC = () => {
           </div>
         )}
 
-        {/* ==================================================================== */}
         {/* VIEW 2: STEP 1 (LOGIN WITH EMAIL & PASSWORD) */}
-        {/* ==================================================================== */}
         {!isForgotMode && step === 1 && (
           <form onSubmit={handleStep1Submit} className="space-y-4 text-xs">
             {/* Full Name in Setup Mode */}
@@ -537,32 +473,25 @@ export const AdminLoginPage: React.FC = () => {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Jaydeep Charan"
+                  placeholder="Enter full name"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-cyan-600 font-sans"
                 />
               </div>
             )}
 
-            {/* Email Field - Starts completely EMPTY */}
+            {/* Email Field */}
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">
                   Administrator Email
                 </label>
-                <button
-                  type="button"
-                  onClick={() => setEmail('charanjaydeep712@gmail.com')}
-                  className="text-[10px] text-cyan-700 dark:text-cyan-400 hover:underline font-semibold"
-                >
-                  Fill charanjaydeep712@gmail.com
-                </button>
               </div>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
-                  autoComplete="off"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter administrator email..."
@@ -582,7 +511,7 @@ export const AdminLoginPage: React.FC = () => {
                     type="button"
                     onClick={() => {
                       setIsForgotMode(true);
-                      setForgotEmail(email || 'charanjaydeep712@gmail.com');
+                      setForgotEmail(email.trim());
                       setError(null);
                       setSuccessMessage(null);
                     }}
@@ -640,7 +569,7 @@ export const AdminLoginPage: React.FC = () => {
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
                 <>
-                  <span>{isSetupMode ? 'Complete Setup' : 'Continue to Security Verification'}</span>
+                  <span>{isSetupMode ? 'Complete Setup' : 'Sign In to Admin Panel'}</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </>
               )}
@@ -648,9 +577,7 @@ export const AdminLoginPage: React.FC = () => {
           </form>
         )}
 
-        {/* ==================================================================== */}
         {/* VIEW 3: STEP 2 (2FA SECRET CODE OR OTP) */}
-        {/* ==================================================================== */}
         {!isForgotMode && step === 2 && (
           <form onSubmit={handleStep2Submit} className="space-y-4 text-xs">
             <div className="p-3.5 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1">
@@ -659,7 +586,7 @@ export const AdminLoginPage: React.FC = () => {
                 <span>Admin Secret Key or Email OTP Required</span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                Enter your 20-digit Admin Secret Key. If not remembered, click "Send OTP to Email" below.
+                Enter your Admin Secret Key, or request a 6-digit OTP sent to your registered email.
               </p>
             </div>
 
@@ -675,13 +602,13 @@ export const AdminLoginPage: React.FC = () => {
                   autoFocus
                   value={secretCodeOrOtp}
                   onChange={(e) => setSecretCodeOrOtp(e.target.value.trim())}
-                  placeholder="Enter 20-digit Secret Key or 6-digit OTP"
+                  placeholder="Enter Admin Secret Key or 6-digit OTP"
                   className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-cyan-600 font-mono tracking-wider"
                 />
               </div>
             </div>
 
-            {/* OTP dispatch button if code is not remembered */}
+            {/* OTP dispatch button */}
             <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
               <button
                 type="button"
@@ -756,7 +683,7 @@ export const AdminLoginPage: React.FC = () => {
 
         {/* Security Notice */}
         <div className="text-[11px] text-slate-400 dark:text-slate-500 text-center space-y-1">
-          <p>Protected by 20-digit secret key, 2FA OTP verification & session tokens.</p>
+          <p>Protected by server-side bcrypt verification & cryptographic session tokens.</p>
           <p>BioScience Hub • Central Educational Administration</p>
         </div>
       </div>

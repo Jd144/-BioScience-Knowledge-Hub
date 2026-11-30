@@ -1,5 +1,6 @@
 import { db, WeeklyDispatchDraft } from '../db.js';
 import { aiEngine } from './aiEngine.js';
+import { escapeHtml, sanitizeSafeHttpUrl } from '../security/sanitize.js';
 
 export class WeeklyDispatchEngine {
   /**
@@ -56,29 +57,31 @@ export class WeeklyDispatchEngine {
     const title = `BioScience Weekly Dispatch — Issue #${weekNumber} (${year})`;
     const summaryText = `Weekly curated digest of verified biotechnology vacancies, fellowships, summer internships, and national examination schedules.`;
 
-    // Format rich HTML for admin preview
+    const safeHref = (u: string) => escapeHtml(sanitizeSafeHttpUrl(u) || '#');
+
+    // Format escaped HTML for admin preview
     const fullDraftHtml = `
 <div style="font-family: 'Times New Roman', Times, serif; color: #1e293b; max-width: 650px; margin: 0 auto; line-height: 1.6;">
   <div style="border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 20px;">
-    <h1 style="margin: 0; font-size: 24px; color: #0f172a;">${title}</h1>
-    <p style="margin: 4px 0 0; font-size: 13px; color: #64748b;">BioScience Hub Official Academic Intelligence & Opportunity Digest</p>
+    <h1 style="margin: 0; font-size: 24px; color: #0f172a;">${escapeHtml(title)}</h1>
+    <p style="margin: 4px 0 0; font-size: 13px; color: #64748b;">BioScience Hub Official Academic Intelligence &amp; Opportunity Digest</p>
   </div>
 
-  <p style="font-size: 14px; margin-bottom: 20px;">${summaryText}</p>
+  <p style="font-size: 14px; margin-bottom: 20px;">${escapeHtml(summaryText)}</p>
 
-  <h2 style="font-size: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; color: #0f172a;">1. Verified Research & Job Vacancies</h2>
+  <h2 style="font-size: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; color: #0f172a;">1. Verified Research &amp; Job Vacancies</h2>
   <ul>
-    ${jobs.map((j) => `<li><strong>${j.title}</strong> — ${j.organization} (Deadline: ${j.deadline}) <a href="${j.url}" target="_blank">Official Link</a></li>`).join('')}
+    ${jobs.map((j) => `<li><strong>${escapeHtml(j.title)}</strong> — ${escapeHtml(j.organization)} (Deadline: ${escapeHtml(j.deadline)}) <a href="${safeHref(j.url)}" target="_blank" rel="noopener noreferrer">Official Link</a></li>`).join('')}
   </ul>
 
-  <h2 style="font-size: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; color: #0f172a;">2. Fellowships & Internships</h2>
+  <h2 style="font-size: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; color: #0f172a;">2. Fellowships &amp; Internships</h2>
   <ul>
-    ${[...internships, ...fellowships].map((f) => `<li><strong>${f.title}</strong> — ${f.organization} (Deadline: ${f.deadline}) <a href="${f.url}" target="_blank">Apply</a></li>`).join('')}
+    ${[...internships, ...fellowships].map((f) => `<li><strong>${escapeHtml(f.title)}</strong> — ${escapeHtml(f.organization)} (Deadline: ${escapeHtml(f.deadline)}) <a href="${safeHref(f.url)}" target="_blank" rel="noopener noreferrer">Apply</a></li>`).join('')}
   </ul>
 
   <h2 style="font-size: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; color: #0f172a;">3. National Competitive Examinations Update</h2>
   <ul>
-    ${exams.map((e) => `<li><strong>${e.code} (${e.title})</strong>: ${e.update}</li>`).join('')}
+    ${exams.map((e) => `<li><strong>${escapeHtml(e.code)} (${escapeHtml(e.title)})</strong>: ${escapeHtml(e.update)}</li>`).join('')}
   </ul>
 
   <div style="margin-top: 30px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 11px; color: #64748b;">

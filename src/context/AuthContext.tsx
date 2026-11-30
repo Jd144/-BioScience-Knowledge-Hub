@@ -17,6 +17,48 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const LOCAL_USER_KEY = 'bioscience_local_user_session';
+const LOCAL_CREDENTIALS_KEY = 'bioscience_local_auth_records';
+
+interface LocalCredentialRecord {
+  email: string;
+  salt: string;
+  passwordHash: string;
+  profile: UserProfile;
+}
+
+async function hashLocalPassword(password: string, salt: string): Promise<string> {
+  if (typeof window !== 'undefined' && window.crypto?.subtle) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(`${salt}:${password}`);
+    const digest = await window.crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+  return '';
+}
+
+function generateSalt(): string {
+  if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    return Array.from(bytes)
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+  return Date.now().toString(36);
+}
+
+function loadLocalCredentials(): Record<string, LocalCredentialRecord> {
+  try {
+    const raw = localStorage.getItem(LOCAL_CREDENTIALS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -33,53 +75,50 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const supabase = getSupabase();
 
     if (supabase) {
-      supabase.auth.getSession().then(({ data: { session } }) => {
+      supabase.auth.getSession().then(async ({ data: { session } }) => {
         if (session?.user) {
-          // Fetch profile from supabase
-          supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', session.user.id)
-            .single()
-            .then(({ data: profile, error }) => {
-              if (profile && !error) {
-                setUser({
-                  id: profile.id,
-                  fullName: profile.full_name,
-                  email: profile.email,
-                  preferredLanguage: profile.preferred_language || 'en',
-                  state: profile.state,
-                  city: profile.city,
-                  educationLevel: profile.education_level,
-                  college: profile.college,
-                  currentYear: profile.current_year,
-                  graduationYear: profile.graduation_year,
-                  examGoals: [],
-                  learningGoals: [],
-                  onboardingCompleted: profile.onboarding_completed ?? false,
-                  role: 'student',
-                });
-              } else {
-                // Initialize default profile
-                setUser({
-                  id: session.user.id,
-                  fullName: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Student',
-                  email: session.user.email || '',
-                  preferredLanguage: 'en',
-                  examGoals: [],
-                  learningGoals: [],
-                  onboardingCompleted: false,
-                  role: 'student',
-                });
-              }
-              setLoading(false);
+          const [{ data: profile, error }, { data: roleRow }] = await Promise.all([
+            supabase.from('profiles').select('*').eq('id', session.user.id).single(),
+            supabase.from('user_roles').select('role').eq('user_id', session.user.id).maybeSingle(),
+          ]);
+
+          const resolvedRole = (roleRow?.role as UserProfile['role']) || 'student';
+
+          if (profile && !error) {
+            setUser({
+              id: profile.id,
+              fullName: profile.full_name,
+              email: profile.email,
+              preferredLanguage: profile.preferred_language || 'en',
+              state: profile.state,
+              city: profile.city,
+              educationLevel: profile.education_level,
+              college: profile.college,
+              currentYear: profile.current_year,
+              graduationYear: profile.graduation_year,
+              examGoals: [],
+              learningGoals: [],
+              onboardingCompleted: profile.onboarding_completed ?? false,
+              role: resolvedRole,
             });
+          } else {
+            setUser({
+              id: session.user.id,
+              fullName: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'Student',
+              email: session.user.email || '',
+              preferredLanguage: 'en',
+              examGoals: [],
+              learningGoals: [],
+              onboardingCompleted: false,
+              role: resolvedRole,
+            });
+          }
+          setLoading(false);
         } else {
           setLoading(false);
         }
       });
     } else {
-      // Local storage mode
       try {
         const stored = localStorage.getItem(LOCAL_USER_KEY);
         if (stored) {
@@ -93,14 +132,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+    const cleanEmail = email.trim().toLowerCase();
     const supabase = getSupabase();
     if (supabase) {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
       if (error) {
         return { success: false, error: error.message };
       }
       if (data.user) {
-        const { data: profile } = await supabase.from('profiles').select('*').eq('id', data.user.id).single();
+        const [{ data: profile }, { data: roleRow }] = await Promise.all([
+          supabase.from('profiles').select('*').eq('id', data.user.id).single(),
+          supabase.from('user_roles').select('role').eq('user_id', data.user.id).maybeSingle(),
+        ]);
+
         const loadedUser: UserProfile = {
           id: data.user.id,
           fullName: profile?.full_name || data.user.email?.split('@')[0] || 'Student',
@@ -115,37 +159,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           examGoals: [],
           learningGoals: [],
           onboardingCompleted: profile?.onboarding_completed ?? false,
-          role: (profile?.role as any) || 'student',
+          role: (roleRow?.role as UserProfile['role']) || 'student',
         };
         setUser(loadedUser);
         return { success: true };
       }
     }
 
-    // Local mode simulation
-    if (email && password) {
-      const existingStr = localStorage.getItem(LOCAL_USER_KEY);
-      let localProfile: UserProfile;
-      if (existingStr) {
-        localProfile = JSON.parse(existingStr);
-      } else {
-        localProfile = {
-          id: 'local-student-001',
-          fullName: email.split('@')[0] || 'Biotech Scholar',
-          email,
-          preferredLanguage: 'en',
-          examGoals: ['GAT-B', 'CSIR-NET'],
-          learningGoals: ['Competitive examination preparation'],
-          onboardingCompleted: false,
-          role: 'student',
-        };
-        localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(localProfile));
-      }
-      setUser(localProfile);
-      return { success: true };
+    // Local mode: require registered salted credential match
+    if (!cleanEmail || !password) {
+      return { success: false, error: 'Please enter a valid email and password' };
     }
 
-    return { success: false, error: 'Please enter a valid email and password' };
+    const records = loadLocalCredentials();
+    const record = records[cleanEmail];
+    if (!record) {
+      return {
+        success: false,
+        error: 'No local scholar account found for that email. Please create an account first.',
+      };
+    }
+
+    const candidateHash = await hashLocalPassword(password, record.salt);
+    if (!candidateHash || candidateHash !== record.passwordHash) {
+      return { success: false, error: 'Invalid email or password.' };
+    }
+
+    localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(record.profile));
+    setUser(record.profile);
+    return { success: true };
   };
 
   const register = async (
@@ -154,10 +196,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     password: string,
     preferredLanguage: Language
   ): Promise<{ success: boolean; error?: string }> => {
+    const cleanEmail = email.trim().toLowerCase();
     const supabase = getSupabase();
     if (supabase) {
       const { data, error } = await supabase.auth.signUp({
-        email,
+        email: cleanEmail,
         password,
         options: {
           data: { full_name: fullName, preferred_language: preferredLanguage },
@@ -167,12 +210,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { success: false, error: error.message };
       }
       if (data.user) {
-        // Create initial row in profiles
         await supabase.from('profiles').insert([
           {
             id: data.user.id,
             full_name: fullName,
-            email,
+            email: cleanEmail,
             preferred_language: preferredLanguage,
             onboarding_completed: false,
           },
@@ -180,7 +222,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const newUser: UserProfile = {
           id: data.user.id,
           fullName,
-          email,
+          email: cleanEmail,
           preferredLanguage,
           examGoals: [],
           learningGoals: [],
@@ -192,17 +234,39 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
 
-    // Local mode registration
+    if (!cleanEmail || password.length < 8) {
+      return { success: false, error: 'Please provide a valid email and a password of at least 8 characters.' };
+    }
+
+    const records = loadLocalCredentials();
+    if (records[cleanEmail]) {
+      return { success: false, error: 'An account with this email already exists locally. Please sign in.' };
+    }
+
+    const salt = generateSalt();
+    const passwordHash = await hashLocalPassword(password, salt);
+    if (!passwordHash) {
+      return { success: false, error: 'Browser cryptographic API is required for local account setup.' };
+    }
+
     const newLocalUser: UserProfile = {
       id: 'local-usr-' + Date.now(),
-      fullName,
-      email,
+      fullName: fullName.trim() || 'Biotech Scholar',
+      email: cleanEmail,
       preferredLanguage,
       examGoals: [],
       learningGoals: [],
       onboardingCompleted: false,
       role: 'student',
     };
+
+    records[cleanEmail] = {
+      email: cleanEmail,
+      salt,
+      passwordHash,
+      profile: newLocalUser,
+    };
+    localStorage.setItem(LOCAL_CREDENTIALS_KEY, JSON.stringify(records));
     localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(newLocalUser));
     setUser(newLocalUser);
     return { success: true };
@@ -219,18 +283,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const supabase = getSupabase();
     if (supabase) {
-      await supabase.from('profiles').update({
-        state: updatedUser.state,
-        city: updatedUser.city,
-        education_level: updatedUser.educationLevel,
-        college: updatedUser.college,
-        current_year: updatedUser.currentYear,
-        graduation_year: updatedUser.graduationYear,
-        preferred_language: updatedUser.preferredLanguage,
-        onboarding_completed: true,
-      }).eq('id', user.id);
+      await supabase
+        .from('profiles')
+        .update({
+          state: updatedUser.state,
+          city: updatedUser.city,
+          education_level: updatedUser.educationLevel,
+          college: updatedUser.college,
+          current_year: updatedUser.currentYear,
+          graduation_year: updatedUser.graduationYear,
+          preferred_language: updatedUser.preferredLanguage,
+          onboarding_completed: true,
+        })
+        .eq('id', user.id);
 
-      // Save student exam preferences
       if (updatedUser.examGoals?.length) {
         for (const code of updatedUser.examGoals) {
           await supabase.from('student_exam_preferences').upsert({
@@ -241,6 +307,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     } else {
       localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(updatedUser));
+      const records = loadLocalCredentials();
+      const key = updatedUser.email.toLowerCase();
+      if (records[key]) {
+        records[key].profile = updatedUser;
+        localStorage.setItem(LOCAL_CREDENTIALS_KEY, JSON.stringify(records));
+      }
     }
 
     setUser(updatedUser);
@@ -252,18 +324,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const updated = { ...user, ...data };
     const supabase = getSupabase();
     if (supabase) {
-      await supabase.from('profiles').update({
-        full_name: updated.fullName,
-        state: updated.state,
-        city: updated.city,
-        education_level: updated.educationLevel,
-        college: updated.college,
-        current_year: updated.currentYear,
-        graduation_year: updated.graduationYear,
-        preferred_language: updated.preferredLanguage,
-      }).eq('id', user.id);
+      await supabase
+        .from('profiles')
+        .update({
+          full_name: updated.fullName,
+          state: updated.state,
+          city: updated.city,
+          education_level: updated.educationLevel,
+          college: updated.college,
+          current_year: updated.currentYear,
+          graduation_year: updated.graduationYear,
+          preferred_language: updated.preferredLanguage,
+        })
+        .eq('id', user.id);
     } else {
       localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(updated));
+      const records = loadLocalCredentials();
+      const key = updated.email.toLowerCase();
+      if (records[key]) {
+        records[key].profile = updated;
+        localStorage.setItem(LOCAL_CREDENTIALS_KEY, JSON.stringify(records));
+      }
     }
     setUser(updated);
     return true;
