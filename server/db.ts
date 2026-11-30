@@ -1,4 +1,5 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import bcrypt from 'bcryptjs';
@@ -725,7 +726,15 @@ export interface WeeklyEditionNotification {
   createdAt: string;
 }
 
+export interface SystemSetupState {
+  completed: boolean;
+  completedAt?: string;
+  lockedByUserId?: string;
+  setupMethod?: 'initial_wizard' | 'env_password' | 'legacy_migration';
+}
+
 export interface DataStore {
+  systemSetup: SystemSetupState;
   adminUsers: AdminUser[];
   adminSessions: AdminSession[];
   maintenance: MaintenanceConfig;
@@ -900,11 +909,23 @@ function createDefaultStore(): DataStore {
 
   // If ADMIN_INITIAL_PASSWORD env var is defined, use it; otherwise require setup
   const initialPassword = process.env.ADMIN_INITIAL_PASSWORD;
-  const initialPasswordHash = initialPassword
-    ? bcrypt.hashSync(initialPassword, 10)
+  const isEnvPasswordConfigured = Boolean(initialPassword && initialPassword.trim().length > 0);
+  const initialPasswordHash = isEnvPasswordConfigured
+    ? bcrypt.hashSync(initialPassword!.trim(), 12)
     : '';
+  const nowIso = new Date().toISOString();
 
   return {
+    systemSetup: isEnvPasswordConfigured
+      ? {
+          completed: true,
+          completedAt: nowIso,
+          lockedByUserId: 'usr-superadmin-01',
+          setupMethod: 'env_password',
+        }
+      : {
+          completed: false,
+        },
     adminUsers: [
       {
         id: 'usr-superadmin-01',
@@ -912,8 +933,8 @@ function createDefaultStore(): DataStore {
         fullName: 'Super Administrator',
         role: 'superadmin',
         passwordHash: initialPasswordHash,
-        isInitialSetupPending: !initialPassword,
-        createdAt: new Date().toISOString(),
+        isInitialSetupPending: !isEnvPasswordConfigured,
+        createdAt: nowIso,
         failedLoginAttempts: 0,
       },
     ],
@@ -1263,10 +1284,79 @@ function createDefaultStore(): DataStore {
 class Database {
   private data: DataStore;
   private writeTimer: NodeJS.Timeout | null = null;
+  private setupInProgress = false;
+  private readonly setupLockFilePath =
+    process.env.NODE_ENV === 'test'
+      ? path.join(os.tmpdir(), `.initial-setup.test.${process.pid}.lock`)
+      : path.join(DATA_DIR, '.initial-setup.lock');
 
   constructor() {
     this.data = this.load();
     this.resetMonthlyAiUsageIfNewMonth();
+  }
+
+  public isInitialSetupLocked(): boolean {
+    if (process.env.ADMIN_INITIAL_PASSWORD && process.env.ADMIN_INITIAL_PASSWORD.trim().length > 0) {
+      return true;
+    }
+    if (this.data.systemSetup?.completed === true) {
+      return true;
+    }
+    return this.data.adminUsers.some(
+      (u) =>
+        u.role === 'superadmin' &&
+        typeof u.passwordHash === 'string' &&
+        u.passwordHash.trim().length > 0 &&
+        !u.isInitialSetupPending
+    );
+  }
+
+  public tryAcquireInitialSetupLock(): boolean {
+    if (this.setupInProgress || this.isInitialSetupLocked()) {
+      return false;
+    }
+    try {
+      const fd = fs.openSync(this.setupLockFilePath, 'wx');
+      try {
+        fs.writeFileSync(fd, `${process.pid}:${Date.now()}`, 'utf-8');
+      } finally {
+        fs.closeSync(fd);
+      }
+    } catch (err: any) {
+      if (err && err.code === 'EEXIST') {
+        try {
+          const stat = fs.statSync(this.setupLockFilePath);
+          if (Date.now() - stat.mtimeMs > 120_000) {
+            fs.unlinkSync(this.setupLockFilePath);
+            const fd = fs.openSync(this.setupLockFilePath, 'wx');
+            try {
+              fs.writeFileSync(fd, `${process.pid}:${Date.now()}`, 'utf-8');
+            } finally {
+              fs.closeSync(fd);
+            }
+          } else {
+            return false;
+          }
+        } catch {
+          return false;
+        }
+      } else {
+        // Fallback to in-process lock if filesystem lock cannot be created
+      }
+    }
+    this.setupInProgress = true;
+    return true;
+  }
+
+  public releaseInitialSetupLock(): void {
+    this.setupInProgress = false;
+    try {
+      if (fs.existsSync(this.setupLockFilePath)) {
+        fs.unlinkSync(this.setupLockFilePath);
+      }
+    } catch {
+      // Ignore lock cleanup errors
+    }
   }
 
   private load(): DataStore {
@@ -1293,9 +1383,46 @@ class Database {
         const parsed = JSON.parse(raw);
         // Ensure default properties exist in loaded store
         const defaults = createDefaultStore();
+        const loadedAdminUsers: AdminUser[] = Array.isArray(parsed.adminUsers)
+          ? parsed.adminUsers
+          : defaults.adminUsers;
+        const initializedSuperAdmin = loadedAdminUsers.find(
+          (u) =>
+            u.role === 'superadmin' &&
+            typeof u.passwordHash === 'string' &&
+            u.passwordHash.trim().length > 0 &&
+            !u.isInitialSetupPending
+        );
+        const envPasswordSet = Boolean(
+          process.env.ADMIN_INITIAL_PASSWORD && process.env.ADMIN_INITIAL_PASSWORD.trim().length > 0
+        );
+        const isAlreadyLocked =
+          Boolean(parsed.systemSetup?.completed === true) ||
+          Boolean(initializedSuperAdmin) ||
+          envPasswordSet;
+
+        const mergedSystemSetup: SystemSetupState = isAlreadyLocked
+          ? {
+              completed: true,
+              completedAt:
+                parsed.systemSetup?.completedAt ||
+                initializedSuperAdmin?.createdAt ||
+                new Date().toISOString(),
+              lockedByUserId:
+                parsed.systemSetup?.lockedByUserId ||
+                initializedSuperAdmin?.id ||
+                'usr-superadmin-01',
+              setupMethod:
+                parsed.systemSetup?.setupMethod ||
+                (envPasswordSet ? 'env_password' : 'legacy_migration'),
+            }
+          : { completed: false };
+
         const merged: DataStore = {
           ...defaults,
           ...parsed,
+          systemSetup: mergedSystemSetup,
+          adminUsers: loadedAdminUsers,
           maintenance: {
             ...defaults.maintenance,
             ...(parsed.maintenance || {}),
@@ -1407,6 +1534,9 @@ class Database {
   }
 
   private saveImmediate(dataToSave: DataStore): void {
+    if (process.env.NODE_ENV === 'test' && process.env.BIOSCIENCE_ALLOW_TEST_DISK_WRITE !== 'true') {
+      return;
+    }
     const targets = new Set<string>();
     targets.add(STORE_PATH);
     if (!isServerless) {
@@ -1421,7 +1551,9 @@ class Database {
         if (!fs.existsSync(parentDir)) {
           fs.mkdirSync(parentDir, { recursive: true });
         }
-        fs.writeFileSync(targetPath, payload, 'utf-8');
+        const tempPath = `${targetPath}.tmp.${process.pid}.${Date.now()}`;
+        fs.writeFileSync(tempPath, payload, 'utf-8');
+        fs.renameSync(tempPath, targetPath);
       } catch (e) {
         // Safe catch for read-only or inaccessible locations
       }

@@ -31,7 +31,11 @@ interface AdminAuthContextType {
   }>;
   verify2FA: (tempToken: string, code: string) => Promise<{ success: boolean; error?: string }>;
   sendOtp: (tempToken: string) => Promise<{ success: boolean; message?: string; error?: string }>;
-  setup: (email: string, password: string, fullName?: string) => Promise<{ success: boolean; error?: string }>;
+  setup: (
+    email: string,
+    password: string,
+    fullName?: string
+  ) => Promise<{ success: boolean; error?: string; setupLocked?: boolean }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   hasRole: (roles: ('superadmin' | 'editor' | 'reviewer' | 'viewer')[]) => boolean;
@@ -176,24 +180,28 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     email: string,
     password: string,
     fullName?: string
-  ): Promise<{ success: boolean; error?: string }> => {
-    const res = await safeFetchJson<{ token?: string; user?: AdminUser; error?: string }>('/api/admin/auth/setup', {
-      method: 'POST',
-      body: JSON.stringify({
-        email: email.trim().toLowerCase(),
-        password,
-        fullName: fullName?.trim() || 'Super Administrator',
-      }),
-    });
+  ): Promise<{ success: boolean; error?: string; setupLocked?: boolean }> => {
+    const res = await safeFetchJson<{ token?: string; user?: AdminUser; error?: string; setupLocked?: boolean }>(
+      '/api/admin/auth/setup',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          password,
+          fullName: fullName?.trim() || 'Super Administrator',
+        }),
+      }
+    );
 
     if (res.ok && res.data && res.data.token && res.data.user) {
       applySession(res.data.token, res.data.user);
-      return { success: true };
+      return { success: true, setupLocked: true };
     }
 
     return {
       success: false,
       error: res.data?.error || res.error || 'Administrator setup could not be completed.',
+      setupLocked: Boolean(res.data?.setupLocked || res.status === 403 || res.status === 409),
     };
   };
 

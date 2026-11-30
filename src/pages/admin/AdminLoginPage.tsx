@@ -23,6 +23,7 @@ export const AdminLoginPage: React.FC = () => {
   const location = useLocation();
 
   // Mode States
+  const [setupAllowed, setSetupAllowed] = useState(false);
   const [isSetupMode, setIsSetupMode] = useState(false);
   const [isForgotMode, setIsForgotMode] = useState(false);
 
@@ -60,18 +61,25 @@ export const AdminLoginPage: React.FC = () => {
     }
   }, [adminUser, navigate]);
 
-  // Check setup status
+  // Check setup status strictly from server (fail-closed if unavailable or locked)
   useEffect(() => {
-    safeFetchJson<{ setupPending?: boolean }>('/api/admin/auth/setup-status')
+    safeFetchJson<{ setupPending?: boolean; setupLocked?: boolean }>('/api/admin/auth/setup-status')
       .then((res) => {
-        if (res.ok && res.data && res.data.setupPending) {
+        if (res.ok && res.data && res.data.setupPending === true && !res.data.setupLocked) {
+          setSetupAllowed(true);
           setIsSetupMode(true);
+        } else {
+          setSetupAllowed(false);
+          setIsSetupMode(false);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        setSetupAllowed(false);
+        setIsSetupMode(false);
+      });
   }, []);
 
-  // Handle Step 1 Login (or Setup)
+  // Handle Step 1 Login (or Initial Setup only when uninitialized)
   const handleStep1Submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -79,7 +87,7 @@ export const AdminLoginPage: React.FC = () => {
     setLoading(true);
 
     try {
-      if (isSetupMode) {
+      if (isSetupMode && setupAllowed) {
         if (!email.trim()) {
           setError('Please enter a valid administrator email address.');
           setLoading(false);
@@ -98,11 +106,17 @@ export const AdminLoginPage: React.FC = () => {
 
         const res = await setup(email.trim(), password, fullName.trim() || undefined);
         if (res.success) {
+          setSetupAllowed(false);
+          setIsSetupMode(false);
           setSuccessMessage('Super Administrator initialized successfully! Redirecting...');
           setTimeout(() => {
             navigate('/admin', { replace: true });
           }, 800);
         } else {
+          if (res.setupLocked) {
+            setSetupAllowed(false);
+            setIsSetupMode(false);
+          }
           setError(res.error || 'Failed to complete administrator initialization.');
         }
       } else {
@@ -115,7 +129,7 @@ export const AdminLoginPage: React.FC = () => {
         } else if (res.success) {
           const from = (location.state as any)?.from?.pathname || '/admin';
           navigate(from, { replace: true });
-        } else if (res.setupPending) {
+        } else if (res.setupPending && setupAllowed) {
           setIsSetupMode(true);
           setError('Account requires initial password configuration.');
         } else {
@@ -296,7 +310,7 @@ export const AdminLoginPage: React.FC = () => {
               ? 'Admin Password Recovery'
               : step === 2
               ? 'Security Key & OTP Verification'
-              : isSetupMode
+              : setupAllowed && isSetupMode
               ? 'Admin Initial Account Setup'
               : 'Admin Panel Login'}
           </h1>
@@ -305,7 +319,7 @@ export const AdminLoginPage: React.FC = () => {
               ? 'Reset administrator password using a verified OTP or Admin Secret Key'
               : step === 2
               ? `Two-step verification for ${targetEmail}`
-              : isSetupMode
+              : setupAllowed && isSetupMode
               ? 'Initialize the Super Admin credentials for BioScience Hub'
               : 'Authorized personnel access for educational management'}
           </p>
@@ -462,8 +476,8 @@ export const AdminLoginPage: React.FC = () => {
         {/* VIEW 2: STEP 1 (LOGIN WITH EMAIL & PASSWORD) */}
         {!isForgotMode && step === 1 && (
           <form onSubmit={handleStep1Submit} className="space-y-4 text-xs">
-            {/* Full Name in Setup Mode */}
-            {isSetupMode && (
+            {/* Full Name in Setup Mode (only when system is genuinely uninitialized) */}
+            {setupAllowed && isSetupMode && (
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Super Admin Full Name
@@ -504,9 +518,9 @@ export const AdminLoginPage: React.FC = () => {
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-slate-700 dark:text-slate-300 font-semibold">
-                  {isSetupMode ? 'Create Strong Password' : 'Password'}
+                  {setupAllowed && isSetupMode ? 'Create Strong Password' : 'Password'}
                 </label>
-                {!isSetupMode && (
+                {!(setupAllowed && isSetupMode) && (
                   <button
                     type="button"
                     onClick={() => {
@@ -532,7 +546,7 @@ export const AdminLoginPage: React.FC = () => {
                   className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-cyan-600 font-sans"
                 />
               </div>
-              {isSetupMode && (
+              {setupAllowed && isSetupMode && (
                 <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 block">
                   Minimum 8 characters. Stored securely with bcrypt hash.
                 </span>
@@ -540,7 +554,7 @@ export const AdminLoginPage: React.FC = () => {
             </div>
 
             {/* Confirm Password in Setup Mode */}
-            {isSetupMode && (
+            {setupAllowed && isSetupMode && (
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   Confirm Password
@@ -569,7 +583,7 @@ export const AdminLoginPage: React.FC = () => {
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
                 <>
-                  <span>{isSetupMode ? 'Complete Setup' : 'Sign In to Admin Panel'}</span>
+                  <span>{setupAllowed && isSetupMode ? 'Complete Setup' : 'Sign In to Admin Panel'}</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </>
               )}
@@ -663,8 +677,8 @@ export const AdminLoginPage: React.FC = () => {
           </form>
         )}
 
-        {/* Toggle Mode (Setup mode vs standard login) */}
-        {!isForgotMode && step === 1 && (
+        {/* Toggle Mode (ONLY shown when system is genuinely uninitialized) */}
+        {setupAllowed && !isForgotMode && step === 1 && (
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
             <button
               type="button"

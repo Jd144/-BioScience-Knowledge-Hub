@@ -50,6 +50,7 @@ export const adminRouter = express.Router();
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const VALID_ROLES: AdminRole[] = ['superadmin', 'editor', 'reviewer', 'viewer'];
+const ALLOWED_MANAGED_ROLES: AdminRole[] = ['editor', 'reviewer', 'viewer'];
 
 // Multer storage configuration for Media Library
 const storage = multer.diskStorage({
@@ -84,6 +85,7 @@ interface RateLimitEntry {
 const loginRateLimitMap = new Map<string, RateLimitEntry>();
 const otpRequestLimiter = new BoundedSlidingWindowLimiter(5, 10 * 60 * 1000);
 const verify2faLimiter = new BoundedSlidingWindowLimiter(10, 10 * 60 * 1000);
+const setupLimiter = new BoundedSlidingWindowLimiter(5, 15 * 60 * 1000);
 
 function recordFailedLoginAttempt(ip: string, now: number) {
   if (loginRateLimitMap.size > 5000) {
@@ -207,102 +209,208 @@ function isSecondFactorEnabled(): boolean {
 }
 
 function isPrimarySetupPending(): boolean {
-  if (process.env.ADMIN_INITIAL_PASSWORD && process.env.ADMIN_INITIAL_PASSWORD.trim().length > 0) {
-    return false;
-  }
-  const store = db.getData();
-  const superAdmin = store.adminUsers.find((u) => u.role === 'superadmin');
-  if (!superAdmin) return true;
-  return Boolean(superAdmin.isInitialSetupPending || !superAdmin.passwordHash);
+  return !db.isInitialSetupLocked();
 }
 
-// Initial Setup Check / Trigger
+// Initial Setup Check / Trigger (strictly server-derived, never cached)
 adminRouter.get('/auth/setup-status', (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const pending = isPrimarySetupPending();
   res.json({
-    setupPending: isPrimarySetupPending(),
+    setupPending: pending,
+    setupLocked: !pending,
   });
 });
 
-// Initial Setup: one-time primary administrator bootstrap
+// Initial Setup: atomic one-time primary administrator bootstrap (permanently locked after completion)
 adminRouter.post('/auth/setup', async (req: Request, res: Response) => {
-  if (!isPrimarySetupPending()) {
-    return res.status(400).json({ error: 'Initial setup has already been completed. Please log in directly.' });
+  const ip = getClientIp(req);
+  const rate = setupLimiter.check(`setup:${ip}`);
+  if (!rate.allowed) {
+    return res.status(429).json({
+      error: `Too many setup attempts. Please wait ${rate.retryAfterSec}s before retrying.`,
+    });
   }
 
-  const { email, password, fullName } = req.body || {};
-  const store = db.getData();
-  let superAdmin = store.adminUsers.find((u) => u.role === 'superadmin');
-
-  const targetEmail =
-    typeof email === 'string' && email.trim()
-      ? email.toLowerCase().trim()
-      : superAdmin?.email || '';
-
-  if (!targetEmail || !EMAIL_REGEX.test(targetEmail)) {
-    return res.status(400).json({ error: 'A valid administrator email address is required.' });
+  // Hard backend gate: reject immediately whenever system is already initialized
+  if (db.isInitialSetupLocked()) {
+    db.addAuditLog(
+      'unauthenticated',
+      'anonymous',
+      'ADMIN_SETUP_ATTEMPT_BLOCKED',
+      'AUTH',
+      { reason: 'Initial setup already permanently locked' },
+      ip
+    );
+    return res.status(403).json({
+      error: 'Initial administrator setup is permanently locked. Please sign in with your administrator credentials.',
+      setupLocked: true,
+    });
   }
 
-  if (typeof password !== 'string' || password.length < 8) {
-    return res.status(400).json({ error: 'Password must be at least 8 characters with high entropy.' });
+  const rawBody = req.body;
+  if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+    return res.status(400).json({ error: 'Invalid request payload.' });
   }
 
-  if (!superAdmin) {
-    superAdmin = {
-      id: 'usr-superadmin-01',
-      email: targetEmail,
-      fullName: typeof fullName === 'string' && fullName.trim() ? fullName.trim().slice(0, 80) : 'Super Administrator',
-      role: 'superadmin',
-      passwordHash: '',
-      isInitialSetupPending: true,
-      createdAt: new Date().toISOString(),
-      failedLoginAttempts: 0,
-    };
-    store.adminUsers.push(superAdmin);
-  } else {
-    superAdmin.email = targetEmail;
-    if (typeof fullName === 'string' && fullName.trim()) {
-      superAdmin.fullName = fullName.trim().slice(0, 80);
+  // Reject any attempt to tamper with privilege/setup control fields
+  const forbiddenTamperKeys = [
+    'role',
+    'isAdmin',
+    'admin',
+    'setupPending',
+    'isInitialSetupPending',
+    'systemSetup',
+    'permissions',
+    'id',
+    'userId',
+  ];
+  for (const key of forbiddenTamperKeys) {
+    if (Object.prototype.hasOwnProperty.call(rawBody, key)) {
+      return res.status(400).json({
+        error: 'Privileged control parameters are not permitted in setup requests.',
+      });
     }
   }
 
-  superAdmin.passwordHash = await bcrypt.hash(password, 12);
-  superAdmin.isInitialSetupPending = false;
-  superAdmin.failedLoginAttempts = 0;
+  const clean = stripDangerousKeys(rawBody);
+  const allowed = pickAllowedFields<{
+    email?: unknown;
+    password?: unknown;
+    fullName?: unknown;
+  }>(clean, ['email', 'password', 'fullName']);
 
-  pruneExpiredAdminSessions();
-  const token = crypto.randomBytes(32).toString('hex');
-  const session = {
-    token,
-    userId: superAdmin.id,
-    createdAt: new Date().toISOString(),
-    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-    ip: getClientIp(req),
-    userAgent: String(req.headers['user-agent'] || '').slice(0, 200),
-  };
-  store.adminSessions.push(session);
+  const { email, password, fullName } = allowed;
 
-  db.addAuditLog(
-    superAdmin.email,
-    'superadmin',
-    'ADMIN_INITIAL_SETUP_COMPLETED',
-    'AUTH',
-    { message: 'Super admin password initialized.' },
-    getClientIp(req)
-  );
+  if (typeof email !== 'string' || !email.trim() || !EMAIL_REGEX.test(email.toLowerCase().trim())) {
+    return res.status(400).json({ error: 'A valid administrator email address is required.' });
+  }
 
-  db.save();
+  if (typeof password !== 'string' || password.trim().length < 8 || password.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters with high entropy.' });
+  }
 
-  res.json({
-    success: true,
-    message: 'Super Administrator initialized successfully.',
-    token,
-    user: {
-      id: superAdmin.id,
-      email: superAdmin.email,
-      fullName: superAdmin.fullName,
-      role: superAdmin.role,
-    },
-  });
+  // Atomic lock prevents race conditions across concurrent setup requests
+  if (!db.tryAcquireInitialSetupLock()) {
+    return res.status(409).json({
+      error: 'Initial administrator setup is already completed or in progress.',
+      setupLocked: true,
+    });
+  }
+
+  try {
+    // Re-check inside critical section after acquiring atomic lock
+    if (db.isInitialSetupLocked()) {
+      return res.status(403).json({
+        error: 'Initial administrator setup is permanently locked.',
+        setupLocked: true,
+      });
+    }
+
+    const store = db.getData();
+    const existingInitialized = store.adminUsers.find(
+      (u) =>
+        u.role === 'superadmin' &&
+        typeof u.passwordHash === 'string' &&
+        u.passwordHash.trim().length > 0 &&
+        !u.isInitialSetupPending
+    );
+
+    if (existingInitialized) {
+      store.systemSetup = {
+        completed: true,
+        completedAt: existingInitialized.createdAt || new Date().toISOString(),
+        lockedByUserId: existingInitialized.id,
+        setupMethod: 'legacy_migration',
+      };
+      db.flushSave();
+      return res.status(403).json({
+        error: 'Initial administrator setup is permanently locked.',
+        setupLocked: true,
+      });
+    }
+
+    const targetEmail = email.toLowerCase().trim();
+    const cleanFullName =
+      typeof fullName === 'string' && fullName.trim()
+        ? fullName.trim().slice(0, 80)
+        : 'Super Administrator';
+
+    // Compute strong bcrypt hash while holding exclusive setup lock
+    const passwordHash = await bcrypt.hash(password, 12);
+    const nowIso = new Date().toISOString();
+
+    let superAdmin = store.adminUsers.find(
+      (u) => u.role === 'superadmin' && (!u.passwordHash || u.isInitialSetupPending)
+    );
+
+    if (!superAdmin) {
+      superAdmin = {
+        id: 'usr-superadmin-01',
+        email: targetEmail,
+        fullName: cleanFullName,
+        role: 'superadmin',
+        passwordHash,
+        isInitialSetupPending: false,
+        createdAt: nowIso,
+        failedLoginAttempts: 0,
+      };
+      store.adminUsers.push(superAdmin);
+    } else {
+      superAdmin.email = targetEmail;
+      superAdmin.fullName = cleanFullName;
+      superAdmin.role = 'superadmin';
+      superAdmin.passwordHash = passwordHash;
+      superAdmin.isInitialSetupPending = false;
+      superAdmin.failedLoginAttempts = 0;
+    }
+
+    // Permanently lock system setup atomically before returning response
+    store.systemSetup = {
+      completed: true,
+      completedAt: nowIso,
+      lockedByUserId: superAdmin.id,
+      setupMethod: 'initial_wizard',
+    };
+
+    pruneExpiredAdminSessions();
+    const token = crypto.randomBytes(32).toString('hex');
+    const session = {
+      token,
+      userId: superAdmin.id,
+      createdAt: nowIso,
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      ip,
+      userAgent: String(req.headers['user-agent'] || '').slice(0, 200),
+    };
+    store.adminSessions.push(session);
+
+    db.addAuditLog(
+      superAdmin.email,
+      'superadmin',
+      'ADMIN_INITIAL_SETUP_COMPLETED',
+      'AUTH',
+      { message: 'Initial Super Administrator created and setup permanently locked.' },
+      ip
+    );
+
+    db.flushSave();
+
+    return res.json({
+      success: true,
+      setupLocked: true,
+      message: 'Super Administrator initialized and setup permanently locked.',
+      token,
+      user: {
+        id: superAdmin.id,
+        email: superAdmin.email,
+        fullName: superAdmin.fullName,
+        role: superAdmin.role,
+      },
+    });
+  } finally {
+    db.releaseInitialSetupLock();
+  }
 });
 
 interface Pending2FASession {
@@ -365,9 +473,10 @@ adminRouter.post('/auth/login', async (req: Request, res: Response) => {
   }
 
   if (user.isInitialSetupPending && !user.passwordHash && !process.env.ADMIN_INITIAL_PASSWORD) {
+    const canOfferSetup = !db.isInitialSetupLocked();
     return res.status(401).json({
       error: 'Administrator password setup has not been completed yet.',
-      setupPending: true,
+      ...(canOfferSetup ? { setupPending: true } : {}),
     });
   }
 
@@ -814,7 +923,15 @@ adminRouter.get('/auth/users', requireAdminAuth, requireRoles(['superadmin']), (
 });
 
 adminRouter.post('/auth/users', requireAdminAuth, requireRoles(['superadmin']), async (req: AuthenticatedRequest, res: Response) => {
-  const { email, fullName, role, password } = req.body || {};
+  const clean = stripDangerousKeys(req.body || {});
+  const allowed = pickAllowedFields<{
+    email?: unknown;
+    fullName?: unknown;
+    role?: unknown;
+    password?: unknown;
+  }>(clean, ['email', 'fullName', 'role', 'password']);
+
+  const { email, fullName, role, password } = allowed;
   if (typeof email !== 'string' || typeof fullName !== 'string' || typeof role !== 'string' || typeof password !== 'string') {
     return res.status(400).json({ error: 'All fields (email, fullName, role, password) are required.' });
   }
@@ -824,8 +941,13 @@ adminRouter.post('/auth/users', requireAdminAuth, requireRoles(['superadmin']), 
   if (!EMAIL_REGEX.test(cleanEmail)) {
     return res.status(400).json({ error: 'Valid administrator email is required.' });
   }
-  if (!VALID_ROLES.includes(role as AdminRole)) {
-    return res.status(400).json({ error: 'Invalid role. Must be one of: superadmin, editor, reviewer, viewer.' });
+  if (role === 'superadmin') {
+    return res.status(403).json({
+      error: 'Creating additional Super Administrator accounts is prohibited after system initialization.',
+    });
+  }
+  if (!ALLOWED_MANAGED_ROLES.includes(role as AdminRole)) {
+    return res.status(400).json({ error: 'Invalid role. Must be one of: editor, reviewer, viewer.' });
   }
   if (password.length < 8) {
     return res.status(400).json({ error: 'Password must be at least 8 characters.' });
@@ -899,6 +1021,29 @@ adminRouter.get('/maintenance', requireAdminAuth, (req: Request, res: Response) 
 });
 
 adminRouter.post('/maintenance', requireAdminAuth, requireRoles(['superadmin', 'editor']), (req: AuthenticatedRequest, res: Response) => {
+  const cleanBody = stripDangerousKeys(req.body || {});
+  const allowedBody = pickAllowedFields<{
+    enabled?: unknown;
+    title?: unknown;
+    message_en?: unknown;
+    message_hi?: unknown;
+    personal_message_en?: unknown;
+    personal_message_hi?: unknown;
+    expected_reopening_iso?: unknown;
+    timezone?: unknown;
+    mini_games?: unknown;
+  }>(cleanBody, [
+    'enabled',
+    'title',
+    'message_en',
+    'message_hi',
+    'personal_message_en',
+    'personal_message_hi',
+    'expected_reopening_iso',
+    'timezone',
+    'mini_games',
+  ]);
+
   const {
     enabled,
     title,
@@ -908,27 +1053,29 @@ adminRouter.post('/maintenance', requireAdminAuth, requireRoles(['superadmin', '
     personal_message_hi,
     expected_reopening_iso,
     timezone,
-  } = req.body;
+  } = allowedBody;
 
   const store = db.getData();
   const m = store.maintenance;
   const wasEnabled = m.enabled;
 
   if (typeof enabled === 'boolean') m.enabled = enabled;
-  if (title) m.title = title;
-  if (message_en) m.message_en = message_en;
-  if (message_hi) m.message_hi = message_hi;
-  if (personal_message_en) m.personal_message_en = personal_message_en;
-  if (personal_message_hi) m.personal_message_hi = personal_message_hi;
-  if (expected_reopening_iso) m.expected_reopening_iso = expected_reopening_iso;
-  if (timezone) m.timezone = timezone;
-  if (req.body?.mini_games && typeof req.body.mini_games === 'object') {
+  if (typeof title === 'string' && title.trim()) m.title = title.trim().slice(0, 200);
+  if (typeof message_en === 'string' && message_en.trim()) m.message_en = message_en.trim().slice(0, 2000);
+  if (typeof message_hi === 'string' && message_hi.trim()) m.message_hi = message_hi.trim().slice(0, 2000);
+  if (typeof personal_message_en === 'string') m.personal_message_en = personal_message_en.slice(0, 2000);
+  if (typeof personal_message_hi === 'string') m.personal_message_hi = personal_message_hi.slice(0, 2000);
+  if (typeof expected_reopening_iso === 'string' && expected_reopening_iso.trim()) {
+    m.expected_reopening_iso = expected_reopening_iso.trim().slice(0, 64);
+  }
+  if (typeof timezone === 'string' && timezone.trim()) m.timezone = timezone.trim().slice(0, 64);
+  if (allowedBody.mini_games && typeof allowedBody.mini_games === 'object') {
     const safeMini = pickAllowedFields<{
       memory_match: boolean;
       number_puzzle: boolean;
       quick_math: boolean;
       word_scramble: boolean;
-    }>(req.body.mini_games, ['memory_match', 'number_puzzle', 'quick_math', 'word_scramble']);
+    }>(allowedBody.mini_games, ['memory_match', 'number_puzzle', 'quick_math', 'word_scramble']);
     const currentMini = m.mini_games || {
       memory_match: true,
       number_puzzle: true,
@@ -1486,7 +1633,7 @@ adminRouter.get('/media-file/:filename', (req: Request, res: Response) => {
 // -----------------------------------------------------------------------------
 // 8. CONTACT & NEWSLETTER MANAGEMENT
 // -----------------------------------------------------------------------------
-adminRouter.get('/contacts', requireAdminAuth, (req: Request, res: Response) => {
+adminRouter.get('/contacts', requireAdminAuth, requireRoles(['superadmin', 'editor', 'reviewer']), (req: Request, res: Response) => {
   res.json(db.getData().contactSubmissions);
 });
 
@@ -1518,11 +1665,11 @@ adminRouter.delete('/contacts/:id', requireAdminAuth, requireRoles(['superadmin'
   res.json({ success: true });
 });
 
-adminRouter.get('/newsletter', requireAdminAuth, (req: Request, res: Response) => {
+adminRouter.get('/newsletter', requireAdminAuth, requireRoles(['superadmin', 'editor']), (req: Request, res: Response) => {
   res.json(db.getData().newsletterSubscribers);
 });
 
-adminRouter.get('/newsletter/export-csv', requireAdminAuth, (req: Request, res: Response) => {
+adminRouter.get('/newsletter/export-csv', requireAdminAuth, requireRoles(['superadmin', 'editor']), (req: Request, res: Response) => {
   const subscribers = db.getData().newsletterSubscribers;
   const header = 'ID,Email,SubscribedAt,Status,PreferredCategories\n';
   const rows = subscribers
