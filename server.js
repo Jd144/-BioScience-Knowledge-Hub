@@ -12322,6 +12322,10 @@ app.use((_req, res, next) => {
   next();
 });
 var searchGroundingLimiter = new BoundedSlidingWindowLimiter(12, 60 * 1e3);
+app.use("/api", (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  next();
+});
 app.use("/api/public", publicRouter);
 app.use("/api/assistant", assistantRouter);
 app.use("/api/weekly-edition", weeklyEditionPublicRouter);
@@ -12469,8 +12473,23 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express6.static(path3.resolve(__dirname3, "dist")));
+    app.use(
+      "/assets",
+      express6.static(path3.resolve(__dirname3, "dist", "assets"), {
+        maxAge: "1y",
+        immutable: true
+      })
+    );
+    app.use(
+      express6.static(path3.resolve(__dirname3, "dist"), {
+        index: false
+      })
+    );
     app.get("*", (req, res) => {
+      if (req.path.startsWith("/assets/") || req.path.startsWith("/images/")) {
+        return res.status(404).end();
+      }
+      res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
       res.sendFile(path3.resolve(__dirname3, "dist", "index.html"));
     });
   }

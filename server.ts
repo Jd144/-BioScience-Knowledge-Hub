@@ -37,6 +37,12 @@ app.use((_req, res, next) => {
 
 const searchGroundingLimiter = new BoundedSlidingWindowLimiter(12, 60 * 1000);
 
+// Prevent browser or CDN caching on dynamic API endpoints
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  next();
+});
+
 // Mount Public, Assistant, Weekly Edition & Admin API Routers
 app.use('/api/public', publicRouter);
 app.use('/api/assistant', assistantRouter);
@@ -226,7 +232,10 @@ async function startServer() {
         index: false,
       })
     );
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
+      if (req.path.startsWith('/assets/') || req.path.startsWith('/images/')) {
+        return res.status(404).end();
+      }
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
     });
