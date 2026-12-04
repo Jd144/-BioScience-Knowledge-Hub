@@ -212,8 +212,13 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/sections" className="text-cyan-400 font-semibold hover:underline">
+                  All Platform Sections →
+                </Link>
+              </li>
+              <li>
                 <Link to="/about" className="hover:text-slate-200 transition-colors">
-                  About Us & Rigor
+                  About Us &amp; Rigor
                 </Link>
               </li>
               <li>
@@ -228,7 +233,12 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link to="/privacy-policy" className="hover:text-slate-200 transition-colors">
-                  Privacy Policy & Terms
+                  Privacy Policy &amp; Terms
+                </Link>
+              </li>
+              <li>
+                <Link to="/disclaimer" className="hover:text-slate-200 transition-colors">
+                  Academic Disclaimer
                 </Link>
               </li>
             </ul>

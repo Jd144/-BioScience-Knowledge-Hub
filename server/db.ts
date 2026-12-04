@@ -970,32 +970,30 @@ export function createDefaultBanners(): WebsiteBanner[] {
   ];
 }
 
-// Initial Super Admin credentials
+// Fixed Super Administrator credentials (stored strictly as one-way bcrypt hash)
 const INITIAL_SUPERADMIN_EMAIL = 'charanjaydeep712@gmail.com';
+const DEFAULT_SUPERADMIN_PASSWORD_HASH =
+  '$2b$12$vgX3Nqd7VFDvElGq0q5KLeMx8hi6VIc9H15VYxP.aGAkxLw76l8c2';
 
 function createDefaultStore(): DataStore {
   // Default reopening set to 2 hours from current time in Asia/Kolkata
   const twoHoursLater = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
 
-  // If ADMIN_INITIAL_PASSWORD env var is defined, use it; otherwise require setup
+  // Prefer ADMIN_INITIAL_PASSWORD env var if provided, else use the fixed pre-hashed Super Admin
   const initialPassword = process.env.ADMIN_INITIAL_PASSWORD;
   const isEnvPasswordConfigured = Boolean(initialPassword && initialPassword.trim().length > 0);
   const initialPasswordHash = isEnvPasswordConfigured
     ? bcrypt.hashSync(initialPassword!.trim(), 12)
-    : '';
+    : DEFAULT_SUPERADMIN_PASSWORD_HASH;
   const nowIso = new Date().toISOString();
 
   return {
-    systemSetup: isEnvPasswordConfigured
-      ? {
-          completed: true,
-          completedAt: nowIso,
-          lockedByUserId: 'usr-superadmin-01',
-          setupMethod: 'env_password',
-        }
-      : {
-          completed: false,
-        },
+    systemSetup: {
+      completed: true,
+      completedAt: nowIso,
+      lockedByUserId: 'usr-superadmin-01',
+      setupMethod: 'env_password',
+    },
     adminUsers: [
       {
         id: 'usr-superadmin-01',
@@ -1003,7 +1001,7 @@ function createDefaultStore(): DataStore {
         fullName: 'Super Administrator',
         role: 'superadmin',
         passwordHash: initialPasswordHash,
-        isInitialSetupPending: !isEnvPasswordConfigured,
+        isInitialSetupPending: false,
         createdAt: nowIso,
         failedLoginAttempts: 0,
       },

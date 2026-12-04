@@ -90,6 +90,7 @@ export const Navbar: React.FC = () => {
     ...(masteryEnabled
       ? [{ label: '🎓 Exam Preparation (Mastery)', path: masteryPortalUrl, isExternal: true, highlight: true }]
       : []),
+    { label: 'All Sections', path: '/sections', highlight: false },
     { label: weeklyIssueBadge ? `Weekly Edition · #${weeklyIssueBadge}` : 'Weekly Edition', path: '/weekly-edition', highlight: false },
     { label: '⚡ Live Alerts', path: '/exams', highlight: false },
     { label: 'Govt Jobs', path: '/jobs' },
@@ -104,7 +105,9 @@ export const Navbar: React.FC = () => {
     { label: 'Scientific Calculators', path: '/lab-zone/calculators' },
     { label: 'Free Downloads', path: '/resources' },
     { label: 'Research Clubs', path: '/research-clubs' },
-    { label: 'Newsletter', path: '/newsletter' }
+    { label: 'Newsletter', path: '/newsletter' },
+    { label: 'About Us', path: '/about' },
+    { label: 'Contact', path: '/contact' },
   ];
 
   return (
@@ -272,7 +275,6 @@ export const Navbar: React.FC = () => {
                 className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 rounded-lg border border-emerald-200/80 dark:border-emerald-800 transition-colors"
                 title="Follow BioScience Mastery ™ on WhatsApp"
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span>WhatsApp</span>
               </a>
             )}
@@ -574,6 +576,34 @@ export const Navbar: React.FC = () => {
               <span>Weekly Newsletter</span>
             </Link>
 
+            <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400 px-3 pt-3">
+              Platform Sections &amp; Editorial Info
+            </div>
+            <Link
+              to="/sections"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
+            >
+              <BookOpen className="w-4 h-4 text-cyan-600" />
+              <span>All Platform Sections Directory</span>
+            </Link>
+            <Link
+              to="/about"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
+            >
+              <Sparkles className="w-4 h-4 text-indigo-600" />
+              <span>About BioScience Hub</span>
+            </Link>
+            <Link
+              to="/contact"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
+            >
+              <Mail className="w-4 h-4 text-blue-600" />
+              <span>Contact Editorial Desk</span>
+            </Link>
+
             {/* Official Community Channels */}
             {(whatsappUrl || linkedinUrl) && (
               <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400 px-3 pt-3">
@@ -588,10 +618,7 @@ export const Navbar: React.FC = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 rounded-lg border border-emerald-200 dark:border-emerald-800"
               >
-                <span className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>BioScience Mastery ™ WhatsApp</span>
-                </span>
+                <span>BioScience Mastery ™ WhatsApp</span>
                 <ExternalLink className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               </a>
             )}

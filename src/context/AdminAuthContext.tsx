@@ -22,20 +22,9 @@ interface AdminAuthContextType {
     password: string
   ) => Promise<{
     success: boolean;
-    require2FA?: boolean;
-    tempToken?: string;
-    email?: string;
     error?: string;
-    setupPending?: boolean;
     message?: string;
   }>;
-  verify2FA: (tempToken: string, code: string) => Promise<{ success: boolean; error?: string }>;
-  sendOtp: (tempToken: string) => Promise<{ success: boolean; message?: string; error?: string }>;
-  setup: (
-    email: string,
-    password: string,
-    fullName?: string
-  ) => Promise<{ success: boolean; error?: string; setupLocked?: boolean }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   hasRole: (roles: ('superadmin' | 'editor' | 'reviewer' | 'viewer')[]) => boolean;
@@ -92,11 +81,7 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     password: string
   ): Promise<{
     success: boolean;
-    require2FA?: boolean;
-    tempToken?: string;
-    email?: string;
     error?: string;
-    setupPending?: boolean;
     message?: string;
   }> => {
     const cleanEmail = email.trim().toLowerCase();
@@ -104,65 +89,13 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     const res = await safeFetchJson<{
       success?: boolean;
-      require2FA?: boolean;
-      tempToken?: string;
-      email?: string;
       message?: string;
       token?: string;
       user?: AdminUser;
       error?: string;
-      setupPending?: boolean;
     }>('/api/admin/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email: cleanEmail, password: cleanPass }),
-    });
-
-    if (res.ok && res.data) {
-      if (res.data.require2FA && res.data.tempToken) {
-        return {
-          success: true,
-          require2FA: true,
-          tempToken: res.data.tempToken,
-          email: res.data.email,
-          message: res.data.message,
-        };
-      }
-
-      if (res.data.token && res.data.user) {
-        applySession(res.data.token, res.data.user);
-        return { success: true };
-      }
-    }
-
-    return {
-      success: false,
-      error: res.data?.error || res.error || 'Invalid credentials or authentication service unavailable.',
-      setupPending: res.data?.setupPending,
-    };
-  };
-
-  const sendOtp = async (tempToken: string): Promise<{ success: boolean; message?: string; error?: string }> => {
-    const res = await safeFetchJson<{ message?: string; error?: string }>('/api/admin/auth/send-otp', {
-      method: 'POST',
-      body: JSON.stringify({ tempToken }),
-    });
-
-    if (res.ok && res.data) {
-      return { success: true, message: res.data.message };
-    }
-
-    return {
-      success: false,
-      error: res.data?.error || res.error || 'Unable to dispatch OTP.',
-    };
-  };
-
-  const verify2FA = async (tempToken: string, code: string): Promise<{ success: boolean; error?: string }> => {
-    const cleanCode = code.trim();
-
-    const res = await safeFetchJson<{ token?: string; user?: AdminUser; error?: string }>('/api/admin/auth/verify-2fa', {
-      method: 'POST',
-      body: JSON.stringify({ tempToken, code: cleanCode }),
     });
 
     if (res.ok && res.data && res.data.token && res.data.user) {
@@ -172,36 +105,7 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     return {
       success: false,
-      error: res.data?.error || res.error || 'Invalid verification code.',
-    };
-  };
-
-  const setup = async (
-    email: string,
-    password: string,
-    fullName?: string
-  ): Promise<{ success: boolean; error?: string; setupLocked?: boolean }> => {
-    const res = await safeFetchJson<{ token?: string; user?: AdminUser; error?: string; setupLocked?: boolean }>(
-      '/api/admin/auth/setup',
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          email: email.trim().toLowerCase(),
-          password,
-          fullName: fullName?.trim() || 'Super Administrator',
-        }),
-      }
-    );
-
-    if (res.ok && res.data && res.data.token && res.data.user) {
-      applySession(res.data.token, res.data.user);
-      return { success: true, setupLocked: true };
-    }
-
-    return {
-      success: false,
-      error: res.data?.error || res.error || 'Administrator setup could not be completed.',
-      setupLocked: Boolean(res.data?.setupLocked || res.status === 403 || res.status === 409),
+      error: res.data?.error || res.error || 'Invalid credentials or authentication service unavailable.',
     };
   };
 
@@ -235,9 +139,6 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         token,
         loading,
         login,
-        verify2FA,
-        sendOtp,
-        setup,
         logout,
         refreshUser,
         hasRole,

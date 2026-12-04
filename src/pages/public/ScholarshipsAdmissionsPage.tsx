@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
 import { SCHOLARSHIPS_ADMISSIONS } from '../../data/scholarshipsAdmissionsData.ts';
@@ -14,9 +15,19 @@ import {
 
 export const ScholarshipsAdmissionsPage: React.FC = () => {
   const { language, t } = useLanguage();
-  const [activeTab, setActiveTab] = useState<'all' | 'scholarships' | 'admissions'>('all');
+  const location = useLocation();
+  const getInitialTab = () => (location.pathname.includes('/admissions') ? 'admissions' : 'all');
+  const [activeTab, setActiveTab] = useState<'all' | 'scholarships' | 'admissions'>(getInitialTab);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [liveItems, setLiveItems] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (location.pathname.includes('/admissions')) {
+      setActiveTab('admissions');
+    } else if (location.pathname.includes('/scholarships')) {
+      setActiveTab('scholarships');
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities')

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
 import { SCIENTIFIC_EVENTS_WORKSHOPS } from '../../data/researchCommunityData.ts';
@@ -14,9 +15,16 @@ import {
 
 export const EventsWorkshopsPage: React.FC = () => {
   const { language, t } = useLanguage();
-  const [selectedType, setSelectedType] = useState<string>('All');
+  const location = useLocation();
+  const [selectedType, setSelectedType] = useState<string>(
+    location.pathname.includes('/workshops') ? 'Hands-on Workshop' : 'All'
+  );
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [liveEvents, setLiveEvents] = useState<any[]>([]);
+
+  useEffect(() => {
+    setSelectedType(location.pathname.includes('/workshops') ? 'Hands-on Workshop' : 'All');
+  }, [location.pathname]);
 
   useEffect(() => {
     safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities')

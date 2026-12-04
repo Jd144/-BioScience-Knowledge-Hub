@@ -31,9 +31,11 @@ const ExamsPage = lazyWithRetry(() => import('./pages/public/ExamsPage.tsx').the
 const ExamDetailPage = lazyWithRetry(() => import('./pages/public/ExamDetailPage.tsx').then(m => ({ default: m.ExamDetailPage })), 'ExamDetailPage');
 const LabZonePage = lazyWithRetry(() => import('./pages/public/LabZonePage.tsx').then(m => ({ default: m.LabZonePage })), 'LabZonePage');
 const AboutPage = lazyWithRetry(() => import('./pages/public/AboutPage.tsx').then(m => ({ default: m.AboutPage })), 'AboutPage');
+const AllSectionsPage = lazyWithRetry(() => import('./pages/public/AllSectionsPage.tsx').then(m => ({ default: m.AllSectionsPage })), 'AllSectionsPage');
 const ResourcesPage = lazyWithRetry(() => import('./pages/public/ResourcesPage.tsx').then(m => ({ default: m.ResourcesPage })), 'ResourcesPage');
 const PrivacyPolicyPage = lazyWithRetry(() => import('./pages/public/LegalPages.tsx').then(m => ({ default: m.PrivacyPolicyPage })), 'PrivacyPolicyPage');
 const TermsPage = lazyWithRetry(() => import('./pages/public/LegalPages.tsx').then(m => ({ default: m.TermsPage })), 'TermsPage');
+const DisclaimerPage = lazyWithRetry(() => import('./pages/public/LegalPages.tsx').then(m => ({ default: m.DisclaimerPage })), 'DisclaimerPage');
 const ContactPage = lazyWithRetry(() => import('./pages/public/LegalPages.tsx').then(m => ({ default: m.ContactPage })), 'ContactPage');
 
 const JobsPage = lazyWithRetry(() => import('./pages/public/JobsPage.tsx').then(m => ({ default: m.JobsPage })), 'JobsPage');
@@ -241,11 +243,14 @@ function AppContent() {
             <Route path="/weekly-edition" element={<WeeklyEditionPage />} />
             <Route path="/weekly-edition/:issueNumber" element={<WeeklyEditionPage />} />
 
-            {/* 18 & 19. About & Contact */}
+            {/* 18 & 19. Directory, About, Contact & Governance */}
+            <Route path="/sections" element={<AllSectionsPage />} />
+            <Route path="/explore" element={<AllSectionsPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/terms" element={<TermsPage />} />
+            <Route path="/disclaimer" element={<DisclaimerPage />} />
 
             {/* Member Portal (Optional) */}
             <Route path="/login" element={<LoginPage />} />

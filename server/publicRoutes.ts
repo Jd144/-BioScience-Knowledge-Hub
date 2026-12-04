@@ -1,10 +1,11 @@
 import express, { Request, Response } from 'express';
 import { db, OpportunityItem } from './db.js';
-import { BoundedSlidingWindowLimiter } from './security/sanitize.js';
+import { BoundedSlidingWindowLimiter, stripDangerousKeys } from './security/sanitize.js';
 
 export const publicRouter = express.Router();
 
 const newsletterLimiter = new BoundedSlidingWindowLimiter(8, 10 * 60 * 1000);
+const contactLimiter = new BoundedSlidingWindowLimiter(6, 15 * 60 * 1000);
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
@@ -346,4 +347,56 @@ publicRouter.get('/banners/active', (req: Request, res: Response) => {
   });
 });
 
+/**
+ * POST /api/public/contact
+ * Public inquiry / editorial correction submission persisted to CMS contactSubmissions
+ */
+publicRouter.post('/contact', (req: Request, res: Response) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const rate = contactLimiter.check(`contact:${ip}`);
+  if (!rate.allowed) {
+    return res.status(429).json({
+      error: `Too many contact submissions. Please wait ${rate.retryAfterSec}s before trying again.`,
+    });
+  }
+
+  const clean = stripDangerousKeys(req.body || {});
+  const name = typeof clean.name === 'string' ? clean.name.trim() : '';
+  const email = typeof clean.email === 'string' ? clean.email.trim().toLowerCase() : '';
+  const subject = typeof clean.subject === 'string' ? clean.subject.trim() : '';
+  const message = typeof clean.message === 'string' ? clean.message.trim() : '';
+
+  if (name.length < 2 || name.length > 120) {
+    return res.status(400).json({ error: 'Please provide your full name (2-120 characters).' });
+  }
+  if (!email || email.length > 180 || !EMAIL_REGEX.test(email)) {
+    return res.status(400).json({ error: 'Please provide a valid email address.' });
+  }
+  if (subject.length < 3 || subject.length > 180) {
+    return res.status(400).json({ error: 'Please provide an inquiry subject (3-180 characters).' });
+  }
+  if (message.length < 10 || message.length > 4000) {
+    return res.status(400).json({ error: 'Please enter a descriptive message (10-4000 characters).' });
+  }
+
+  const store = db.getData();
+  const entry = {
+    id: `cnt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    name,
+    email,
+    subject,
+    message,
+    submittedAt: new Date().toISOString(),
+    status: 'unread' as const,
+  };
+
+  store.contactSubmissions.unshift(entry);
+  db.save();
+
+  res.json({
+    success: true,
+    id: entry.id,
+    message: 'Your inquiry has been submitted to the BioScience Hub editorial desk.',
+  });
+});
 

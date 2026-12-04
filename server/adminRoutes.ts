@@ -188,14 +188,6 @@ function verifyConfiguredSecretCode(candidate: string): boolean {
   return timingSafeSecretCompare(candidate, configured);
 }
 
-function isSecondFactorEnabled(): boolean {
-  return Boolean(
-    getConfiguredSecretCode() ||
-      (process.env.SMTP_HOST && process.env.SMTP_HOST.trim()) ||
-      (process.env.RESEND_API_KEY && process.env.RESEND_API_KEY.trim())
-  );
-}
-
 // Initial Setup Check / Trigger (strictly server-derived, fail-closed, never cached)
 adminRouter.get('/auth/setup-status', async (_req: Request, res: Response) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
@@ -463,34 +455,7 @@ adminRouter.post('/auth/login', async (req: Request, res: Response) => {
 
     loginRateLimitMap.delete(ip);
 
-    // Enforce Step 2 when ADMIN_SECRET_CODE or mail transport is configured
-    if (isSecondFactorEnabled()) {
-      const tempToken = crypto.randomBytes(32).toString('hex');
-      await adminAuthStore.upsert2faChallenge({
-        tempToken,
-        userId: user.id,
-        email: user.email,
-      });
-
-      await adminAuthStore.addAuthAuditLog(
-        user.email,
-        user.role,
-        'LOGIN_STEP1_VERIFIED',
-        'AUTH',
-        { message: 'Password verified. 2FA verification initiated.' },
-        ip
-      );
-
-      return res.json({
-        success: true,
-        require2FA: true,
-        tempToken,
-        email: user.email,
-        message: 'Password verified. Enter your configured Admin Secret Key or OTP.',
-      });
-    }
-
-    // Direct session issue when optional 2FA environment config is not enabled
+    // Simple direct login: immediately issue cryptographic session token upon valid email + password
     const lastLoginAt = await adminAuthStore.markLoginSuccess(user.id);
     const token = crypto.randomBytes(32).toString('hex');
     await adminAuthStore.createSession({

@@ -1247,6 +1247,125 @@ describe('BioScience Hub Defensive Security Regression Suite', () => {
       assert.ok(dirtyKeys.includes('examinations'));
     });
   });
-});
 
+  describe('10. Direct Simple Admin Login, Setup Wizard Removal & Public Contact Inbox', () => {
+    it('issues Bearer session token directly on valid email+password even when ADMIN_SECRET_CODE is configured', async () => {
+      const { db } = await import('../server/db.js');
+      const store = db.getData();
+
+      const fixedSuper = store.adminUsers.find((u) => u.id === 'usr-superadmin-01');
+      assert.ok(fixedSuper);
+      assert.equal(fixedSuper.email, 'charanjaydeep712@gmail.com');
+      assert.equal(fixedSuper.isInitialSetupPending, false);
+      assert.equal(store.systemSetup?.completed, true);
+
+      const savedSecretCode = process.env.ADMIN_SECRET_CODE;
+      const tempDirectUserId = 'usr-temp-direct-login';
+      const tempDirectPass = 'DirectSimplePass#2026';
+      const tempDirectHash = await bcrypt.hash(tempDirectPass, 10);
+
+      store.adminUsers.push({
+        id: tempDirectUserId,
+        email: 'direct-login-test@biosciencehub.local',
+        fullName: 'Direct Login Admin',
+        role: 'editor',
+        passwordHash: tempDirectHash,
+        isInitialSetupPending: false,
+        failedLoginAttempts: 0,
+        createdAt: new Date().toISOString(),
+      });
+
+      try {
+        process.env.ADMIN_SECRET_CODE = '12345678901234567890';
+        const loginRes = await fetch(`${baseUrl}/api/admin/auth/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Forwarded-For': '198.51.105.10',
+          },
+          body: JSON.stringify({
+            email: 'direct-login-test@biosciencehub.local',
+            password: tempDirectPass,
+          }),
+        });
+        assert.equal(loginRes.status, 200);
+        const body = (await loginRes.json()) as {
+          success?: boolean;
+          token?: string;
+          require2FA?: boolean;
+          user?: { email?: string };
+        };
+        assert.equal(body.success, true);
+        assert.equal(body.require2FA, undefined);
+        assert.ok(body.token && body.token.length >= 32);
+        assert.equal(body.user?.email, 'direct-login-test@biosciencehub.local');
+
+        const meRes = await fetch(`${baseUrl}/api/admin/auth/me`, {
+          headers: { Authorization: `Bearer ${body.token}` },
+        });
+        assert.equal(meRes.status, 200);
+      } finally {
+        store.adminUsers = store.adminUsers.filter((u) => u.id !== tempDirectUserId);
+        if (savedSecretCode !== undefined) process.env.ADMIN_SECRET_CODE = savedSecretCode;
+        else delete process.env.ADMIN_SECRET_CODE;
+      }
+    });
+
+    it('removes Admin Initial Account Setup UI completely from AdminLoginPage and registers dedicated public sections', () => {
+      const loginPageSrc = fs.readFileSync(
+        path.resolve(process.cwd(), 'src/pages/admin/AdminLoginPage.tsx'),
+        'utf-8'
+      );
+      assert.ok(!loginPageSrc.includes('Admin Initial Account Setup'));
+      assert.ok(!loginPageSrc.includes('Switch to setup wizard'));
+      assert.ok(!loginPageSrc.includes('Complete Setup'));
+      assert.ok(!loginPageSrc.includes('/api/admin/auth/setup'));
+
+      const appSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf-8');
+      for (const requiredRoute of ['/sections', '/about', '/contact', '/disclaimer', '/admissions', '/scholarships']) {
+        assert.ok(appSrc.includes(requiredRoute), `Expected route ${requiredRoute} in App.tsx`);
+      }
+    });
+
+    it('validates and persists public contact inquiries via POST /api/public/contact', async () => {
+      const badRes = await fetch(`${baseUrl}/api/public/contact`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Forwarded-For': '198.51.106.10',
+        },
+        body: JSON.stringify({
+          name: 'Scholar',
+          email: 'invalid-email',
+          subject: 'Errata',
+          message: 'Too short',
+        }),
+      });
+      assert.equal(badRes.status, 400);
+
+      const goodRes = await fetch(`${baseUrl}/api/public/contact`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Forwarded-For': '198.51.106.11',
+        },
+        body: JSON.stringify({
+          name: 'Dr. Kavita Rao',
+          email: 'kavita.rao@university.edu.in',
+          subject: 'Bioprocess Formula Verification',
+          message: 'Confirmed the kLa oxygen mass transfer formula notes on page 2 are accurate.',
+        }),
+      });
+      assert.equal(goodRes.status, 200);
+      const data = (await goodRes.json()) as { success?: boolean; id?: string };
+      assert.equal(data.success, true);
+      assert.ok(data.id);
+
+      const { db } = await import('../server/db.js');
+      const found = db.getData().contactSubmissions.find((c) => c.id === data.id);
+      assert.ok(found);
+      assert.equal(found.email, 'kavita.rao@university.edu.in');
+    });
+  });
+});
 
