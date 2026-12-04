@@ -1,14 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
+import { useSiteConfig } from '../../context/SiteConfigContext.tsx';
+import { safeFetchJson } from '../../utils/safeApi.ts';
 import { CORE_SUBJECTS } from '../../data/subjectsData.ts';
+import type { Subject } from '../../types/index.ts';
 import { COMPETITIVE_EXAMINATIONS } from '../../data/examsData.ts';
 import { BIOTECH_JOBS } from '../../data/jobsData.ts';
 import { INTERNSHIP_OPPORTUNITIES } from '../../data/internshipsData.ts';
 import { SCHOLARSHIPS_ADMISSIONS } from '../../data/scholarshipsAdmissionsData.ts';
 import { BIOTECH_NEWS } from '../../data/newsData.ts';
-import { RESEARCH_PROPOSAL_SCHEMES, SCIENTIFIC_EVENTS_WORKSHOPS } from '../../data/researchCommunityData.ts';
-import { BIOSCIENCE_MASTERY_URLS, getMasteryExamPrepUrl } from '../../data/ecosystemLinks.ts';
+import { RESEARCH_PROPOSAL_SCHEMES } from '../../data/researchCommunityData.ts';
 import {
   Layers,
   Atom,
@@ -47,9 +49,98 @@ import {
 
 export const HomePage: React.FC = () => {
   const { language, t } = useLanguage();
+  const { seo, ecosystem, getExamMasteryUrl } = useSiteConfig();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
+  const [subjects, setSubjects] = useState<Subject[]>(CORE_SUBJECTS);
+  const [liveExams, setLiveExams] = useState<any[]>([]);
+  const [liveNews, setLiveNews] = useState<any[] | null>(null);
+  const [liveOppCounts, setLiveOppCounts] = useState<{ jobs: number; internships: number; scholarships: number } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      safeFetchJson<{ subjects: Subject[] }>('/api/public/subjects', { cache: 'no-store' }),
+      safeFetchJson<{ examinations: any[] }>('/api/public/exams', { cache: 'no-store' }),
+      safeFetchJson<{ news: any[] }>('/api/public/news', { cache: 'no-store' }),
+      safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities', { cache: 'no-store' }),
+    ])
+      .then(([subRes, examRes, newsRes, oppRes]) => {
+        if (!active) return;
+        if (subRes.ok && subRes.data && Array.isArray(subRes.data.subjects)) {
+          setSubjects([...subRes.data.subjects].sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0)));
+        }
+        if (examRes.ok && examRes.data && Array.isArray(examRes.data.examinations)) {
+          setLiveExams(examRes.data.examinations);
+        }
+        if (newsRes.ok && newsRes.data && Array.isArray(newsRes.data.news)) {
+          setLiveNews(newsRes.data.news);
+        }
+        if (oppRes.ok && oppRes.data && Array.isArray(oppRes.data.opportunities)) {
+          const all = oppRes.data.opportunities;
+          setLiveOppCounts({
+            jobs: all.filter((o) => o.type === 'job').length || BIOTECH_JOBS.length,
+            internships: all.filter((o) => o.type === 'internship').length || INTERNSHIP_OPPORTUNITIES.length,
+            scholarships:
+              all.filter((o) => o.type === 'scholarship' || o.type === 'admission').length || SCHOLARSHIPS_ADMISSIONS.length,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const mergedExams = useMemo(() => {
+    return COMPETITIVE_EXAMINATIONS.map((exam) => {
+      const live = liveExams.find((l) => l.code === exam.code);
+      const masteryFallback = getExamMasteryUrl(exam.code);
+      if (!live) {
+        return {
+          ...exam,
+          masteryUrl: masteryFallback.url,
+          masteryActive: masteryFallback.active,
+        };
+      }
+      return {
+        ...exam,
+        fullName: {
+          ...exam.fullName,
+          en: live.fullName || exam.fullName.en,
+        },
+        lastVerifiedDate: live.verificationDate || exam.lastVerifiedDate,
+        bulletinEdition: live.verificationDate ? `Verified ${live.verificationDate}` : exam.bulletinEdition,
+        examPattern: {
+          ...exam.examPattern,
+          durationMinutes:
+            typeof live.durationMinutes === 'number' && live.durationMinutes > 0
+              ? live.durationMinutes
+              : exam.examPattern.durationMinutes,
+        },
+        masteryUrl: live.masteryDestinationUrl || masteryFallback.url,
+        masteryActive:
+          typeof live.masteryActive === 'boolean' ? live.masteryActive && masteryFallback.active : masteryFallback.active,
+      };
+    });
+  }, [liveExams, getExamMasteryUrl]);
+
+  const homeNewsSpotlights = useMemo(() => {
+    const src = liveNews !== null ? liveNews : BIOTECH_NEWS;
+    return src.slice(0, 2).map((n) => ({
+      id: n.id,
+      category: n.category || 'Biotechnology',
+      publishedDate: n.publishedDate || '',
+      title: n.title,
+      summary: n.summary,
+      sourceOutlet: n.sourceName || n.sourceOutlet || 'BioScience Hub Editorial',
+    }));
+  }, [liveNews]);
+
+  const siteBrandName = seo.siteName || 'BioScience Hub';
+  const whatsappUrl = seo.socialLinks?.whatsappChannel || 'https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j';
+  const linkedinUrl = seo.socialLinks?.linkedinPage || 'https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/';
 
   const getSubjectIcon = (iconName: string) => {
     switch (iconName) {
@@ -249,7 +340,7 @@ export const HomePage: React.FC = () => {
                   <Briefcase className="w-5 h-5" />
                 </div>
                 <span className="text-[11px] font-mono text-slate-400 font-semibold">
-                  {BIOTECH_JOBS.length} Verified
+                  {liveOppCounts?.jobs ?? BIOTECH_JOBS.length} Verified
                 </span>
               </div>
               <h3 className="text-base font-bold text-slate-900">Biotech Jobs & JRF</h3>
@@ -279,7 +370,7 @@ export const HomePage: React.FC = () => {
                   <GraduationCap className="w-5 h-5" />
                 </div>
                 <span className="text-[11px] font-mono text-slate-400 font-semibold">
-                  {INTERNSHIP_OPPORTUNITIES.length} Programs
+                  {liveOppCounts?.internships ?? INTERNSHIP_OPPORTUNITIES.length} Programs
                 </span>
               </div>
               <h3 className="text-base font-bold text-slate-900">Summer Internships</h3>
@@ -339,7 +430,7 @@ export const HomePage: React.FC = () => {
                   <Award className="w-5 h-5" />
                 </div>
                 <span className="text-[11px] font-mono text-slate-400 font-semibold">
-                  {SCHOLARSHIPS_ADMISSIONS.length} Verified
+                  {liveOppCounts?.scholarships ?? SCHOLARSHIPS_ADMISSIONS.length} Verified
                 </span>
               </div>
               <h3 className="text-base font-bold text-slate-900">Scholarships & Ph.D.</h3>
@@ -390,7 +481,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {CORE_SUBJECTS.map((subject) => (
+          {subjects.map((subject) => (
             <Link
               key={subject.id}
               to={`/subjects/${subject.slug}`}
@@ -443,7 +534,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {COMPETITIVE_EXAMINATIONS.map((exam) => (
+            {mergedExams.map((exam) => (
               <div
                 key={exam.code}
                 className="bg-slate-800/80 rounded-xl p-6 border border-slate-700 hover:border-slate-600 flex flex-col justify-between transition-colors"
@@ -490,14 +581,18 @@ export const HomePage: React.FC = () => {
                     <ArrowRight className="w-3 h-3 text-cyan-400" />
                   </Link>
 
-                  <a
-                    href={getMasteryExamPrepUrl(exam.code).url}
-                    className="px-2.5 py-1 rounded-md text-[11px] font-bold text-cyan-900 bg-cyan-400 hover:bg-cyan-300 flex items-center gap-1 transition-all shadow-2xs"
-                    title={`Start ${exam.code} Exam Preparation on BioScience Mastery`}
-                  >
-                    <GraduationCap className="w-3.5 h-3.5 text-slate-900" />
-                    <span>Practice (Mastery) →</span>
-                  </a>
+                  {exam.masteryActive && (
+                    <a
+                      href={exam.masteryUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1 rounded-md text-[11px] font-bold text-cyan-900 bg-cyan-400 hover:bg-cyan-300 flex items-center gap-1 transition-all shadow-2xs"
+                      title={`Start ${exam.code} Exam Preparation on BioScience Mastery`}
+                    >
+                      <GraduationCap className="w-3.5 h-3.5 text-slate-900" />
+                      <span>Practice (Mastery) →</span>
+                    </a>
+                  )}
                 </div>
               </div>
             ))}
@@ -516,7 +611,7 @@ export const HomePage: React.FC = () => {
                 BioScience Mastery — Purpose-Built Exam Preparation
               </h3>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Connect your conceptual theory on BioScience Hub with targeted question analysis, structured revision frameworks, and competitive entrance preparation on BioScience Mastery.
+                Connect your conceptual theory on {siteBrandName} with targeted question analysis, structured revision frameworks, and competitive entrance preparation on BioScience Mastery.
               </p>
               <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-slate-300 font-mono">
                 <span className="px-2 py-0.5 rounded bg-slate-900/80 border border-slate-700">✓ GAT-B Course</span>
@@ -528,21 +623,29 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto shrink-0">
-              <a
-                href={BIOSCIENCE_MASTERY_URLS.EXAMS_PORTAL}
-                className="px-5 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 transition-all shadow-md group"
-              >
-                <GraduationCap className="w-4 h-4 text-slate-950" />
-                <span>Explore Exam Preparation Portal</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </a>
+              {ecosystem.activeFlags?.examsPortal !== false && (
+                <a
+                  href={ecosystem.examsPortal}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-5 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 transition-all shadow-md group"
+                >
+                  <GraduationCap className="w-4 h-4 text-slate-950" />
+                  <span>Explore Exam Preparation Portal</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                </a>
+              )}
 
-              <a
-                href={BIOSCIENCE_MASTERY_URLS.GAT_B_COURSE}
-                className="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-950 text-cyan-300 hover:text-white border border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <span>View GAT-B Course →</span>
-              </a>
+              {ecosystem.activeFlags?.gatB !== false && (
+                <a
+                  href={ecosystem.gatB}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-950 text-cyan-300 hover:text-white border border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <span>View GAT-B Course →</span>
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -649,7 +752,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {BIOTECH_NEWS.slice(0, 2).map((news) => (
+          {homeNewsSpotlights.map((news) => (
             <div
               key={news.id}
               className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between hover:border-slate-300 hover:shadow-xs transition-all space-y-4"
@@ -826,7 +929,7 @@ export const HomePage: React.FC = () => {
             <div className="space-y-4 text-xs">
               <div className="p-3 bg-slate-800/60 rounded-lg border border-slate-700/60 flex justify-between items-center">
                 <span className="text-slate-300">Supported Core Subjects</span>
-                <span className="font-mono text-cyan-400 font-bold">11 Disciplines</span>
+                <span className="font-mono text-cyan-400 font-bold">{subjects.length} Disciplines</span>
               </div>
               <div className="p-3 bg-slate-800/60 rounded-lg border border-slate-700/60 flex justify-between items-center">
                 <span className="text-slate-300">National Competitive Examinations</span>
@@ -908,50 +1011,54 @@ export const HomePage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* WhatsApp Card */}
-            <a
-              href="https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-emerald-500/40 hover:border-emerald-500 flex items-center justify-between group transition-all"
-            >
-              <div className="space-y-1">
-                <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider font-bold block">
-                  Official WhatsApp Channel
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-emerald-500/40 hover:border-emerald-500 flex items-center justify-between group transition-all"
+              >
+                <div className="space-y-1">
+                  <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider font-bold block">
+                    Official WhatsApp Channel
+                  </span>
+                  <h4 className="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">
+                    Follow BioScience Mastery ™ on WhatsApp
+                  </h4>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Instant exam date alerts, government recruitment PDFs, and curated study notes delivered to your phone.
+                  </p>
+                </div>
+                <span className="shrink-0 ml-4 px-3 py-1.5 rounded-lg bg-emerald-600 group-hover:bg-emerald-500 text-white font-bold text-xs whitespace-nowrap">
+                  Follow Channel →
                 </span>
-                <h4 className="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">
-                  Follow BioScience Mastery ™ on WhatsApp
-                </h4>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Instant exam date alerts, government recruitment PDFs, and curated study notes delivered to your phone.
-                </p>
-              </div>
-              <span className="shrink-0 ml-4 px-3 py-1.5 rounded-lg bg-emerald-600 group-hover:bg-emerald-500 text-white font-bold text-xs whitespace-nowrap">
-                Follow Channel →
-              </span>
-            </a>
+              </a>
+            )}
 
             {/* LinkedIn Card */}
-            <a
-              href="https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-sky-500/40 hover:border-sky-500 flex items-center justify-between group transition-all"
-            >
-              <div className="space-y-1">
-                <span className="text-[10px] font-mono text-sky-400 uppercase tracking-wider font-bold block">
-                  Official Professional Network
+            {linkedinUrl && (
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-sky-500/40 hover:border-sky-500 flex items-center justify-between group transition-all"
+              >
+                <div className="space-y-1">
+                  <span className="text-[10px] font-mono text-sky-400 uppercase tracking-wider font-bold block">
+                    Official Professional Network
+                  </span>
+                  <h4 className="text-sm font-bold text-white group-hover:text-sky-300 transition-colors">
+                    {siteBrandName} on LinkedIn
+                  </h4>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Connect with biotechnology researchers, industry experts, and academic career roadmaps.
+                  </p>
+                </div>
+                <span className="shrink-0 ml-4 px-3 py-1.5 rounded-lg bg-sky-600 group-hover:bg-sky-500 text-white font-bold text-xs whitespace-nowrap">
+                  Follow on LinkedIn →
                 </span>
-                <h4 className="text-sm font-bold text-white group-hover:text-sky-300 transition-colors">
-                  BioScience Hub on LinkedIn
-                </h4>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Connect with biotechnology researchers, industry experts, and academic career roadmaps.
-                </p>
-              </div>
-              <span className="shrink-0 ml-4 px-3 py-1.5 rounded-lg bg-sky-600 group-hover:bg-sky-500 text-white font-bold text-xs whitespace-nowrap">
-                Follow on LinkedIn →
-              </span>
-            </a>
+              </a>
+            )}
           </div>
         </div>
       </section>

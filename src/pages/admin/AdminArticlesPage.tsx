@@ -79,6 +79,9 @@ export const AdminArticlesPage: React.FC = () => {
       if (res.ok) {
         setSuccessMsg(`Article "${title}" deleted.`);
         fetchArticles();
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        setErrorMsg(errData.error || 'Failed to delete article.');
       }
     } catch {
       setErrorMsg('Failed to delete article.');

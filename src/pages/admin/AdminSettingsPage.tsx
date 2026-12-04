@@ -34,12 +34,14 @@ import {
 import { useAdminAuth } from '../../context/AdminAuthContext.tsx';
 import { useTheme } from '../../context/ThemeContext.tsx';
 import { useMaintenance } from '../../context/MaintenanceContext.tsx';
+import { useSiteConfig } from '../../context/SiteConfigContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
 
 export const AdminSettingsPage: React.FC = () => {
-  const { adminUser } = useAdminAuth();
+  const { adminUser, token } = useAdminAuth();
   const { adminTheme, setAdminTheme, theme: publicTheme, setTheme: setPublicTheme } = useTheme();
   const { data: maintenanceData, refresh: refetchMaintenance } = useMaintenance();
+  const { refreshSiteConfig } = useSiteConfig();
 
   const [activeTab, setActiveTab] = useState<
     'appearance' | 'website' | 'popups' | 'maintenance' | 'seo' | 'security' | 'integration'
@@ -52,10 +54,10 @@ export const AdminSettingsPage: React.FC = () => {
   // Category 2: Website & Branding state
   const [websiteSettings, setWebsiteSettings] = useState({
     siteName: 'BioScience Hub',
-    tagline: 'Learn Biotechnology, Master Concepts, Prepare for Research',
-    officialEmail: 'contact@biosciencehub.org',
+    tagline: 'Indian Biotechnology Knowledge Ecosystem',
+    officialEmail: 'contact@biosciencehub.edu.in',
     whatsappChannel: 'https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j',
-    linkedin: 'https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/',
+    linkedinPage: 'https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/',
   });
 
   // Category 4: Maintenance mini-game toggles
@@ -90,6 +92,110 @@ export const AdminSettingsPage: React.FC = () => {
       });
     }
   }, [maintenanceData]);
+
+  useEffect(() => {
+    let active = true;
+    const loadAllSettings = async () => {
+      const [seoRes, secRes, ecoRes] = await Promise.all([
+        safeFetchJson<any>('/api/admin/seo'),
+        safeFetchJson<any>('/api/admin/security-policy'),
+        safeFetchJson<any>('/api/admin/ecosystem'),
+      ]);
+      if (!active) return;
+
+      if (seoRes.ok && seoRes.data) {
+        setWebsiteSettings((prev) => ({
+          siteName: seoRes.data.siteName || prev.siteName,
+          tagline: seoRes.data.tagline || prev.tagline,
+          officialEmail: seoRes.data.officialEmail || prev.officialEmail,
+          whatsappChannel: seoRes.data.socialLinks?.whatsappChannel ?? prev.whatsappChannel,
+          linkedinPage: seoRes.data.socialLinks?.linkedinPage || seoRes.data.socialLinks?.linkedin || prev.linkedinPage,
+        }));
+      }
+
+      if (secRes.ok && secRes.data) {
+        setSecuritySettings({
+          sessionTimeoutHours: Number(secRes.data.sessionTimeoutHours) || 24,
+          maxFailedAttempts: Number(secRes.data.maxFailedAttempts) || 5,
+          lockoutDurationMinutes: Number(secRes.data.lockoutDurationMinutes) || 15,
+        });
+      }
+
+      if (ecoRes.ok && ecoRes.data) {
+        setIntegrationSettings({
+          masteryBaseUrl: ecoRes.data.home || 'https://biosciencemastery.vercel.app/',
+          examsPortalUrl: ecoRes.data.examsPortal || 'https://biosciencemastery.vercel.app/',
+          gatbCourseUrl: ecoRes.data.gatB || 'https://biosciencemastery.vercel.app/',
+        });
+      }
+    };
+
+    void loadAllSettings();
+    return () => {
+      active = false;
+    };
+  }, [token]);
+
+  const handleSaveBranding = async () => {
+    try {
+      setSaving(true);
+      setSuccessMsg(null);
+      setErrorMsg(null);
+      const res = await safeFetchJson<{ success?: boolean; error?: string }>('/api/admin/seo', {
+        method: 'POST',
+        body: JSON.stringify({
+          siteName: websiteSettings.siteName,
+          tagline: websiteSettings.tagline,
+          officialEmail: websiteSettings.officialEmail,
+          socialLinks: {
+            whatsappChannel: websiteSettings.whatsappChannel,
+            linkedinPage: websiteSettings.linkedinPage,
+          },
+        }),
+      });
+      if (!res.ok) {
+        setErrorMsg(res.error || 'Failed to save branding settings.');
+        return;
+      }
+      setSuccessMsg('Website identity and official branding parameters saved and applied live.');
+      await refreshSiteConfig();
+    } catch {
+      setErrorMsg('Network error while saving branding settings.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveSecurityPolicy = async () => {
+    try {
+      setSaving(true);
+      setSuccessMsg(null);
+      setErrorMsg(null);
+      const res = await safeFetchJson<{ success?: boolean; securityPolicy?: any; error?: string }>(
+        '/api/admin/security-policy',
+        {
+          method: 'PUT',
+          body: JSON.stringify(securitySettings),
+        }
+      );
+      if (!res.ok) {
+        setErrorMsg(res.error || 'Failed to update security policy.');
+        return;
+      }
+      if (res.data?.securityPolicy) {
+        setSecuritySettings({
+          sessionTimeoutHours: Number(res.data.securityPolicy.sessionTimeoutHours) || 24,
+          maxFailedAttempts: Number(res.data.securityPolicy.maxFailedAttempts) || 5,
+          lockoutDurationMinutes: Number(res.data.securityPolicy.lockoutDurationMinutes) || 15,
+        });
+      }
+      setSuccessMsg('Security and session protection policies updated in database.');
+    } catch {
+      setErrorMsg('Network error while saving security policy.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleSaveMiniGames = async () => {
     try {
@@ -382,8 +488,8 @@ export const AdminSettingsPage: React.FC = () => {
                 </label>
                 <input
                   type="url"
-                  value={websiteSettings.linkedin}
-                  onChange={(e) => setWebsiteSettings({ ...websiteSettings, linkedin: e.target.value })}
+                  value={websiteSettings.linkedinPage}
+                  onChange={(e) => setWebsiteSettings({ ...websiteSettings, linkedinPage: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-[11px]"
                 />
               </div>
@@ -392,10 +498,11 @@ export const AdminSettingsPage: React.FC = () => {
             <div className="pt-3">
               <button
                 type="button"
-                onClick={() => setSuccessMsg('Website and branding parameters saved.')}
-                className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs shadow-xs"
+                onClick={handleSaveBranding}
+                disabled={saving}
+                className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs shadow-xs disabled:opacity-50"
               >
-                Save Branding Settings
+                {saving ? 'Saving...' : 'Save Branding Settings'}
               </button>
             </div>
           </div>
@@ -597,9 +704,12 @@ export const AdminSettingsPage: React.FC = () => {
                   onChange={(e) => setSecuritySettings({ ...securitySettings, sessionTimeoutHours: parseInt(e.target.value, 10) })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                 >
+                  <option value={4}>4 Hours</option>
+                  <option value={8}>8 Hours</option>
                   <option value={12}>12 Hours</option>
                   <option value={24}>24 Hours (Standard)</option>
                   <option value={48}>48 Hours</option>
+                  <option value={72}>72 Hours</option>
                 </select>
               </div>
 
@@ -614,6 +724,7 @@ export const AdminSettingsPage: React.FC = () => {
                 >
                   <option value={3}>3 Attempts</option>
                   <option value={5}>5 Attempts (Recommended)</option>
+                  <option value={7}>7 Attempts</option>
                   <option value={10}>10 Attempts</option>
                 </select>
               </div>
@@ -627,16 +738,34 @@ export const AdminSettingsPage: React.FC = () => {
                   onChange={(e) => setSecuritySettings({ ...securitySettings, lockoutDurationMinutes: parseInt(e.target.value, 10) })}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                 >
+                  <option value={5}>5 Minutes</option>
                   <option value={10}>10 Minutes</option>
                   <option value={15}>15 Minutes (Standard)</option>
                   <option value={30}>30 Minutes</option>
+                  <option value={60}>60 Minutes</option>
                 </select>
               </div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400">
-              <span className="font-bold text-slate-800 dark:text-slate-200 block mb-1">Active Super Admin:</span>
-              <span className="font-mono text-cyan-700 dark:text-cyan-400">{adminUser?.email}</span>
+              <span className="font-bold text-slate-800 dark:text-slate-200 block mb-1">Active Administrator:</span>
+              <span className="font-mono text-cyan-700 dark:text-cyan-400">{adminUser?.email} ({adminUser?.role})</span>
+            </div>
+
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleSaveSecurityPolicy}
+                disabled={saving || adminUser?.role !== 'superadmin'}
+                className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs shadow-xs disabled:opacity-50"
+              >
+                {saving ? 'Saving...' : 'Save Security Policy'}
+              </button>
+              {adminUser?.role !== 'superadmin' && (
+                <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">
+                  Only the Super Administrator can modify authentication & lockout thresholds.
+                </span>
+              )}
             </div>
           </div>
         )}

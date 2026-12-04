@@ -30,12 +30,14 @@ import {
   Moon
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext.tsx';
+import { useSiteConfig } from '../../context/SiteConfigContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
 
 export const Navbar: React.FC = () => {
   const { language, setLanguage } = useLanguage();
   const { user, logout } = useAuth();
   const { effectiveTheme, toggleTheme, openSettings } = useTheme();
+  const { seo, ecosystem } = useSiteConfig();
   const location = useLocation();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -77,8 +79,17 @@ export const Navbar: React.FC = () => {
     };
   }, [location.pathname]);
 
+  const whatsappUrl = seo.socialLinks?.whatsappChannel || 'https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j';
+  const linkedinUrl = seo.socialLinks?.linkedinPage || 'https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/';
+  const masteryPortalUrl = ecosystem.examsPortal || 'https://biosciencemastery.vercel.app/';
+  const masteryEnabled = ecosystem.activeFlags?.examsPortal !== false;
+  const siteBrandName = seo.siteName || 'BioScience Hub';
+  const announcement = seo.announcementBanner;
+
   const quickRibbonItems = [
-    { label: '🎓 Exam Preparation (Mastery)', path: 'https://biosciencemastery.vercel.app/', isExternal: true, highlight: true },
+    ...(masteryEnabled
+      ? [{ label: '🎓 Exam Preparation (Mastery)', path: masteryPortalUrl, isExternal: true, highlight: true }]
+      : []),
     { label: weeklyIssueBadge ? `Weekly Edition · #${weeklyIssueBadge}` : 'Weekly Edition', path: '/weekly-edition', highlight: false },
     { label: '⚡ Live Alerts', path: '/exams', highlight: false },
     { label: 'Govt Jobs', path: '/jobs' },
@@ -98,6 +109,29 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
+      {announcement?.enabled && announcement.text?.trim() && (
+        <div className="bg-cyan-800 text-white text-[11px] sm:text-xs py-1.5 px-4 text-center font-medium border-b border-cyan-700">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2">
+            <span>{announcement.text}</span>
+            {announcement.linkUrl && (
+              announcement.linkUrl.startsWith('/') ? (
+                <Link to={announcement.linkUrl} className="underline font-bold text-cyan-200 hover:text-white">
+                  View Details →
+                </Link>
+              ) : (
+                <a
+                  href={announcement.linkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-bold text-cyan-200 hover:text-white"
+                >
+                  View Details →
+                </a>
+              )
+            )}
+          </div>
+        </div>
+      )}
       <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border-b border-slate-200 dark:border-slate-800">
         {/* Primary Header Row */}
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8 min-w-0">
@@ -107,10 +141,10 @@ export const Navbar: React.FC = () => {
             className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 flex items-center gap-2"
           >
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-900 dark:bg-cyan-950 flex items-center justify-center text-cyan-400 font-mono text-xs sm:text-sm font-bold shadow-xs border border-cyan-800/40">
-              B
+              {siteBrandName.charAt(0).toUpperCase() || 'B'}
             </div>
             <div className="flex flex-col">
-              <span className="leading-tight font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">BioScience Hub</span>
+              <span className="leading-tight font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">{siteBrandName}</span>
               <span className="text-[9px] sm:text-[10px] font-semibold text-cyan-700 dark:text-cyan-400 tracking-wider uppercase leading-none hidden xs:inline">Educational Platform</span>
             </div>
           </Link>
@@ -149,14 +183,18 @@ export const Navbar: React.FC = () => {
             >
               Exam Alerts
             </Link>
-            <a
-              href="https://biosciencemastery.vercel.app/"
-              className="hover:text-cyan-950 dark:hover:text-cyan-200 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 text-cyan-800 dark:text-cyan-300 font-bold bg-cyan-50 dark:bg-cyan-950/40 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 px-2.5 py-1 rounded-lg border border-cyan-200/80 dark:border-cyan-800 shadow-2xs"
-              title="Indian National Exam Preparation on BioScience Mastery"
-            >
-              <GraduationCap className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />
-              <span>Exam Preparation</span>
-            </a>
+            {masteryEnabled && (
+              <a
+                href={masteryPortalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-cyan-950 dark:hover:text-cyan-200 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 text-cyan-800 dark:text-cyan-300 font-bold bg-cyan-50 dark:bg-cyan-950/40 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 px-2.5 py-1 rounded-lg border border-cyan-200/80 dark:border-cyan-800 shadow-2xs"
+                title="Indian National Exam Preparation on BioScience Mastery"
+              >
+                <GraduationCap className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />
+                <span>Exam Preparation</span>
+              </a>
+            )}
             <Link
               to="/lab-zone"
               className={`hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 ${
@@ -226,16 +264,18 @@ export const Navbar: React.FC = () => {
             </div>
 
             {/* Official WhatsApp Channel Link */}
-            <a
-              href="https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 rounded-lg border border-emerald-200/80 dark:border-emerald-800 transition-colors"
-              title="Follow BioScience Mastery ™ on WhatsApp"
-            >
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>WhatsApp</span>
-            </a>
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 rounded-lg border border-emerald-200/80 dark:border-emerald-800 transition-colors"
+                title="Follow BioScience Mastery ™ on WhatsApp"
+              >
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>WhatsApp</span>
+              </a>
+            )}
 
             {/* User Login / Member Portal */}
             {user ? (
@@ -319,6 +359,8 @@ export const Navbar: React.FC = () => {
                 <a
                   key={idx}
                   href={item.path}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={`px-2.5 py-1 rounded-md whitespace-nowrap transition-colors shrink-0 flex items-center gap-1 ${
                     item.highlight
                       ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 font-bold hover:bg-amber-200 dark:hover:bg-amber-900 border border-amber-300/80 dark:border-amber-800 shadow-2xs'
@@ -350,22 +392,26 @@ export const Navbar: React.FC = () => {
         {mobileMenuOpen && (
           <div className="lg:hidden px-4 pt-3 pb-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2 max-h-[80vh] overflow-y-auto">
             {/* Prominent Cross-Platform Mastery CTA in Mobile Menu */}
-            <a
-              href="https://biosciencemastery.vercel.app/"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-cyan-900 to-slate-900 text-white border border-cyan-500/40 shadow-sm mb-3"
-            >
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-cyan-400 text-slate-950 flex items-center justify-center font-bold text-xs">
-                  🎓
+            {masteryEnabled && (
+              <a
+                href={masteryPortalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-cyan-900 to-slate-900 text-white border border-cyan-500/40 shadow-sm mb-3"
+              >
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-cyan-400 text-slate-950 flex items-center justify-center font-bold text-xs">
+                    🎓
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold block leading-tight">Exam Preparation (Mastery)</span>
+                    <span className="text-[10px] text-cyan-300">GAT-B, CSIR-NET & GATE Practice</span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-xs font-bold block leading-tight">Exam Preparation (Mastery)</span>
-                  <span className="text-[10px] text-cyan-300">GAT-B, CSIR-NET & GATE Practice</span>
-                </div>
-              </div>
-              <span className="text-[11px] font-bold text-cyan-300">Open →</span>
-            </a>
+                <span className="text-[11px] font-bold text-cyan-300">Open →</span>
+              </a>
+            )}
 
             <button
               type="button"
@@ -529,32 +575,38 @@ export const Navbar: React.FC = () => {
             </Link>
 
             {/* Official Community Channels */}
-            <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400 px-3 pt-3">
-              Official Channels & Community
-            </div>
-            <a
-              href="https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 rounded-lg border border-emerald-200 dark:border-emerald-800"
-            >
-              <span className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>BioScience Mastery ™ WhatsApp</span>
-              </span>
-              <ExternalLink className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            </a>
-            <a
-              href="https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 rounded-lg border border-sky-200 dark:border-sky-800"
-            >
-              <span>BioScience Hub LinkedIn</span>
-              <ExternalLink className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-            </a>
+            {(whatsappUrl || linkedinUrl) && (
+              <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400 px-3 pt-3">
+                Official Channels & Community
+              </div>
+            )}
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 rounded-lg border border-emerald-200 dark:border-emerald-800"
+              >
+                <span className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>BioScience Mastery ™ WhatsApp</span>
+                </span>
+                <ExternalLink className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              </a>
+            )}
+            {linkedinUrl && (
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 rounded-lg border border-sky-200 dark:border-sky-800"
+              >
+                <span>{siteBrandName} LinkedIn</span>
+                <ExternalLink className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+              </a>
+            )}
 
             {/* Mobile Language Selector & Settings */}
             <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">

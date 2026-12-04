@@ -1,21 +1,84 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
+import { useSiteConfig } from '../../context/SiteConfigContext.tsx';
 import { CORE_SUBJECTS } from '../../data/subjectsData.ts';
-import { BIOSCIENCE_MASTERY_URLS } from '../../data/ecosystemLinks.ts';
-import { BookOpen, ArrowLeft, ArrowRight, CheckCircle2, Bookmark, ExternalLink, GraduationCap } from 'lucide-react';
+import type { Subject } from '../../types/index.ts';
+import { safeFetchJson } from '../../utils/safeApi.ts';
+import { ArrowLeft, ArrowRight, CheckCircle2, GraduationCap, FileText, ExternalLink } from 'lucide-react';
+
+interface PublicArticleSummary {
+  id: string;
+  slug: string;
+  title: string;
+  subjectSlug: string;
+  topicSlug?: string;
+  summary: string;
+  content: string;
+  sourceUrl?: string;
+  lastVerifiedDate: string;
+  author: string;
+}
 
 export const SubjectDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
+  const { ecosystem } = useSiteConfig();
 
-  const subject = CORE_SUBJECTS.find((s) => s.slug === slug);
+  const staticMatch = CORE_SUBJECTS.find((s) => s.slug === slug) || null;
+  const [subject, setSubject] = useState<Subject | null>(staticMatch);
+  const [loading, setLoading] = useState<boolean>(!staticMatch);
+  const [publishedArticles, setPublishedArticles] = useState<PublicArticleSummary[]>([]);
+
+  useEffect(() => {
+    setSubject(CORE_SUBJECTS.find((s) => s.slug === slug) || null);
+    if (!slug) {
+      setLoading(false);
+      return;
+    }
+
+    let active = true;
+    Promise.all([
+      safeFetchJson<Subject & { units?: any[] }>(`/api/public/subjects/${encodeURIComponent(slug)}`, { cache: 'no-store' }),
+      safeFetchJson<{ articles: PublicArticleSummary[] }>(
+        `/api/public/articles?subjectSlug=${encodeURIComponent(slug)}`,
+        { cache: 'no-store' }
+      ),
+    ])
+      .then(([subRes, artRes]) => {
+        if (!active) return;
+        if (subRes.ok && subRes.data) {
+          setSubject(subRes.data);
+        } else if (subRes.status === 404) {
+          setSubject(null);
+        }
+        if (artRes.ok && artRes.data && Array.isArray(artRes.data.articles)) {
+          setPublishedArticles(artRes.data.articles);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-16 text-center text-xs text-slate-500">
+        Loading subject syllabus...
+      </div>
+    );
+  }
 
   if (!subject) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-16 text-center">
         <h2 className="text-xl font-bold text-slate-900">Subject Not Found</h2>
-        <p className="text-xs text-slate-500 mt-2">The requested biotechnology subject does not exist.</p>
+        <p className="text-xs text-slate-500 mt-2">The requested biotechnology subject does not exist or is currently unpublished.</p>
         <Link to="/subjects" className="mt-4 inline-block text-xs text-cyan-700 underline">
           ← Return to Subjects Directory
         </Link>
@@ -23,7 +86,8 @@ export const SubjectDetailPage: React.FC = () => {
     );
   }
 
-  // Sample units structure for the 4 units in each subject
+  // Build display units: prefer live CMS units when present, fall back cleanly to default template
+  const cmsUnits = Array.isArray((subject as any).units) ? (subject as any).units : [];
   const sampleUnits = [
     {
       unitNum: 1,
@@ -48,9 +112,10 @@ export const SubjectDetailPage: React.FC = () => {
       title: 'Information Storage & Genetic Replication Fidelity',
       topics: [
         {
-          title: subject.slug === 'molecular-biology'
-            ? 'DNA Replication in Prokaryotes: Molecular Architecture and Fidelity'
-            : 'Genetic Transmission and Semiconservative Replication',
+          title:
+            subject.slug === 'molecular-biology'
+              ? 'DNA Replication in Prokaryotes: Molecular Architecture and Fidelity'
+              : 'Genetic Transmission and Semiconservative Replication',
           slug: subject.slug === 'molecular-biology' ? 'dna-replication-in-prokaryotes' : 'dna-replication',
         },
         { title: 'Topological Constraints: Supercoiling and Topoisomerases', slug: 'topological-constraints' },
@@ -68,6 +133,23 @@ export const SubjectDetailPage: React.FC = () => {
     },
   ];
 
+  const displayUnits =
+    cmsUnits.length > 0
+      ? cmsUnits.map((u: any, idx: number) => ({
+          unitNum: u.unitNumber || idx + 1,
+          title: language === 'hinglish' ? u.title?.hinglish || u.title?.en : u.title?.en || `Unit ${idx + 1}`,
+          topics: (u.chapters || []).flatMap((ch: any) =>
+            (ch.topics || []).map((top: any) => ({
+              slug: top.slug,
+              title: language === 'hinglish' ? top.title?.hinglish || top.title?.en : top.title?.en || top.slug,
+            }))
+          ),
+        }))
+      : sampleUnits;
+
+  const objectives = subject.learningObjectives?.[language === 'hinglish' ? 'hinglish' : 'en'] || [];
+  const masteryExamsUrl = ecosystem.examsPortal;
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Breadcrumb Navigation */}
@@ -82,7 +164,7 @@ export const SubjectDetailPage: React.FC = () => {
       {/* Header Banner */}
       <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200">
         <div className="flex items-center gap-2 text-xs font-mono text-cyan-700 font-bold mb-2">
-          <span>SUBJECT 0{subject.orderIndex}</span>
+          <span>SUBJECT {String(subject.orderIndex || 1).padStart(2, '0')}</span>
           <span>·</span>
           <span>{subject.unitsCount} UNITS</span>
           <span>·</span>
@@ -92,24 +174,26 @@ export const SubjectDetailPage: React.FC = () => {
           {language === 'hinglish' ? subject.name.hinglish : subject.name.en}
         </h1>
         <p className="text-sm text-slate-600 mt-3 leading-relaxed max-w-4xl">
-          {language === 'hinglish' ? subject.overview.hinglish : subject.overview.en}
+          {language === 'hinglish' ? subject.overview?.hinglish || subject.overview?.en : subject.overview?.en}
         </p>
       </div>
 
       {/* Learning Objectives Grid */}
-      <div className="bg-white p-6 rounded-xl border border-slate-200">
-        <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">
-          Core Academic Learning Objectives
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {subject.learningObjectives[language === 'hinglish' ? 'hinglish' : 'en'].map((obj, i) => (
-            <div key={i} className="flex items-start gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100">
-              <CheckCircle2 className="w-4 h-4 text-cyan-600 shrink-0 mt-0.5" />
-              <p className="text-xs text-slate-700 leading-relaxed">{obj}</p>
-            </div>
-          ))}
+      {objectives.length > 0 && (
+        <div className="bg-white p-6 rounded-xl border border-slate-200">
+          <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">
+            Core Academic Learning Objectives
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {objectives.map((obj: string, i: number) => (
+              <div key={i} className="flex items-start gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100">
+                <CheckCircle2 className="w-4 h-4 text-cyan-600 shrink-0 mt-0.5" />
+                <p className="text-xs text-slate-700 leading-relaxed">{obj}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Key Formulas Section */}
       {subject.keyFormulas && subject.keyFormulas.length > 0 && (
@@ -118,7 +202,7 @@ export const SubjectDetailPage: React.FC = () => {
             Essential Quantitative Equations & Kinetics
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {subject.keyFormulas.map((form, i) => (
+            {subject.keyFormulas.map((form: any, i: number) => (
               <div key={i} className="p-4 bg-slate-800/80 rounded-lg border border-slate-700">
                 <div className="text-xs font-semibold text-slate-200">{form.name}</div>
                 <div className="font-mono text-cyan-400 text-sm font-bold my-2 p-2 bg-slate-950/60 rounded">
@@ -145,74 +229,131 @@ export const SubjectDetailPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {sampleUnits.map((unit) => (
+          {displayUnits.map((unit: any) => (
             <div key={unit.unitNum} className="bg-white rounded-xl border border-slate-200 p-5">
               <div className="flex items-center gap-2 text-xs font-mono text-slate-400 mb-1">
-                <span>UNIT 0{unit.unitNum}</span>
+                <span>UNIT {String(unit.unitNum).padStart(2, '0')}</span>
               </div>
               <h3 className="text-sm font-bold text-slate-900 mb-3">
                 {unit.title}
               </h3>
-              <ul className="divide-y divide-slate-100">
-                {unit.topics.map((t, idx) => (
-                  <li key={idx} className="py-2.5 flex items-center justify-between text-xs group">
-                    <span className="text-slate-700 group-hover:text-cyan-700 transition-colors">
-                      {t.title}
-                    </span>
-                    <Link
-                      to={`/subjects/${subject.slug}/${t.slug}`}
-                      className="text-cyan-700 font-medium group-hover:underline flex items-center gap-1 shrink-0 ml-2"
-                    >
-                      Read <ArrowRight className="w-3 h-3" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              {unit.topics.length === 0 ? (
+                <p className="text-xs text-slate-400 italic">Topics for this unit are being curated.</p>
+              ) : (
+                <ul className="divide-y divide-slate-100">
+                  {unit.topics.map((t: any, idx: number) => (
+                    <li key={t.slug || idx} className="py-2.5 flex items-center justify-between text-xs group">
+                      <span className="text-slate-700 group-hover:text-cyan-700 transition-colors">
+                        {t.title}
+                      </span>
+                      <Link
+                        to={`/subjects/${subject.slug}/${t.slug}`}
+                        className="text-cyan-700 font-medium group-hover:underline flex items-center gap-1 shrink-0 ml-2"
+                      >
+                        Read <ArrowRight className="w-3 h-3" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           ))}
         </div>
       </div>
 
-      {/* BioScience Mastery Practice Bridge */}
-      <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-6 text-white border border-cyan-500/30 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-sm">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-            <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold">
-              Cross-Platform Learning Bridge
-            </span>
+      {/* Published Subject Articles from Editorial CMS */}
+      {publishedArticles.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <FileText className="w-5 h-5 text-cyan-700" />
+              <span>Published Study Articles & Briefings</span>
+            </h2>
+            <span className="text-xs text-slate-500 font-mono">{publishedArticles.length} Published</span>
           </div>
-          <h3 className="text-base font-bold text-white">
-            Practice {subject.name.en} for National Examinations
-          </h3>
-          <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
-            Apply {subject.name.en} concepts to high-yield competitive question patterns, worked solutions, and mock exam assessments on BioScience Mastery.
-          </p>
-        </div>
 
-        <a
-          href={BIOSCIENCE_MASTERY_URLS.EXAMS_PORTAL}
-          className="px-4 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 shadow-xs"
-        >
-          <GraduationCap className="w-4 h-4 text-slate-950" />
-          <span>Practice on BioScience Mastery →</span>
-        </a>
-      </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {publishedArticles.map((art) => (
+              <div key={art.id} className="bg-white rounded-xl border border-slate-200 p-5 space-y-2.5">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                  <span>By {art.author}</span>
+                  <span>Verified {art.lastVerifiedDate}</span>
+                </div>
+                <h3 className="text-sm font-bold text-slate-900">{art.title}</h3>
+                {art.summary && <p className="text-xs text-slate-600 leading-relaxed">{art.summary}</p>}
+                <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line">{art.content}</p>
+                <div className="pt-2 flex items-center justify-between text-xs">
+                  {art.topicSlug ? (
+                    <Link to={`/subjects/${subject.slug}/${art.topicSlug}`} className="text-cyan-700 font-semibold hover:underline">
+                      Open Related Topic →
+                    </Link>
+                  ) : (
+                    <span />
+                  )}
+                  {art.sourceUrl && (
+                    <a
+                      href={art.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-slate-600 hover:text-cyan-700 inline-flex items-center gap-1"
+                    >
+                      <span>Source Reference</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* BioScience Mastery Practice Bridge */}
+      {ecosystem.activeFlags?.examsPortal !== false && (
+        <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-6 text-white border border-cyan-500/30 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-sm">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+              <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold">
+                Cross-Platform Learning Bridge
+              </span>
+            </div>
+            <h3 className="text-base font-bold text-white">
+              Practice {subject.name.en} for National Examinations
+            </h3>
+            <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
+              Apply {subject.name.en} concepts to high-yield competitive question patterns, worked solutions, and mock exam assessments on BioScience Mastery.
+            </p>
+          </div>
+
+          <a
+            href={masteryExamsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 shadow-xs"
+          >
+            <GraduationCap className="w-4 h-4 text-slate-950" />
+            <span>Practice on BioScience Mastery →</span>
+          </a>
+        </div>
+      )}
 
       {/* Academic References */}
-      <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">
-          Verified Academic Literature & Textbooks
-        </h3>
-        <ul className="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
-          {subject.references.map((ref, idx) => (
-            <li key={idx}>
-              <span className="font-medium text-slate-800">{ref.citation}</span>
-              {ref.year && <span className="text-slate-400 ml-1">({ref.year})</span>}
-            </li>
-          ))}
-        </ul>
-      </div>
+      {subject.references && subject.references.length > 0 && (
+        <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">
+            Verified Academic Literature & Textbooks
+          </h3>
+          <ul className="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+            {subject.references.map((ref: any, idx: number) => (
+              <li key={idx}>
+                <span className="font-medium text-slate-800">{ref.citation}</span>
+                {ref.year && <span className="text-slate-400 ml-1">({ref.year})</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 };

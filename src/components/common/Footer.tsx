@@ -1,9 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
+import { useSiteConfig } from '../../context/SiteConfigContext.tsx';
 
 export const Footer: React.FC = () => {
   const { t } = useLanguage();
+  const { seo, ecosystem } = useSiteConfig();
+  const siteBrandName = seo.siteName || 'BioScience Hub';
+  const whatsappUrl = seo.socialLinks?.whatsappChannel || 'https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j';
+  const linkedinUrl = seo.socialLinks?.linkedinPage || 'https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/';
+  const masteryPortalUrl = ecosystem.examsPortal || 'https://biosciencemastery.vercel.app/';
 
   return (
     <footer className="bg-slate-900 text-slate-400 border-t border-slate-800 text-xs">
@@ -13,10 +19,10 @@ export const Footer: React.FC = () => {
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-cyan-400 font-mono font-bold text-xs">
-                B
+                {siteBrandName.charAt(0).toUpperCase() || 'B'}
               </div>
               <span className="text-sm font-bold text-white tracking-tight">
-                BioScience Hub
+                {siteBrandName}
               </span>
             </div>
             <p className="text-slate-400 text-xs leading-relaxed">
@@ -164,14 +170,18 @@ export const Footer: React.FC = () => {
                   Free Formula Sheets
                 </Link>
               </li>
-              <li>
-                <a
-                  href="https://biosciencemastery.vercel.app/"
-                  className="text-cyan-400 font-semibold hover:underline flex items-center gap-1"
-                >
-                  <span>Exam Prep (Mastery) →</span>
-                </a>
-              </li>
+              {ecosystem.activeFlags?.examsPortal !== false && (
+                <li>
+                  <a
+                    href={masteryPortalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-cyan-400 font-semibold hover:underline flex items-center gap-1"
+                  >
+                    <span>Exam Prep (Mastery) →</span>
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -227,59 +237,63 @@ export const Footer: React.FC = () => {
 
         {/* Official Channels & Community Banner */}
         <div className="mt-8 pt-6 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <a
-            href="https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-emerald-500/30 flex items-center justify-between group transition-colors"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">
-                WA
+          {whatsappUrl && (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-emerald-500/30 flex items-center justify-between group transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">
+                  WA
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-white block group-hover:text-emerald-400 transition-colors">
+                    Follow BioScience Mastery ™ on WhatsApp
+                  </span>
+                  <span className="text-[11px] text-slate-400">
+                    Daily verified biotechnology updates, exam alerts & vacancies
+                  </span>
+                </div>
               </div>
-              <div>
-                <span className="text-xs font-bold text-white block group-hover:text-emerald-400 transition-colors">
-                  Follow BioScience Mastery ™ on WhatsApp
-                </span>
-                <span className="text-[11px] text-slate-400">
-                  Daily verified biotechnology updates, exam alerts & vacancies
-                </span>
-              </div>
-            </div>
-            <span className="text-xs font-semibold text-emerald-400 group-hover:translate-x-1 transition-transform">
-              Join Channel →
-            </span>
-          </a>
+              <span className="text-xs font-semibold text-emerald-400 group-hover:translate-x-1 transition-transform">
+                Join Channel →
+              </span>
+            </a>
+          )}
 
-          <a
-            href="https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-sky-500/30 flex items-center justify-between group transition-colors"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-sm">
-                in
+          {linkedinUrl && (
+            <a
+              href={linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-sky-500/30 flex items-center justify-between group transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-sm">
+                  in
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-white block group-hover:text-sky-400 transition-colors">
+                    {siteBrandName} LinkedIn
+                  </span>
+                  <span className="text-[11px] text-slate-400">
+                    Professional network, academic discourse & research career alerts
+                  </span>
+                </div>
               </div>
-              <div>
-                <span className="text-xs font-bold text-white block group-hover:text-sky-400 transition-colors">
-                  BioScience Hub LinkedIn
-                </span>
-                <span className="text-[11px] text-slate-400">
-                  Professional network, academic discourse & research career alerts
-                </span>
-              </div>
-            </div>
-            <span className="text-xs font-semibold text-sky-400 group-hover:translate-x-1 transition-transform">
-              Follow on LinkedIn →
-            </span>
-          </a>
+              <span className="text-xs font-semibold text-sky-400 group-hover:translate-x-1 transition-transform">
+                Follow on LinkedIn →
+              </span>
+            </a>
+          )}
         </div>
 
         {/* Bottom Bar */}
         <div className="mt-8 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
           <div>
-            © {new Date().getFullYear()} BioScience Hub. All rights reserved.
+            {seo.footerNotice || `© ${new Date().getFullYear()} ${siteBrandName}. All rights reserved.`}
           </div>
           <div className="flex items-center gap-4">
             <span>Bilingual Edition: English & Roman Hinglish</span>

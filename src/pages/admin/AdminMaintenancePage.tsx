@@ -147,6 +147,11 @@ export const AdminMaintenancePage: React.FC = () => {
         }),
       });
 
+      if (!res.ok) {
+        setErrorMsg(res.error || 'Failed to save maintenance settings on server. Please check your session and permissions.');
+        return;
+      }
+
       const updatedConfig = {
         enabled: isModeEnabled,
         title,
@@ -173,7 +178,7 @@ export const AdminMaintenancePage: React.FC = () => {
       await refresh();
       await fetchFullConfig();
     } catch (err: any) {
-      setErrorMsg('Settings updated locally. (Note: Cloud sync status: ' + (err.message || 'offline') + ')');
+      setErrorMsg(err?.message || 'Network error while saving maintenance settings.');
     } finally {
       setLoading(false);
     }

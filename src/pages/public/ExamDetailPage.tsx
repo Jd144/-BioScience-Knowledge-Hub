@@ -1,31 +1,99 @@
-import React from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
+import { useSiteConfig } from '../../context/SiteConfigContext.tsx';
 import { COMPETITIVE_EXAMINATIONS } from '../../data/examsData.ts';
-import { getMasteryExamPrepUrl, BIOSCIENCE_MASTERY_URLS } from '../../data/ecosystemLinks.ts';
+import { safeFetchJson } from '../../utils/safeApi.ts';
 import {
   ArrowLeft,
   ExternalLink,
   ShieldCheck,
   CheckCircle2,
   Clock,
-  Award,
-  BookOpen,
   AlertTriangle,
   Calendar,
   FileCheck2,
   Info,
   GraduationCap,
-  Sparkles,
 } from 'lucide-react';
 
 export const ExamDetailPage: React.FC = () => {
   const { code } = useParams<{ code: string }>();
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
+  const { getExamMasteryUrl } = useSiteConfig();
+  const [liveExam, setLiveExam] = useState<any | null>(null);
 
-  const exam = COMPETITIVE_EXAMINATIONS.find(
+  const baseExam = COMPETITIVE_EXAMINATIONS.find(
     (e) => e.code.toLowerCase() === code?.toLowerCase()
   );
+
+  useEffect(() => {
+    if (!code) return;
+    let active = true;
+    safeFetchJson<{ examinations: any[] }>('/api/public/exams', { cache: 'no-store' })
+      .then((res) => {
+        if (active && res.ok && res.data && Array.isArray(res.data.examinations)) {
+          const match = res.data.examinations.find(
+            (item) => String(item.code || '').toLowerCase() === code.toLowerCase()
+          );
+          if (match) setLiveExam(match);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [code]);
+
+  const exam = useMemo(() => {
+    if (!baseExam) return null;
+    const masteryFallback = getExamMasteryUrl(baseExam.code);
+    if (!liveExam) {
+      return {
+        ...baseExam,
+        masteryUrl: masteryFallback.url,
+        masteryActive: masteryFallback.active,
+        cmsSyllabusSummary: '',
+        cmsEligibilitySummary: '',
+        cmsExamPatternNote: '',
+        cmsStatusNote: '',
+        cmsDeadline: '',
+      };
+    }
+
+    return {
+      ...baseExam,
+      fullName: {
+        ...baseExam.fullName,
+        en: liveExam.fullName || baseExam.fullName.en,
+      },
+      conductingBody: liveExam.conductingAgency || baseExam.conductingBody,
+      officialWebsite: liveExam.officialPortalUrl || baseExam.officialWebsite,
+      lastVerifiedDate: liveExam.verificationDate || baseExam.lastVerifiedDate,
+      applicationWindow: liveExam.importantDatesText || baseExam.applicationWindow,
+      examDate: liveExam.applicationDeadline
+        ? `Deadline: ${liveExam.applicationDeadline} · ${liveExam.importantDatesText || baseExam.examDate || ''}`
+        : baseExam.examDate,
+      examPattern: {
+        ...baseExam.examPattern,
+        durationMinutes:
+          typeof liveExam.durationMinutes === 'number' && liveExam.durationMinutes > 0
+            ? liveExam.durationMinutes
+            : baseExam.examPattern.durationMinutes,
+        markingScheme: liveExam.markingScheme || baseExam.examPattern.markingScheme,
+      },
+      masteryUrl: liveExam.masteryDestinationUrl || masteryFallback.url,
+      masteryActive:
+        typeof liveExam.masteryActive === 'boolean'
+          ? liveExam.masteryActive && masteryFallback.active
+          : masteryFallback.active,
+      cmsSyllabusSummary: liveExam.syllabusSummary || '',
+      cmsEligibilitySummary: liveExam.eligibilitySummary || '',
+      cmsExamPatternNote: liveExam.examPattern || '',
+      cmsStatusNote: liveExam.statusNote || '',
+      cmsDeadline: liveExam.applicationDeadline || '',
+    };
+  }, [baseExam, liveExam, getExamMasteryUrl]);
 
   if (!exam) {
     return (
@@ -97,29 +165,42 @@ export const ExamDetailPage: React.FC = () => {
           {language === 'hinglish' ? exam.overview.hinglish : exam.overview.en}
         </p>
 
-        {/* Connected BioScience Mastery Exam Preparation Box */}
-        <div className="mt-5 p-4 rounded-xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white border border-cyan-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
-          <div className="space-y-0.5 max-w-xl">
-            <div className="flex items-center gap-1.5 text-cyan-400 text-[11px] font-mono font-bold uppercase tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-              <span>BioScience Mastery Ecosystem</span>
-            </div>
-            <h3 className="text-sm sm:text-base font-bold text-white">
-              Targeted {exam.code} Preparation & Practice on BioScience Mastery
-            </h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Pair Knowledge Hub's verified academic syllabus with BioScience Mastery's focused question practice and examination revision framework.
-            </p>
+        {exam.cmsStatusNote && (
+          <div className="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 font-medium leading-relaxed">
+            <span className="font-bold uppercase tracking-wider text-[10px] font-mono text-amber-800 block mb-0.5">
+              Official Status & Latest Update Notice
+            </span>
+            {exam.cmsStatusNote}
           </div>
-          <a
-            href={getMasteryExamPrepUrl(exam.code).url}
-            className="px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 shadow-xs"
-            title={`Prepare for ${exam.code} on BioScience Mastery`}
-          >
-            <GraduationCap className="w-4 h-4" />
-            <span>Launch {exam.code} Preparation →</span>
-          </a>
-        </div>
+        )}
+
+        {/* Connected BioScience Mastery Exam Preparation Box */}
+        {exam.masteryActive && (
+          <div className="mt-5 p-4 rounded-xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white border border-cyan-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+            <div className="space-y-0.5 max-w-xl">
+              <div className="flex items-center gap-1.5 text-cyan-400 text-[11px] font-mono font-bold uppercase tracking-wider">
+                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+                <span>BioScience Mastery Ecosystem</span>
+              </div>
+              <h3 className="text-sm sm:text-base font-bold text-white">
+                Targeted {exam.code} Preparation & Practice on BioScience Mastery
+              </h3>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Pair Knowledge Hub's verified academic syllabus with BioScience Mastery's focused question practice and examination revision framework.
+              </p>
+            </div>
+            <a
+              href={exam.masteryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 shadow-xs"
+              title={`Prepare for ${exam.code} on BioScience Mastery`}
+            >
+              <GraduationCap className="w-4 h-4" />
+              <span>Launch {exam.code} Preparation →</span>
+            </a>
+          </div>
+        )}
 
         {/* Schedule & Cycle Ribbon */}
         <div className="mt-6 pt-5 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -189,12 +270,19 @@ export const ExamDetailPage: React.FC = () => {
             01. Verified Examination Pattern & Marking Scheme
           </h2>
           <span className="text-xs text-slate-700 font-mono font-semibold bg-slate-100 px-2.5 py-1 rounded">
-            {exam.examPattern.durationMinutes} min ({exam.examPattern.durationMinutes / 60} hours) • {exam.examPattern.totalMarks} Marks
+            {exam.examPattern.durationMinutes} min ({(exam.examPattern.durationMinutes / 60).toFixed(1).replace(/\.0$/, '')} hours) • {exam.examPattern.totalMarks} Marks
           </span>
         </div>
 
-        <div className="p-3 bg-slate-50 rounded-lg text-xs font-medium text-slate-700 mb-4 border border-slate-200">
-          <span className="font-semibold text-slate-900">Marking Rule:</span> {exam.examPattern.markingScheme}
+        <div className="p-3 bg-slate-50 rounded-lg text-xs font-medium text-slate-700 mb-4 border border-slate-200 space-y-1.5">
+          <div>
+            <span className="font-semibold text-slate-900">Marking Rule:</span> {exam.examPattern.markingScheme}
+          </div>
+          {exam.cmsExamPatternNote && (
+            <div className="text-slate-600">
+              <span className="font-semibold text-slate-900">Pattern Overview:</span> {exam.cmsExamPatternNote}
+            </div>
+          )}
         </div>
 
         <div className="overflow-x-auto">
@@ -226,6 +314,11 @@ export const ExamDetailPage: React.FC = () => {
         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 font-mono mb-4">
           02. Verified Eligibility & Academic Criteria
         </h2>
+        {exam.cmsEligibilitySummary && (
+          <p className="text-xs text-slate-700 leading-relaxed mb-4 p-3.5 bg-cyan-50/50 border border-cyan-100 rounded-lg">
+            {exam.cmsEligibilitySummary}
+          </p>
+        )}
         <div className="space-y-3">
           <div className="p-3.5 bg-slate-50 rounded-lg border border-slate-100">
             <div className="text-xs font-semibold text-slate-900 mb-1.5">Qualifying Degree Requirements:</div>
@@ -253,6 +346,11 @@ export const ExamDetailPage: React.FC = () => {
         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 font-mono mb-4">
           03. Core Syllabus & Subject Mapping
         </h2>
+        {exam.cmsSyllabusSummary && (
+          <p className="text-xs text-slate-700 leading-relaxed mb-4 p-3.5 bg-slate-50 border border-slate-200 rounded-lg">
+            {exam.cmsSyllabusSummary}
+          </p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {exam.coreSyllabusTopics.map((top, idx) => (
             <div key={idx} className="p-3 bg-slate-50 rounded-lg border border-slate-100 flex items-start gap-2.5">
@@ -310,23 +408,27 @@ export const ExamDetailPage: React.FC = () => {
         </div>
 
         {/* Mastery Practice CTA Card */}
-        <div className="mt-6 pt-5 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="space-y-0.5">
-            <span className="text-xs font-bold text-white block">
-              Ready to test your knowledge for {exam.code}?
-            </span>
-            <span className="text-[11px] text-slate-400">
-              Access the dedicated examination preparation modules on BioScience Mastery.
-            </span>
+        {exam.masteryActive && (
+          <div className="mt-6 pt-5 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <span className="text-xs font-bold text-white block">
+                Ready to test your knowledge for {exam.code}?
+              </span>
+              <span className="text-[11px] text-slate-400">
+                Access the dedicated examination preparation modules on BioScience Mastery.
+              </span>
+            </div>
+            <a
+              href={exam.masteryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors shrink-0 shadow-xs"
+            >
+              <GraduationCap className="w-4 h-4" />
+              <span>Practice {exam.code} on BioScience Mastery →</span>
+            </a>
           </div>
-          <a
-            href={getMasteryExamPrepUrl(exam.code).url}
-            className="px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors shrink-0 shadow-xs"
-          >
-            <GraduationCap className="w-4 h-4" />
-            <span>Practice {exam.code} on BioScience Mastery →</span>
-          </a>
-        </div>
+        )}
       </div>
     </div>
   );

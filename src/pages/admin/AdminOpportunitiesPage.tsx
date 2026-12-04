@@ -85,6 +85,9 @@ export const AdminOpportunitiesPage: React.FC = () => {
       if (res.ok) {
         setSuccessMsg(`Deleted "${title}".`);
         fetchOpportunities();
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        setErrorMsg(errData.error || 'Failed to delete opportunity.');
       }
     } catch (e) {
       setErrorMsg('Failed to delete opportunity.');

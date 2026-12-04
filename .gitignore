@@ -7,4 +7,6 @@ coverage/
 .env*
 !.env.example
 server/data/store.json
+server/data/store.backup.*.json
+scripts/*.local.sql
 server/uploads/

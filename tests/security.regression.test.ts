@@ -33,6 +33,7 @@ const storeFilePath = path.resolve(process.cwd(), 'server/data/store.json');
 
 const tempViewerToken = crypto.randomBytes(24).toString('hex');
 const tempEditorToken = crypto.randomBytes(24).toString('hex');
+const tempSuperToken = crypto.randomBytes(24).toString('hex');
 const tempViewerUserId = 'usr-test-viewer-sec';
 const tempEditorUserId = 'usr-test-editor-sec';
 const tempUnpublishedSubjectSlug = 'test-unpublished-sec-subject';
@@ -75,6 +76,9 @@ describe('BioScience Hub Defensive Security Regression Suite', () => {
       }
     );
 
+    const existingSuperId =
+      store.adminUsers.find((u) => u.role === 'superadmin')?.id || 'usr-superadmin-01';
+
     store.adminSessions.push(
       {
         token: tempViewerToken,
@@ -87,6 +91,14 @@ describe('BioScience Hub Defensive Security Regression Suite', () => {
       {
         token: tempEditorToken,
         userId: tempEditorUserId,
+        expiresAt: futureIso,
+        createdAt: nowIso,
+        ip: '127.0.0.1',
+        userAgent: 'security-test',
+      },
+      {
+        token: tempSuperToken,
+        userId: existingSuperId,
         expiresAt: futureIso,
         createdAt: nowIso,
         ip: '127.0.0.1',
@@ -134,7 +146,7 @@ describe('BioScience Hub Defensive Security Regression Suite', () => {
         (u) => u.id !== tempViewerUserId && u.id !== tempEditorUserId
       );
       store.adminSessions = store.adminSessions.filter(
-        (s) => s.token !== tempViewerToken && s.token !== tempEditorToken
+        (s) => s.token !== tempViewerToken && s.token !== tempEditorToken && s.token !== tempSuperToken
       );
       store.subjects = store.subjects.filter((s) => s.slug !== tempUnpublishedSubjectSlug);
     } catch {
@@ -681,4 +693,560 @@ describe('BioScience Hub Defensive Security Regression Suite', () => {
       }
     });
   });
+
+  describe('7. Persistent Admin Auth Safeguards (Lockout, Bootstrap Token, Hashing, Fail-Closed)', () => {
+    it('enforces persistent account-level lockout after 5 failed attempts even across changing client IPs', async () => {
+      const { db } = await import('../server/db.js');
+      const store = db.getData();
+      const lockoutUserId = 'usr-temp-lockout-test';
+      const lockoutEmail = 'lockout-test@biosciencehub.local';
+      const testHash = await bcrypt.hash('ValidAdminPass#998', 10);
+
+      store.adminUsers.push({
+        id: lockoutUserId,
+        email: lockoutEmail,
+        fullName: 'Lockout Test Admin',
+        role: 'editor',
+        passwordHash: testHash,
+        isInitialSetupPending: false,
+        createdAt: new Date().toISOString(),
+        failedLoginAttempts: 0,
+      });
+
+      try {
+        // 5 failed password attempts from distinct IPs so IP rate limit does not trigger first
+        for (let attempt = 1; attempt <= 5; attempt++) {
+          const res = await fetch(`${baseUrl}/api/admin/auth/login`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Forwarded-For': `198.51.101.${attempt}`,
+            },
+            body: JSON.stringify({
+              email: lockoutEmail,
+              password: 'WrongPasswordAttempt!',
+            }),
+          });
+          assert.equal(res.status, 401);
+        }
+
+        const updatedUser = store.adminUsers.find((u) => u.id === lockoutUserId);
+        assert.ok(updatedUser);
+        assert.equal(updatedUser.failedLoginAttempts, 5);
+        assert.ok(updatedUser.lockoutUntil);
+
+        // 6th attempt from a brand new IP must be rejected with 429 account lockout even with the correct password
+        const lockedRes = await fetch(`${baseUrl}/api/admin/auth/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Forwarded-For': '198.51.101.99',
+          },
+          body: JSON.stringify({
+            email: lockoutEmail,
+            password: 'ValidAdminPass#998',
+          }),
+        });
+        assert.equal(lockedRes.status, 429);
+        const lockedBody = (await lockedRes.json()) as { error?: string };
+        assert.ok(lockedBody.error && lockedBody.error.toLowerCase().includes('locked'));
+      } finally {
+        store.adminUsers = store.adminUsers.filter((u) => u.id !== lockoutUserId);
+      }
+    });
+
+    it('enforces ADMIN_BOOTSTRAP_TOKEN on uninitialized setup and locks immediately after valid completion', async () => {
+      const { db } = await import('../server/db.js');
+      const store = db.getData();
+
+      const savedUsers = JSON.parse(JSON.stringify(store.adminUsers));
+      const savedSessions = JSON.parse(JSON.stringify(store.adminSessions));
+      const savedSystemSetup = store.systemSetup ? JSON.parse(JSON.stringify(store.systemSetup)) : undefined;
+      const savedEnvInitial = process.env.ADMIN_INITIAL_PASSWORD;
+      const savedBootstrapToken = process.env.ADMIN_BOOTSTRAP_TOKEN;
+
+      try {
+        delete process.env.ADMIN_INITIAL_PASSWORD;
+        process.env.ADMIN_BOOTSTRAP_TOKEN = 'test-bootstrap-secret-2026';
+
+        store.adminUsers = [];
+        store.adminSessions = [];
+        store.systemSetup = { completed: false };
+
+        // 1. Setup status advertises bootstrapTokenRequired without leaking the secret
+        const statusRes = await fetch(`${baseUrl}/api/admin/auth/setup-status`);
+        assert.equal(statusRes.status, 200);
+        const statusBody = (await statusRes.json()) as {
+          setupPending?: boolean;
+          setupLocked?: boolean;
+          bootstrapTokenRequired?: boolean;
+        };
+        assert.equal(statusBody.setupPending, true);
+        assert.equal(statusBody.setupLocked, false);
+        assert.equal(statusBody.bootstrapTokenRequired, true);
+
+        // 2. Missing bootstrap token -> 403
+        const missingTokenRes = await fetch(`${baseUrl}/api/admin/auth/setup`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Forwarded-For': '198.51.102.10',
+          },
+          body: JSON.stringify({
+            email: 'bootstrap-admin@biosciencehub.local',
+            fullName: 'Bootstrap Admin',
+            password: 'BootstrapStrongPass!2026',
+          }),
+        });
+        assert.equal(missingTokenRes.status, 403);
+
+        // 3. Invalid bootstrap token -> 403
+        const wrongTokenRes = await fetch(`${baseUrl}/api/admin/auth/setup`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Forwarded-For': '198.51.102.11',
+            'x-bootstrap-token': 'wrong-bootstrap-secret',
+          },
+          body: JSON.stringify({
+            email: 'bootstrap-admin@biosciencehub.local',
+            fullName: 'Bootstrap Admin',
+            password: 'BootstrapStrongPass!2026',
+          }),
+        });
+        assert.equal(wrongTokenRes.status, 403);
+
+        // 4. Valid bootstrap token -> 200 and locks setup permanently
+        const validSetupRes = await fetch(`${baseUrl}/api/admin/auth/setup`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Forwarded-For': '198.51.102.12',
+            'x-bootstrap-token': 'test-bootstrap-secret-2026',
+          },
+          body: JSON.stringify({
+            email: 'bootstrap-admin@biosciencehub.local',
+            fullName: 'Bootstrap Admin',
+            password: 'BootstrapStrongPass!2026',
+          }),
+        });
+        assert.equal(validSetupRes.status, 200);
+        const validBody = (await validSetupRes.json()) as { success?: boolean; setupLocked?: boolean };
+        assert.equal(validBody.success, true);
+        assert.equal(validBody.setupLocked, true);
+
+        // 5. Re-using the valid bootstrap token after setup completion must still be blocked (403)
+        const replayRes = await fetch(`${baseUrl}/api/admin/auth/setup`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Forwarded-For': '198.51.102.13',
+            'x-bootstrap-token': 'test-bootstrap-secret-2026',
+          },
+          body: JSON.stringify({
+            email: 'attacker-replay@biosciencehub.local',
+            fullName: 'Replay Attacker',
+            password: 'ReplayPassword!2026',
+          }),
+        });
+        assert.equal(replayRes.status, 403);
+      } finally {
+        store.adminUsers = savedUsers;
+        store.adminSessions = savedSessions;
+        store.systemSetup = savedSystemSetup;
+        if (savedEnvInitial !== undefined) {
+          process.env.ADMIN_INITIAL_PASSWORD = savedEnvInitial;
+        }
+        if (savedBootstrapToken !== undefined) {
+          process.env.ADMIN_BOOTSTRAP_TOKEN = savedBootstrapToken;
+        } else {
+          delete process.env.ADMIN_BOOTSTRAP_TOKEN;
+        }
+        db.releaseInitialSetupLock();
+        db.flushSave();
+      }
+    });
+
+    it('hashes session tokens with SHA-256 and fails CLOSED if Supabase setup check errors', async () => {
+      const { adminAuthStore, sha256Hex, getAdminAuthBackendMode } = await import(
+        '../server/adminAuthStore.js'
+      );
+
+      const rawToken = 'example-raw-admin-session-token';
+      const digest = sha256Hex(rawToken);
+      assert.equal(digest.length, 64);
+      assert.notEqual(digest, rawToken);
+      assert.equal(digest, sha256Hex(rawToken));
+
+      const savedForce = process.env.BIOSCIENCE_FORCE_SUPABASE_ADMIN;
+      const savedUrl = process.env.SUPABASE_URL;
+      const savedServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      const savedStoreOverride = process.env.ADMIN_AUTH_STORE;
+      const savedInitialPass = process.env.ADMIN_INITIAL_PASSWORD;
+
+      try {
+        delete process.env.ADMIN_INITIAL_PASSWORD;
+        delete process.env.ADMIN_AUTH_STORE;
+        process.env.BIOSCIENCE_FORCE_SUPABASE_ADMIN = 'true';
+        process.env.SUPABASE_URL = 'https://127.0.0.1:1'; // deliberately unreachable HTTPS endpoint
+        process.env.SUPABASE_SERVICE_ROLE_KEY = 'fake-service-role-key-for-fail-closed-test';
+
+        assert.equal(getAdminAuthBackendMode(), 'supabase');
+
+        const status = await adminAuthStore.getSetupStatus();
+        assert.equal(status.backendMode, 'supabase');
+        assert.equal(status.setupPending, false);
+        assert.equal(status.setupLocked, true);
+
+        // Verify rollback override switch forces file mode
+        process.env.ADMIN_AUTH_STORE = 'file';
+        assert.equal(getAdminAuthBackendMode(), 'file');
+      } finally {
+        if (savedForce !== undefined) process.env.BIOSCIENCE_FORCE_SUPABASE_ADMIN = savedForce;
+        else delete process.env.BIOSCIENCE_FORCE_SUPABASE_ADMIN;
+
+        if (savedUrl !== undefined) process.env.SUPABASE_URL = savedUrl;
+        else delete process.env.SUPABASE_URL;
+
+        if (savedServiceKey !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = savedServiceKey;
+        else delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+        if (savedStoreOverride !== undefined) process.env.ADMIN_AUTH_STORE = savedStoreOverride;
+        else delete process.env.ADMIN_AUTH_STORE;
+
+        if (savedInitialPass !== undefined) process.env.ADMIN_INITIAL_PASSWORD = savedInitialPass;
+        else delete process.env.ADMIN_INITIAL_PASSWORD;
+      }
+    });
+  });
+
+  describe('8. Shared Auth Isolation Between BioScience Hub & BioScience Mastery', () => {
+    it('configures an isolated Supabase storageKey for BioScience Knowledge Hub students', () => {
+      const supabaseClientSrc = fs.readFileSync(
+        path.resolve(process.cwd(), 'src/services/supabaseClient.ts'),
+        'utf-8'
+      );
+      assert.match(supabaseClientSrc, /storageKey:\s*['"]bioscience_hub_supabase_auth['"]/);
+    });
+
+    it('keeps all BioScience Mastery links free of auth tokens and isolated with noopener noreferrer', async () => {
+      const { BIOSCIENCE_MASTERY_URLS, getMasteryExamPrepUrl } = await import(
+        '../src/data/ecosystemLinks.js'
+      );
+
+      const allUrls = [
+        BIOSCIENCE_MASTERY_URLS.HOME,
+        BIOSCIENCE_MASTERY_URLS.EXAMS_PORTAL,
+        BIOSCIENCE_MASTERY_URLS.GAT_B_COURSE,
+        BIOSCIENCE_MASTERY_URLS.APPROACH,
+        ...['GAT-B', 'DBT-JRF', 'GATE-BT', 'IIT-JAM', 'CUET-PG', 'CSIR-NET'].map(
+          (code) => getMasteryExamPrepUrl(code).url
+        ),
+      ];
+
+      for (const link of allUrls) {
+        const parsed = new URL(link);
+        assert.equal(parsed.origin, 'https://biosciencemastery.vercel.app');
+        assert.equal(parsed.search, '');
+        assert.equal(parsed.hash, '');
+      }
+
+      const publicFilesWithMasteryLinks = [
+        'src/components/common/Navbar.tsx',
+        'src/components/common/Footer.tsx',
+        'src/pages/public/HomePage.tsx',
+        'src/pages/public/ExamsPage.tsx',
+        'src/pages/public/ExamDetailPage.tsx',
+        'src/pages/public/SubjectDetailPage.tsx',
+        'src/pages/public/TopicDetailPage.tsx',
+      ];
+
+      for (const relPath of publicFilesWithMasteryLinks) {
+        const content = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf-8');
+        // Verify every Mastery href or helper anchor carries target="_blank" and rel="noopener noreferrer"
+        const matches = content.matchAll(/<a[\s\S]*?>/g);
+        for (const m of matches) {
+          const tag = m[0];
+          if (
+            tag.includes('biosciencemastery.vercel.app') ||
+            tag.includes('BIOSCIENCE_MASTERY_URLS') ||
+            tag.includes('getMasteryExamPrepUrl') ||
+            tag.includes('item.path')
+          ) {
+            assert.match(tag, /target="_blank"/, `Missing target="_blank" in ${relPath}`);
+            assert.match(
+              tag,
+              /rel="noopener noreferrer"/,
+              `Missing rel="noopener noreferrer" in ${relPath}`
+            );
+          }
+        }
+      }
+    });
+
+    it('exposes zero cross-domain SSO or token-handoff endpoints on the server', async () => {
+      for (const endpoint of [
+        '/api/sso/token',
+        '/api/sso/exchange',
+        '/api/auth/sso',
+        '/api/auth/mastery-token',
+      ]) {
+        const res = await fetch(`${baseUrl}${endpoint}`);
+        assert.equal(res.status, 404);
+      }
+    });
+  });
+
+  describe('9. Admin CMS Persistence, Cloud Dirty-Diffing & Admin-to-Public Sync', () => {
+    it('reflects Admin SEO, branding, social links, and announcement banner immediately on /api/public/seo', async () => {
+      const saveRes = await fetch(`${baseUrl}/api/admin/seo`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${tempEditorToken}`,
+        },
+        body: JSON.stringify({
+          siteName: 'BioScience Hub Test Edition',
+          tagline: 'Verified CMS Sync Tagline',
+          officialEmail: 'editorial@biosciencehub.edu.in',
+          socialLinks: {
+            whatsappChannel: 'https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j',
+            linkedinPage: 'https://www.linkedin.com/company/bioscience-hub/',
+          },
+          announcementBanner: {
+            enabled: true,
+            text: 'Live GAT-B 2026 Syllabus Updated',
+            linkUrl: '/exams/GAT-B',
+          },
+        }),
+      });
+      assert.equal(saveRes.status, 200);
+
+      const pubRes = await fetch(`${baseUrl}/api/public/seo`);
+      assert.equal(pubRes.status, 200);
+      assert.match(String(pubRes.headers.get('cache-control') || ''), /no-store/);
+      const pubData = (await pubRes.json()) as any;
+      assert.equal(pubData.siteName, 'BioScience Hub Test Edition');
+      assert.equal(pubData.announcementBanner.enabled, true);
+      assert.equal(pubData.announcementBanner.text, 'Live GAT-B 2026 Syllabus Updated');
+      assert.equal(pubData.socialLinks.linkedinPage, 'https://www.linkedin.com/company/bioscience-hub/');
+    });
+
+    it('validates Mastery ecosystem URLs (rejects tokens / HTTP) and syncs valid updates to /api/public/ecosystem', async () => {
+      const badTokenRes = await fetch(`${baseUrl}/api/admin/ecosystem`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${tempEditorToken}`,
+        },
+        body: JSON.stringify({
+          gatB: 'https://biosciencemastery.vercel.app/?token=leak123',
+        }),
+      });
+      assert.equal(badTokenRes.status, 400);
+
+      const badHttpRes = await fetch(`${baseUrl}/api/admin/ecosystem`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${tempEditorToken}`,
+        },
+        body: JSON.stringify({
+          home: 'http://biosciencemastery.vercel.app/',
+        }),
+      });
+      assert.equal(badHttpRes.status, 400);
+
+      const goodRes = await fetch(`${baseUrl}/api/admin/ecosystem`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${tempEditorToken}`,
+        },
+        body: JSON.stringify({
+          gatB: 'https://biosciencemastery.vercel.app/gat-b-updated',
+          activeFlags: { gatB: true, csirNet: false },
+        }),
+      });
+      assert.equal(goodRes.status, 200);
+
+      const pubRes = await fetch(`${baseUrl}/api/public/ecosystem`);
+      assert.equal(pubRes.status, 200);
+      const eco = (await pubRes.json()) as any;
+      assert.equal(eco.gatB, 'https://biosciencemastery.vercel.app/gat-b-updated');
+      assert.equal(eco.activeFlags.csirNet, false);
+    });
+
+    it('enforces superadmin role and bounds on /api/admin/security-policy', async () => {
+      const editorRes = await fetch(`${baseUrl}/api/admin/security-policy`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${tempEditorToken}`,
+        },
+        body: JSON.stringify({ sessionTimeoutHours: 12 }),
+      });
+      assert.equal(editorRes.status, 403);
+
+      const invalidRes = await fetch(`${baseUrl}/api/admin/security-policy`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${tempSuperToken}`,
+        },
+        body: JSON.stringify({ maxFailedAttempts: 99 }),
+      });
+      assert.equal(invalidRes.status, 400);
+
+      const validRes = await fetch(`${baseUrl}/api/admin/security-policy`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${tempSuperToken}`,
+        },
+        body: JSON.stringify({
+          sessionTimeoutHours: 12,
+          maxFailedAttempts: 3,
+          lockoutDurationMinutes: 30,
+        }),
+      });
+      assert.equal(validRes.status, 200);
+      const body = (await validRes.json()) as any;
+      assert.equal(body.securityPolicy.sessionTimeoutHours, 12);
+      assert.equal(body.securityPolicy.maxFailedAttempts, 3);
+      assert.equal(body.securityPolicy.lockoutDurationMinutes, 30);
+    });
+
+    it('persists CMS News dispatches, Articles, Topic Notes, Exam metadata, and detects dirty sections', async () => {
+      const { db } = await import('../server/db.js');
+
+      // 1. News CRUD + public filtering
+      const createNewsRes = await fetch(`${baseUrl}/api/admin/cms/news`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${tempEditorToken}`,
+        },
+        body: JSON.stringify({
+          title: 'CRISPR Clinical Breakthrough in India',
+          summary: 'Verified DBT report on domestic gene-editing trials.',
+          category: 'Biotechnology',
+          status: 'published',
+        }),
+      });
+      assert.equal(createNewsRes.status, 201);
+      const createdNews = ((await createNewsRes.json()) as any).item;
+
+      const draftNewsRes = await fetch(`${baseUrl}/api/admin/cms/news`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${tempEditorToken}`,
+        },
+        body: JSON.stringify({
+          title: 'Unpublished Draft News',
+          summary: 'Should stay hidden from public feed.',
+          status: 'draft',
+        }),
+      });
+      assert.equal(draftNewsRes.status, 201);
+
+      const pubNewsRes = await fetch(`${baseUrl}/api/public/news`);
+      assert.equal(pubNewsRes.status, 200);
+      const pubNewsBody = (await pubNewsRes.json()) as { news: any[] };
+      const pubNews = pubNewsBody.news || [];
+      assert.ok(pubNews.some((n) => n.id === createdNews.id));
+      assert.ok(!pubNews.some((n) => n.title === 'Unpublished Draft News'));
+
+      const delNewsRes = await fetch(`${baseUrl}/api/admin/cms/news/${createdNews.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${tempEditorToken}` },
+      });
+      assert.equal(delNewsRes.status, 200);
+
+      // 2. Topic notes update (contentEn, contentHinglish, keyPoints) -> /api/public/subjects/:slug
+      const store = db.getData();
+      const firstSub = store.subjects.find((s) => s.isPublished && (s.units || []).length > 0);
+      const firstTopic = firstSub?.units?.[0]?.chapters?.[0]?.topics?.[0];
+      assert.ok(firstSub && firstTopic, 'Expected at least one published subject with a topic');
+
+      const topicUpdateRes = await fetch(`${baseUrl}/api/admin/cms/topics/${firstTopic.slug}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${tempEditorToken}`,
+        },
+        body: JSON.stringify({
+          contentEn: 'Updated English faculty study note.',
+          contentHinglish: 'Updated Hinglish faculty note.',
+          keyPoints: ['Verified point A', 'Verified point B'],
+        }),
+      });
+      assert.equal(topicUpdateRes.status, 200);
+
+      const pubSubRes = await fetch(`${baseUrl}/api/public/subjects/${firstSub.slug}`);
+      assert.equal(pubSubRes.status, 200);
+      const pubSub = (await pubSubRes.json()) as any;
+      const pubTopic = pubSub.units[0].chapters[0].topics[0];
+      assert.equal(pubTopic.contentEn, 'Updated English faculty study note.');
+      assert.deepEqual(pubTopic.keyPoints, ['Verified point A', 'Verified point B']);
+
+      // 3. Articles CRUD -> /api/public/articles
+      const artRes = await fetch(`${baseUrl}/api/admin/cms/articles`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${tempEditorToken}`,
+        },
+        body: JSON.stringify({
+          title: 'Live Public Enzymology Briefing',
+          subjectSlug: firstSub.slug,
+          topicSlug: firstTopic.slug,
+          summary: 'Verified mechanism note.',
+          content: '<p>Michaelis-Menten kinetics summary.</p>',
+          status: 'published',
+        }),
+      });
+      assert.equal(artRes.status, 200);
+
+      const pubArtRes = await fetch(`${baseUrl}/api/public/articles?subjectSlug=${firstSub.slug}`);
+      assert.equal(pubArtRes.status, 200);
+      const pubArtBody = (await pubArtRes.json()) as { articles: any[] };
+      const pubArticles = pubArtBody.articles || [];
+      assert.ok(pubArticles.some((a) => a.title === 'Live Public Enzymology Briefing'));
+
+      // 4. Exam edit -> /api/public/exams
+      const examUpdateRes = await fetch(`${baseUrl}/api/admin/cms/examinations/GAT-B`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${tempEditorToken}`,
+        },
+        body: JSON.stringify({
+          conductingAgency: 'Regional Centre for Biotechnology (Verified Live)',
+          statusNote: 'Application window updated via CMS.',
+          masteryDestinationUrl: 'https://biosciencemastery.vercel.app/gat-b-portal',
+        }),
+      });
+      assert.equal(examUpdateRes.status, 200);
+
+      const pubExamsRes = await fetch(`${baseUrl}/api/public/exams`);
+      assert.equal(pubExamsRes.status, 200);
+      const pubExamsBody = (await pubExamsRes.json()) as { examinations: any[] };
+      const pubExams = pubExamsBody.examinations || [];
+      const gatb = pubExams.find((e) => e.code === 'GAT-B');
+      assert.equal(gatb?.conductingAgency, 'Regional Centre for Biotechnology (Verified Live)');
+      assert.equal(gatb?.masteryDestinationUrl, 'https://biosciencemastery.vercel.app/gat-b-portal');
+
+      // 5. Dirty section tracking includes mutated CMS keys
+      const dirtyKeys = db.getDirtySectionKeys();
+      assert.ok(dirtyKeys.includes('seoSettings'));
+      assert.ok(dirtyKeys.includes('ecosystemSettings'));
+      assert.ok(dirtyKeys.includes('newsItems'));
+      assert.ok(dirtyKeys.includes('subjects'));
+      assert.ok(dirtyKeys.includes('examinations'));
+    });
+  });
 });
+
+

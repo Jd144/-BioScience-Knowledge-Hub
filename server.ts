@@ -37,9 +37,60 @@ app.use((_req, res, next) => {
 
 const searchGroundingLimiter = new BoundedSlidingWindowLimiter(12, 60 * 1000);
 
-// Prevent browser or CDN caching on dynamic API endpoints
-app.use('/api', (_req, res, next) => {
+// Prevent browser or CDN caching on dynamic API endpoints & synchronize persistent CMS state
+app.use('/api', async (req, res, next) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+
+  const isMutating = !['GET', 'HEAD', 'OPTIONS'].includes(req.method.toUpperCase());
+  try {
+    await db.ensureSynced(isMutating);
+  } catch (err) {
+    console.warn('[CMS Middleware] Pre-request sync warning:', err);
+  }
+
+  if (db.isCloudPersistenceEnabled()) {
+    const origJson = res.json.bind(res);
+    const origSend = res.send.bind(res);
+    let flushed = false;
+
+    const restoreHandlers = () => {
+      res.json = origJson;
+      res.send = origSend;
+    };
+
+    const flushAndContinue = async () => {
+      if (flushed) return;
+      flushed = true;
+      if (isMutating || db.hasPendingCloudChanges()) {
+        try {
+          await db.flushSaveAsync();
+        } catch (err) {
+          console.warn('[CMS Middleware] Pre-response flush warning:', err);
+        }
+      }
+    };
+
+    res.json = ((body?: any) => {
+      restoreHandlers();
+      void flushAndContinue().finally(() => {
+        if (!res.headersSent) {
+          origJson(body);
+        }
+      });
+      return res;
+    }) as any;
+
+    res.send = ((body?: any) => {
+      restoreHandlers();
+      void flushAndContinue().finally(() => {
+        if (!res.headersSent) {
+          origSend(body);
+        }
+      });
+      return res;
+    }) as any;
+  }
+
   next();
 });
 

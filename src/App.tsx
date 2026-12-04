@@ -10,6 +10,7 @@ import { AuthProvider } from './context/AuthContext.tsx';
 import { AdminAuthProvider } from './context/AdminAuthContext.tsx';
 import { MaintenanceProvider, useMaintenance } from './context/MaintenanceContext.tsx';
 import { ThemeProvider, useTheme } from './context/ThemeContext.tsx';
+import { SiteConfigProvider, useSiteConfig } from './context/SiteConfigContext.tsx';
 import { Navbar } from './components/common/Navbar.tsx';
 import { Footer } from './components/common/Footer.tsx';
 import { BannerDisplayBar, BannerDisplayData } from './components/common/BannerDisplayBar.tsx';
@@ -93,6 +94,7 @@ function PageLoadingFallback() {
 function AppContent() {
   const { isMaintenanceActive, loading: maintenanceLoading } = useMaintenance();
   const { syncRouteTheme } = useTheme();
+  const { refreshSiteConfig } = useSiteConfig();
   const location = useLocation();
   const isAdmin = location.pathname.startsWith('/admin');
   const [aboveFooterBanner, setAboveFooterBanner] = useState<BannerDisplayData | null>(null);
@@ -103,6 +105,7 @@ function AppContent() {
 
   useEffect(() => {
     if (isAdmin) return;
+    void refreshSiteConfig();
     let active = true;
     safeFetchJson<{ aboveFooter: BannerDisplayData | null }>('/api/public/banners/active', {
       cache: 'no-store',
@@ -116,7 +119,7 @@ function AppContent() {
     return () => {
       active = false;
     };
-  }, [isAdmin, location.pathname]);
+  }, [isAdmin, location.pathname, refreshSiteConfig]);
 
   // Gating check for maintenance mode:
   // If maintenance is enabled AND user is NOT on an admin route, show the Public Maintenance Page
@@ -272,9 +275,11 @@ export default function App() {
         <AuthProvider>
           <AdminAuthProvider>
             <MaintenanceProvider>
-              <BrowserRouter>
-                <AppContent />
-              </BrowserRouter>
+              <SiteConfigProvider>
+                <BrowserRouter>
+                  <AppContent />
+                </BrowserRouter>
+              </SiteConfigProvider>
             </MaintenanceProvider>
           </AdminAuthProvider>
         </AuthProvider>

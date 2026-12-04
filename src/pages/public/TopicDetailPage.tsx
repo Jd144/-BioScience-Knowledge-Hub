@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
+import { useSiteConfig } from '../../context/SiteConfigContext.tsx';
 import { CORE_SUBJECTS, SAMPLE_TOPIC_DETAILS } from '../../data/subjectsData.ts';
+import type { Subject } from '../../types/index.ts';
 import { TOPICS_COMPREHENSIVE_KNOWLEDGE, MultiLevelTopicData } from '../../data/topicsKnowledgeBase.ts';
 import { GroundedSearchAssistant } from '../../components/common/GroundedSearchAssistant.tsx';
-import { BIOSCIENCE_MASTERY_URLS } from '../../data/ecosystemLinks.ts';
+import { safeFetchJson } from '../../utils/safeApi.ts';
 import {
   ArrowLeft,
   Bookmark,
@@ -19,7 +21,7 @@ import {
   HelpCircle,
   Database,
   Calculator,
-  Compass,
+  FileText,
   Check,
   X,
   GraduationCap
@@ -28,12 +30,53 @@ import {
 export const TopicDetailPage: React.FC = () => {
   const { slug, topic: topicSlug } = useParams<{ slug: string; topic: string }>();
   const { language } = useLanguage();
+  const { ecosystem } = useSiteConfig();
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [learningTier, setLearningTier] = useState<'all' | 'basic' | 'intermediate' | 'advanced'>('all');
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [revealedSolutions, setRevealedSolutions] = useState<Record<number, boolean>>({});
+  const [liveSubject, setLiveSubject] = useState<(Subject & { units?: any[] }) | null>(null);
+  const [liveTopic, setLiveTopic] = useState<any | null>(null);
+  const [topicArticles, setTopicArticles] = useState<any[]>([]);
 
-  const subject = CORE_SUBJECTS.find((s) => s.slug === slug);
+  useEffect(() => {
+    if (!slug) return;
+    let active = true;
+    Promise.all([
+      safeFetchJson<Subject & { units?: any[] }>(`/api/public/subjects/${encodeURIComponent(slug)}`, { cache: 'no-store' }),
+      safeFetchJson<{ articles: any[] }>(`/api/public/articles?subjectSlug=${encodeURIComponent(slug)}`, { cache: 'no-store' }),
+    ])
+      .then(([subRes, artRes]) => {
+        if (!active) return;
+        if (subRes.ok && subRes.data) {
+          setLiveSubject(subRes.data);
+          let matched: any = null;
+          for (const u of subRes.data.units || []) {
+            for (const ch of u.chapters || []) {
+              const found = (ch.topics || []).find((t: any) => t.slug === topicSlug || t.id === topicSlug);
+              if (found) {
+                matched = found;
+                break;
+              }
+            }
+            if (matched) break;
+          }
+          setLiveTopic(matched);
+        }
+        if (artRes.ok && artRes.data && Array.isArray(artRes.data.articles)) {
+          const filtered = artRes.data.articles.filter(
+            (a) => !a.topicSlug || a.topicSlug === topicSlug
+          );
+          setTopicArticles(filtered);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [slug, topicSlug]);
+
+  const subject = liveSubject || CORE_SUBJECTS.find((s) => s.slug === slug);
   const curatedTopic: MultiLevelTopicData | undefined = topicSlug ? TOPICS_COMPREHENSIVE_KNOWLEDGE[topicSlug] : undefined;
   const legacySample = topicSlug ? SAMPLE_TOPIC_DETAILS[topicSlug] : undefined;
 
@@ -203,11 +246,43 @@ export const TopicDetailPage: React.FC = () => {
         examSource: 'GATE Biotechnology Core',
       },
     ],
-    references: legacySample?.references.map((r) => ({ citation: r.citation, doiOrLink: r.doiOrLink, type: 'Textbook' as const })) || [
-      { citation: 'Lehninger Principles of Biochemistry. 8th Edition, W. H. Freeman.', type: 'Textbook' },
-      { citation: 'Alberts B. et al. Molecular Biology of the Cell. 7th Edition, Garland Science.', doiOrLink: 'https://www.ncbi.nlm.nih.gov/books/NBK26850/', type: 'Textbook' },
-    ],
+    references:
+      Array.isArray(liveTopic?.references) && liveTopic.references.length > 0
+        ? liveTopic.references.map((r: any) =>
+            typeof r === 'string'
+              ? { citation: r, type: 'Textbook' as const }
+              : { citation: r.citation || String(r), doiOrLink: r.doiOrLink, type: 'Textbook' as const }
+          )
+        : legacySample?.references.map((r) => ({ citation: r.citation, doiOrLink: r.doiOrLink, type: 'Textbook' as const })) || [
+            { citation: 'Lehninger Principles of Biochemistry. 8th Edition, W. H. Freeman.', type: 'Textbook' },
+            { citation: 'Alberts B. et al. Molecular Biology of the Cell. 7th Edition, Garland Science.', doiOrLink: 'https://www.ncbi.nlm.nih.gov/books/NBK26850/', type: 'Textbook' },
+          ],
   };
+
+  if (liveTopic) {
+    if (liveTopic.title?.en) {
+      topicData.title = {
+        en: liveTopic.title.en,
+        hinglish: liveTopic.title.hinglish || liveTopic.title.en,
+      };
+    }
+    if (liveTopic.difficulty) {
+      topicData.difficulty = liveTopic.difficulty;
+    }
+    if (typeof liveTopic.readTimeMin === 'number' && liveTopic.readTimeMin > 0) {
+      topicData.readTimeMin = liveTopic.readTimeMin;
+    }
+    if (liveTopic.summary && typeof liveTopic.summary === 'string') {
+      topicData.basicLevel.overview.en = liveTopic.summary;
+    }
+  }
+
+  const editorialNotesText =
+    language === 'hinglish'
+      ? liveTopic?.contentHinglish || liveTopic?.contentEn || ''
+      : liveTopic?.contentEn || liveTopic?.contentHinglish || '';
+  const editorialKeyPoints: string[] = Array.isArray(liveTopic?.keyPoints) ? liveTopic.keyPoints : [];
+  const masteryExamsUrl = ecosystem.examsPortal;
 
   const handleSelectOption = (qIdx: number, optIdx: number) => {
     setQuizAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
@@ -344,6 +419,61 @@ export const TopicDetailPage: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* EDITORIAL CMS STUDY NOTES & KEY POINTS (IF CONFIGURED IN ADMIN) */}
+      {(editorialNotesText.trim() || editorialKeyPoints.length > 0 || topicArticles.length > 0) && (
+        <section className="bg-cyan-50/70 rounded-2xl border border-cyan-200 p-6 sm:p-8 space-y-5 shadow-2xs">
+          <div className="border-b border-cyan-200/80 pb-3 flex items-center justify-between">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-cyan-900 font-mono flex items-center gap-2">
+              <FileText className="w-4 h-4 text-cyan-700" />
+              <span>Faculty Study Notes & Verified Briefings</span>
+            </h2>
+            <span className="text-[11px] font-mono text-cyan-800 bg-white px-2 py-0.5 rounded border border-cyan-200">
+              {language === 'hinglish' ? 'Hinglish / Bilingual Notes' : 'Curriculum Notes'}
+            </span>
+          </div>
+
+          {editorialNotesText.trim() && (
+            <div className="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line bg-white p-4 rounded-xl border border-cyan-100">
+              {editorialNotesText}
+            </div>
+          )}
+
+          {editorialKeyPoints.length > 0 && (
+            <div className="space-y-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-cyan-900 font-mono">
+                Key Exam & Concept Highlights
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {editorialKeyPoints.map((kp, i) => (
+                  <div key={i} className="flex items-start gap-2 bg-white p-3 rounded-xl border border-cyan-100 text-xs text-slate-800">
+                    <CheckCircle2 className="w-4 h-4 text-cyan-600 shrink-0 mt-0.5" />
+                    <span>{kp}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {topicArticles.length > 0 && (
+            <div className="space-y-3 pt-1">
+              <div className="text-xs font-bold uppercase tracking-wider text-cyan-900 font-mono">
+                Published Knowledge Articles
+              </div>
+              {topicArticles.map((art) => (
+                <div key={art.id} className="bg-white p-4 rounded-xl border border-cyan-100 space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                    <span>{art.author}</span>
+                    <span>Verified {art.lastVerifiedDate}</span>
+                  </div>
+                  <h3 className="text-sm font-bold text-slate-900">{art.title}</h3>
+                  <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">{art.content}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* SECTION 1: LEVEL 1 BASIC FOUNDATIONS */}
       {(learningTier === 'all' || learningTier === 'basic') && (
@@ -735,7 +865,9 @@ export const TopicDetailPage: React.FC = () => {
         </div>
 
         <a
-          href={BIOSCIENCE_MASTERY_URLS.EXAMS_PORTAL}
+          href={masteryExamsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
           className="px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 shadow-xs"
         >
           <GraduationCap className="w-3.5 h-3.5 text-slate-950" />
@@ -757,7 +889,9 @@ export const TopicDetailPage: React.FC = () => {
           </Link>
           <span className="text-slate-300">·</span>
           <a
-            href={BIOSCIENCE_MASTERY_URLS.EXAMS_PORTAL}
+            href={masteryExamsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-cyan-700 hover:text-cyan-900 flex items-center gap-1"
           >
             <span>Mastery Practice Portal</span>

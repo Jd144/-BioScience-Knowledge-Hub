@@ -3,6 +3,7 @@ import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import bcrypt from 'bcryptjs';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { DEFAULT_11_SUBJECTS } from './data/defaultSubjects.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -209,9 +210,14 @@ export interface SeoSettings {
   metaDescription: string;
   ogTitle: string;
   ogDescription: string;
+  siteName?: string;
+  tagline?: string;
+  officialEmail?: string;
   socialLinks: {
     whatsappChannel: string;
-    linkedin: string;
+    linkedin?: string;
+    linkedinPage?: string;
+    telegram?: string;
     twitter?: string;
     youtube?: string;
   };
@@ -221,6 +227,67 @@ export interface SeoSettings {
     linkUrl?: string;
   };
   footerNotice: string;
+}
+
+export interface EcosystemSettings {
+  home: string;
+  examsPortal: string;
+  gatB?: string;
+  dbtJrf?: string;
+  gateBt?: string;
+  iitJam?: string;
+  cuetPg?: string;
+  csirNet?: string;
+  gatBCourse?: string;
+  dbtJrfDestination?: string;
+  gateBtDestination?: string;
+  jamDestination?: string;
+  cuetDestination?: string;
+  netDestination?: string;
+  activeFlags: {
+    home?: boolean;
+    examsPortal?: boolean;
+    gatB?: boolean;
+    dbtJrf?: boolean;
+    gateBt?: boolean;
+    iitJam?: boolean;
+    cuetPg?: boolean;
+    csirNet?: boolean;
+    navbarLink?: boolean;
+    homepageBanner?: boolean;
+    examButtons?: boolean;
+    subjectPracticeLinks?: boolean;
+  };
+  updatedAt?: string;
+}
+
+export interface NewsDispatchItem {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  summary: string;
+  content: string | string[];
+  sourceName?: string;
+  sourceOutlet?: string;
+  sourceUrl?: string;
+  publishedDate: string;
+  isFeatured?: boolean;
+  isVerified?: boolean;
+  isPublished?: boolean;
+  status?: 'published' | 'draft' | 'archived';
+  keyTakeaways?: string[];
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface SecurityPolicyConfig {
+  sessionTimeoutHours: number;
+  maxFailedAttempts: number;
+  lockoutDurationMinutes: number;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 export interface PopupButton {
@@ -746,6 +813,9 @@ export interface DataStore {
   opportunities: OpportunityItem[];
   examinations: ExaminationConfig[];
   seoSettings: SeoSettings;
+  ecosystemSettings: EcosystemSettings;
+  newsItems: NewsDispatchItem[];
+  securityPolicy: SecurityPolicyConfig;
   popups: WebsitePopup[];
   banners: WebsiteBanner[];
   subjects: SubjectItem[];
@@ -1192,6 +1262,9 @@ function createDefaultStore(): DataStore {
       metaDescription: 'Comprehensive bilingual biotechnology encyclopedia, competitive exam preparation portal (GAT-B, DBT-JRF, GATE BT, IIT JAM, CUET-PG, CSIR-NET), and interactive laboratory knowledge platform.',
       ogTitle: 'BioScience Hub — Learn Biotechnology, Master Concepts, Prepare for Research',
       ogDescription: 'Verified academic literature, biotechnology career vacancies, lab instrumentation, and 6 national competitive examination portals.',
+      siteName: 'BioScience Hub',
+      tagline: 'Learn Biotechnology, Master Concepts, Prepare for Research',
+      officialEmail: 'contact@biosciencehub.org',
       socialLinks: {
         whatsappChannel: 'https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j',
         linkedin: 'https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/',
@@ -1202,6 +1275,109 @@ function createDefaultStore(): DataStore {
         linkUrl: 'https://biosciencemastery.vercel.app/',
       },
       footerNotice: 'Public education portal. Grounded in official gazettes, NTA/DBT bulletins, and peer-reviewed reference texts (Lehninger, Alberts, Lodish, Brock).',
+    },
+    ecosystemSettings: {
+      home: 'https://biosciencemastery.vercel.app/',
+      examsPortal: 'https://biosciencemastery.vercel.app/',
+      gatBCourse: 'https://biosciencemastery.vercel.app/',
+      dbtJrfDestination: 'https://biosciencemastery.vercel.app/',
+      gateBtDestination: 'https://biosciencemastery.vercel.app/',
+      jamDestination: 'https://biosciencemastery.vercel.app/',
+      cuetDestination: 'https://biosciencemastery.vercel.app/',
+      netDestination: 'https://biosciencemastery.vercel.app/',
+      activeFlags: {
+        navbarLink: true,
+        homepageBanner: true,
+        examButtons: true,
+        subjectPracticeLinks: true,
+      },
+    },
+    newsItems: [
+      {
+        id: 'news-dcgi-biosimilar-01',
+        title: 'CDSCO SEC Reviews Recombinant Ranibizumab Biosimilar Filing (Secondary Review)',
+        slug: 'cdsco-approves-indigenous-ranibizumab-biosimilar',
+        category: 'Regulatory & DCGI/FDA',
+        summary: 'The Central Drugs Standard Control Organisation (CDSCO) Subject Expert Committee considered evaluation data for ranibizumab biosimilar submissions aimed at reducing therapeutic costs for retinal neovascularization.',
+        content: [
+          'Evaluation was based on Phase III comparative pharmacokinetic and clinical equivalence to reference ranibizumab.',
+          'Manufactured using recombinant yeast (Pichia pastoris) expression systems with downstream tangential flow ultrafiltration.',
+        ],
+        sourceOutlet: 'CDSCO Subject Expert Committee Recommendations / General Industry Press',
+        sourceUrl: 'https://cdsco.gov.in',
+        publishedDate: '2026-03-27',
+        isVerified: false,
+        isPublished: true,
+        keyTakeaways: [
+          'Biosimilar evaluation using Pichia pastoris expression system',
+          'Aims at expanding accessibility for age-related macular degeneration biologics',
+        ],
+      },
+      {
+        id: 'news-bioeconomy-report-02',
+        title: 'India BioEconomy Review: Bio-Industrial Manufacturing & Biopharma Overview',
+        slug: 'india-bioeconomy-report-2026-milestone',
+        category: 'Industry & Biopharma',
+        summary: 'Biotechnology Industry Research Assistance Council (BIRAC) sectoral overviews highlight national expansion in biomanufacturing, recombinant therapeutics, and industrial biotechnology clusters.',
+        content: [
+          'Sectoral reviews presented at national bio-summits outline substantial growth across biopharmaceuticals, green biomanufacturing, and bio-agriculture.',
+          'Supported by the BioE3 (Biotechnology for Economy, Environment and Employment) national initiative promoting sustainable synthetic biology hubs.',
+        ],
+        sourceOutlet: 'BIRAC / Department of Biotechnology (General Portal)',
+        sourceUrl: 'https://birac.nic.in',
+        publishedDate: '2026-03-24',
+        isVerified: false,
+        isPublished: true,
+        keyTakeaways: [
+          'BioE3 framework supporting biomanufacturing and synthetic biology infrastructure',
+          'Biopharma continues to represent the largest segment of biotechnology output',
+        ],
+      },
+      {
+        id: 'news-crispr-somatic-03',
+        title: 'ICMR / DBT Somatic Cell Gene Therapy Clinical Guidelines Framework',
+        slug: 'icmr-somatic-cell-gene-therapy-guidelines-update',
+        category: 'Regulatory & DCGI/FDA',
+        summary: 'National regulatory guidelines delineate protocols governing in vivo and ex vivo somatic genome editing trials, while maintaining strict prohibitions on germline modifications.',
+        content: [
+          'Guidelines specify requirements for rigorous NGS off-target detection, insertional mutagenesis risk screening, and vector safety profiling.',
+          'Reiterates mandatory institutional oversight via Institutional Committee for Stem Cell Research (IC-SCR) and national bioethics committees.',
+        ],
+        sourceOutlet: 'ICMR Guidelines Section (General Portal)',
+        sourceUrl: 'https://main.icmr.nic.in',
+        publishedDate: '2026-03-18',
+        isVerified: false,
+        isPublished: true,
+        keyTakeaways: [
+          'Stringent pre-clinical NGS validation required for somatic cell gene therapy',
+          'Absolute prohibition on human germline genetic modification reaffirmed',
+        ],
+      },
+      {
+        id: 'news-genome-edited-mustard-04',
+        title: 'ICAR Genome-Edited Low-Glucosinolate Mustard Research Developments',
+        slug: 'genome-edited-brassica-field-trials-update',
+        category: 'Agri-Biotech',
+        summary: 'Agricultural researchers report targeted mutagenesis of glucosinolate transporter (GTR) genes in mustard to reduce seed glucosinolate levels while preserving vegetative defense.',
+        content: [
+          'Wild Brassica juncea produces high seed glucosinolates, which impart pungency and restrict livestock meal usage.',
+          'Targeted knockout of GTR transporter alleles via non-transgenic genome editing redirects defensive glucosinolates to foliage.',
+        ],
+        sourceOutlet: 'ICAR-NIPB Research Portal (General Institutional Reference)',
+        sourceUrl: 'https://nipb.icar.gov.in',
+        publishedDate: '2026-03-12',
+        isVerified: false,
+        isPublished: true,
+        keyTakeaways: [
+          'Targeted GTR transporter modification lowers seed meal anti-nutritional compounds',
+          'Complies with national non-transgenic SDN-1/SDN-2 biosafety guidelines',
+        ],
+      },
+    ],
+    securityPolicy: {
+      sessionTimeoutHours: 24,
+      maxFailedAttempts: 5,
+      lockoutDurationMinutes: 15,
     },
     aiConfig: {
       operatingMode: 'research_only', // Default to research-only mode as required
@@ -1281,10 +1457,61 @@ function createDefaultStore(): DataStore {
   };
 }
 
+const PERSISTED_CLOUD_SECTION_KEYS = [
+  'maintenance',
+  'auditLogs',
+  'contactSubmissions',
+  'newsletterSubscribers',
+  'mediaFiles',
+  'articles',
+  'opportunities',
+  'examinations',
+  'seoSettings',
+  'ecosystemSettings',
+  'newsItems',
+  'securityPolicy',
+  'popups',
+  'banners',
+  'subjects',
+  'aiConfig',
+  'aiResearchQueue',
+  'aiExamProposals',
+  'aiContentProposals',
+  'aiWeeklyDispatches',
+  'aiActivityLogs',
+  'aiTaskCheckpoints',
+  'dismissedDeadlinePopupKeys',
+  'assistantConfig',
+  'assistantConversations',
+  'assistantStats',
+  'weeklyEditions',
+  'weeklyEditionJobs',
+  'weeklyEditionSettings',
+  'weeklyEditionBookmarks',
+  'weeklyEditionNotifications',
+] as const;
+
+type CloudSectionKey = (typeof PERSISTED_CLOUD_SECTION_KEYS)[number];
+
+function getCloudSupabaseCredentials(): { url: string; serviceRoleKey: string } {
+  const url = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
+  const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  return { url, serviceRoleKey };
+}
+
 class Database {
   private data: DataStore;
   private writeTimer: NodeJS.Timeout | null = null;
   private setupInProgress = false;
+  private cloudClient: SupabaseClient | null = null;
+  private cloudConfigSig = '';
+  private cloudTableMissingWarned = false;
+  private hasHydratedFromCloud = false;
+  private lastSyncCheckMs = 0;
+  private lastSyncedSnapshots = new Map<string, string>();
+  private lastKnownVersions = new Map<string, number>();
+  private syncInFlight: Promise<void> | null = null;
+  private flushInFlight: Promise<void> | null = null;
   private readonly setupLockFilePath =
     process.env.NODE_ENV === 'test'
       ? path.join(os.tmpdir(), `.initial-setup.test.${process.pid}.lock`)
@@ -1292,7 +1519,251 @@ class Database {
 
   constructor() {
     this.data = this.load();
+    this.captureBaselineSnapshots();
     this.resetMonthlyAiUsageIfNewMonth();
+  }
+
+  public isCloudPersistenceEnabled(): boolean {
+    if (process.env.ADMIN_AUTH_STORE === 'file') {
+      return false;
+    }
+    if (process.env.NODE_ENV === 'test' && process.env.BIOSCIENCE_FORCE_SUPABASE_CMS !== 'true') {
+      return false;
+    }
+    const { url, serviceRoleKey } = getCloudSupabaseCredentials();
+    return Boolean(url && serviceRoleKey && url.startsWith('https://') && !url.includes('your-project'));
+  }
+
+  private getCloudClient(): SupabaseClient | null {
+    if (!this.isCloudPersistenceEnabled()) return null;
+    const { url, serviceRoleKey } = getCloudSupabaseCredentials();
+    const sig = `${url}|${serviceRoleKey.slice(-12)}`;
+    if (!this.cloudClient || this.cloudConfigSig !== sig) {
+      this.cloudClient = createClient(url, serviceRoleKey, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false,
+        },
+      });
+      this.cloudConfigSig = sig;
+    }
+    return this.cloudClient;
+  }
+
+  private captureBaselineSnapshots(): void {
+    for (const key of PERSISTED_CLOUD_SECTION_KEYS) {
+      this.lastSyncedSnapshots.set(key, JSON.stringify((this.data as any)[key] ?? null));
+    }
+  }
+
+  public getDirtySectionKeys(): CloudSectionKey[] {
+    const dirty: CloudSectionKey[] = [];
+    for (const key of PERSISTED_CLOUD_SECTION_KEYS) {
+      const current = JSON.stringify((this.data as any)[key] ?? null);
+      if (this.lastSyncedSnapshots.get(key) !== current) {
+        dirty.push(key);
+      }
+    }
+    return dirty;
+  }
+
+  public hasPendingCloudChanges(): boolean {
+    if (!this.isCloudPersistenceEnabled()) return false;
+    return this.getDirtySectionKeys().length > 0;
+  }
+
+  private applyCloudSectionPayload(key: CloudSectionKey, payload: any): void {
+    if (payload === undefined) return;
+    if (
+      key === 'seoSettings' ||
+      key === 'ecosystemSettings' ||
+      key === 'securityPolicy' ||
+      key === 'maintenance' ||
+      key === 'aiConfig' ||
+      key === 'assistantConfig' ||
+      key === 'assistantStats' ||
+      key === 'weeklyEditionSettings'
+    ) {
+      if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+        (this.data as any)[key] = {
+          ...(this.data as any)[key],
+          ...payload,
+        };
+      }
+    } else {
+      (this.data as any)[key] = payload;
+    }
+  }
+
+  public async ensureSynced(force = false): Promise<void> {
+    if (!this.isCloudPersistenceEnabled()) return;
+    const now = Date.now();
+    if (!force && this.hasHydratedFromCloud && now - this.lastSyncCheckMs < 1500) {
+      return;
+    }
+    if (this.syncInFlight) {
+      await this.syncInFlight;
+      return;
+    }
+
+    const runSync = async () => {
+      const sb = this.getCloudClient();
+      if (!sb) return;
+      try {
+        const { data: metaRows, error: metaErr } = await sb
+          .from('cms_store_sections')
+          .select('section_key, version');
+
+        if (metaErr) {
+          if (!this.cloudTableMissingWarned) {
+            console.warn('[CMS Cloud Sync] Could not query cms_store_sections (falling back to local store):', metaErr.message);
+            this.cloudTableMissingWarned = true;
+          }
+          return;
+        }
+        this.cloudTableMissingWarned = false;
+
+        const existingMap = new Map<string, number>();
+        for (const r of metaRows || []) {
+          existingMap.set(String(r.section_key), Number(r.version || 1));
+        }
+
+        // First-ever bootstrap into empty Supabase cms_store_sections table
+        if (existingMap.size === 0) {
+          for (const key of PERSISTED_CLOUD_SECTION_KEYS) {
+            const payload = (this.data as any)[key] ?? null;
+            const serialized = JSON.stringify(payload);
+            const { data: ver } = await sb.rpc('upsert_cms_store_section', {
+              p_section_key: key,
+              p_payload: payload,
+            });
+            this.lastSyncedSnapshots.set(key, serialized);
+            this.lastKnownVersions.set(key, Number(ver || 1));
+          }
+          this.hasHydratedFromCloud = true;
+          this.lastSyncCheckMs = Date.now();
+          return;
+        }
+
+        // Seed any newly added sections (e.g. ecosystemSettings, newsItems, securityPolicy) without touching existing ones
+        for (const key of PERSISTED_CLOUD_SECTION_KEYS) {
+          if (!existingMap.has(key)) {
+            const payload = (this.data as any)[key] ?? null;
+            const { data: ver } = await sb.rpc('upsert_cms_store_section', {
+              p_section_key: key,
+              p_payload: payload,
+            });
+            this.lastSyncedSnapshots.set(key, JSON.stringify(payload));
+            this.lastKnownVersions.set(key, Number(ver || 1));
+          }
+        }
+
+        // Fetch only sections whose version changed or that haven't been hydrated yet in this process
+        const keysToFetch: CloudSectionKey[] = [];
+        for (const key of PERSISTED_CLOUD_SECTION_KEYS) {
+          const remoteVer = existingMap.get(key);
+          if (remoteVer !== undefined) {
+            const localVer = this.lastKnownVersions.get(key);
+            if (!this.hasHydratedFromCloud || localVer === undefined || remoteVer > localVer) {
+              keysToFetch.push(key);
+            }
+          }
+        }
+
+        if (keysToFetch.length > 0) {
+          const { data: rows, error: fetchErr } = await sb
+            .from('cms_store_sections')
+            .select('section_key, payload, version')
+            .in('section_key', keysToFetch);
+
+          if (!fetchErr && Array.isArray(rows)) {
+            for (const row of rows) {
+              const key = row.section_key as CloudSectionKey;
+              this.applyCloudSectionPayload(key, row.payload);
+              this.lastSyncedSnapshots.set(key, JSON.stringify((this.data as any)[key] ?? null));
+              this.lastKnownVersions.set(key, Number(row.version || 1));
+            }
+            this.saveImmediate(this.data);
+          }
+        }
+
+        this.hasHydratedFromCloud = true;
+        this.lastSyncCheckMs = Date.now();
+      } catch (err) {
+        console.warn('[CMS Cloud Sync] Sync failed (using local snapshot):', err);
+      }
+    };
+
+    this.syncInFlight = runSync().finally(() => {
+      this.syncInFlight = null;
+    });
+    await this.syncInFlight;
+  }
+
+  public async flushSaveAsync(): Promise<void> {
+    this.flushSave();
+    if (!this.isCloudPersistenceEnabled()) return;
+    if (this.flushInFlight) {
+      await this.flushInFlight;
+    }
+
+    const dirty: { key: CloudSectionKey; payload: any; serialized: string }[] = [];
+    for (const key of PERSISTED_CLOUD_SECTION_KEYS) {
+      const payload = (this.data as any)[key] ?? null;
+      const serialized = JSON.stringify(payload);
+      if (this.lastSyncedSnapshots.get(key) !== serialized) {
+        dirty.push({ key, payload, serialized });
+      }
+    }
+
+    if (dirty.length === 0) return;
+
+    const runFlush = async () => {
+      const sb = this.getCloudClient();
+      if (!sb) return;
+      for (const item of dirty) {
+        try {
+          const { data: ver, error } = await sb.rpc('upsert_cms_store_section', {
+            p_section_key: item.key,
+            p_payload: item.payload,
+          });
+          if (error) {
+            const { error: upsertErr } = await sb
+              .from('cms_store_sections')
+              .upsert(
+                {
+                  section_key: item.key,
+                  payload: item.payload,
+                  version: (this.lastKnownVersions.get(item.key) || 0) + 1,
+                  updated_at: new Date().toISOString(),
+                },
+                { onConflict: 'section_key' }
+              );
+            if (upsertErr) {
+              if (!this.cloudTableMissingWarned) {
+                console.warn(`[CMS Cloud Sync] Failed saving ${item.key}:`, upsertErr.message);
+                this.cloudTableMissingWarned = true;
+              }
+              continue;
+            }
+            this.lastKnownVersions.set(item.key, (this.lastKnownVersions.get(item.key) || 0) + 1);
+          } else {
+            this.lastKnownVersions.set(item.key, Number(ver || (this.lastKnownVersions.get(item.key) || 0) + 1));
+          }
+          this.cloudTableMissingWarned = false;
+          this.lastSyncedSnapshots.set(item.key, item.serialized);
+        } catch (err) {
+          console.warn(`[CMS Cloud Sync] Exception persisting ${item.key}:`, err);
+        }
+      }
+      this.lastSyncCheckMs = Date.now();
+    };
+
+    this.flushInFlight = runFlush().finally(() => {
+      this.flushInFlight = null;
+    });
+    await this.flushInFlight;
   }
 
   public isInitialSetupLocked(): boolean {
@@ -1440,6 +1911,27 @@ class Database {
           seoSettings: {
             ...defaults.seoSettings,
             ...(parsed.seoSettings || {}),
+            socialLinks: {
+              ...defaults.seoSettings.socialLinks,
+              ...((parsed.seoSettings && parsed.seoSettings.socialLinks) || {}),
+            },
+            announcementBanner: {
+              ...defaults.seoSettings.announcementBanner,
+              ...((parsed.seoSettings && parsed.seoSettings.announcementBanner) || {}),
+            },
+          },
+          ecosystemSettings: {
+            ...defaults.ecosystemSettings,
+            ...(parsed.ecosystemSettings || {}),
+            activeFlags: {
+              ...defaults.ecosystemSettings.activeFlags,
+              ...((parsed.ecosystemSettings && parsed.ecosystemSettings.activeFlags) || {}),
+            },
+          },
+          newsItems: Array.isArray(parsed.newsItems) && parsed.newsItems.length > 0 ? parsed.newsItems : defaults.newsItems,
+          securityPolicy: {
+            ...defaults.securityPolicy,
+            ...(parsed.securityPolicy || {}),
           },
           aiConfig: {
             ...defaults.aiConfig,

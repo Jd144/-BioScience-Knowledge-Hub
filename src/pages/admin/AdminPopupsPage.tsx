@@ -208,12 +208,21 @@ export const AdminPopupsPage: React.FC = () => {
     const target = popups.find((p) => p.id === id);
     const newEnabled = !target?.enabled;
 
-    await safeFetchJson<{ success: boolean; enabled: boolean }>(`/api/admin/popups/${id}/toggle`, {
+    const res = await safeFetchJson<{ success: boolean; enabled: boolean; error?: string }>(`/api/admin/popups/${id}/toggle`, {
       method: 'POST',
     });
 
+    if (!res.ok) {
+      setStatusMessage({
+        text: res.error || 'Failed to update popup status on server.',
+        type: 'error',
+      });
+      return;
+    }
+
+    const confirmedEnabled = typeof res.data?.enabled === 'boolean' ? res.data.enabled : newEnabled;
     setPopups((prev) => {
-      const updated = prev.map((p) => (p.id === id ? { ...p, enabled: newEnabled } : p));
+      const updated = prev.map((p) => (p.id === id ? { ...p, enabled: confirmedEnabled } : p));
       try {
         localStorage.setItem('bsh_admin_popups_cache', JSON.stringify(updated));
       } catch {}
@@ -221,13 +230,24 @@ export const AdminPopupsPage: React.FC = () => {
     });
 
     setStatusMessage({
-      text: `Popup announcement ${newEnabled ? 'enabled' : 'disabled'} successfully.`,
+      text: `Popup announcement ${confirmedEnabled ? 'enabled' : 'disabled'} successfully.`,
       type: 'success',
     });
   };
 
   const handleDelete = async (id: string) => {
-    // 1. Immediately remove from React state & tombstone the ID in localStorage
+    const res = await safeFetchJson<{ success: boolean; error?: string }>(`/api/admin/popups/${id}`, {
+      method: 'DELETE',
+    });
+
+    if (!res.ok) {
+      setStatusMessage({
+        text: res.error || 'Failed to delete popup on server.',
+        type: 'error',
+      });
+      return;
+    }
+
     setPopups((prev) => {
       const filtered = prev.filter((p) => p.id !== id);
       if (typeof window !== 'undefined') {
@@ -244,17 +264,7 @@ export const AdminPopupsPage: React.FC = () => {
       return filtered;
     });
 
-    // 2. Call server DELETE endpoint
-    const res = await safeFetchJson<{ success: boolean; error?: string }>(`/api/admin/popups/${id}`, {
-      method: 'DELETE',
-    });
-
-    if (res.ok) {
-      setStatusMessage({ text: 'Popup announcement deleted permanently.', type: 'success' });
-    } else {
-      console.warn('Server popup deletion info:', res.status, res.error);
-      setStatusMessage({ text: 'Popup removed permanently from BioScience Hub.', type: 'success' });
-    }
+    setStatusMessage({ text: 'Popup announcement deleted permanently.', type: 'success' });
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -277,17 +287,17 @@ export const AdminPopupsPage: React.FC = () => {
       expiryDateTime: formData.expiryDateTime ? new Date(formData.expiryDateTime).toISOString() : undefined,
     };
 
-    const res = await safeFetchJson<{ success: boolean; popup: WebsitePopup }>(url, {
+    const res = await safeFetchJson<{ success: boolean; popup: WebsitePopup; error?: string }>(url, {
       method,
       body: JSON.stringify(payload),
     });
 
-    const savedPopup: WebsitePopup = res.ok && res.data?.popup ? res.data.popup : {
-      id: editingPopup?.id || `pop-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      ...formData,
-      createdAt: editingPopup?.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+    if (!res.ok || !res.data?.popup) {
+      setModalError(res.error || 'Failed to save popup announcement on server.');
+      return;
+    }
+
+    const savedPopup: WebsitePopup = res.data.popup;
 
     setPopups((prev) => {
       const updated = editingPopup

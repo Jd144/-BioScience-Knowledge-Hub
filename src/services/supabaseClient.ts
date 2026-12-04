@@ -50,6 +50,7 @@ export function getSupabase(): SupabaseClient | null {
     try {
       cachedClient = createClient(url, anonKey, {
         auth: {
+          storageKey: 'bioscience_hub_supabase_auth',
           persistSession: true,
           autoRefreshToken: true,
         },

@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { BIOTECH_NEWS } from '../../data/newsData.ts';
+import { safeFetchJson } from '../../utils/safeApi.ts';
 import {
-  Newspaper,
   Search,
   Calendar,
   ExternalLink,
@@ -11,14 +11,79 @@ import {
   Tag
 } from 'lucide-react';
 
+interface NormalizedNewsItem {
+  id: string;
+  title: string;
+  summary: string;
+  paragraphs: string[];
+  category: string;
+  sourceOutlet: string;
+  sourceUrl?: string;
+  publishedDate: string;
+  keyTakeaways: string[];
+}
+
 export const BiotechNewsPage: React.FC = () => {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [liveNews, setLiveNews] = useState<any[] | null>(null);
 
-  const categories = ['All', 'Regulatory & DCGI/FDA', 'Industry & Biopharma', 'Agri-Biotech'];
+  useEffect(() => {
+    let active = true;
+    safeFetchJson<{ news: any[] }>('/api/public/news', { cache: 'no-store' })
+      .then((res) => {
+        if (active && res.ok && res.data && Array.isArray(res.data.news)) {
+          setLiveNews(res.data.news);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const filteredNews = BIOTECH_NEWS.filter((item) => {
+  const articles: NormalizedNewsItem[] = useMemo(() => {
+    if (liveNews !== null) {
+      return liveNews.map((item) => {
+        const rawParagraphs = Array.isArray(item.content)
+          ? item.content
+          : typeof item.content === 'string' && item.content.trim()
+          ? item.content.split(/\n{2,}|\n/).map((s: string) => s.trim()).filter(Boolean)
+          : [];
+        return {
+          id: item.id,
+          title: item.title,
+          summary: item.summary,
+          paragraphs: rawParagraphs,
+          category: item.category || 'Biotechnology',
+          sourceOutlet: item.sourceName || item.sourceOutlet || 'BioScience Hub Editorial',
+          sourceUrl: item.sourceUrl || undefined,
+          publishedDate: item.publishedDate || '',
+          keyTakeaways: Array.isArray(item.keyTakeaways) ? item.keyTakeaways : [],
+        };
+      });
+    }
+
+    return BIOTECH_NEWS.map((item) => ({
+      id: item.id,
+      title: item.title,
+      summary: item.summary,
+      paragraphs: item.content,
+      category: item.category,
+      sourceOutlet: item.sourceOutlet,
+      sourceUrl: item.sourceUrl,
+      publishedDate: item.publishedDate,
+      keyTakeaways: item.keyTakeaways,
+    }));
+  }, [liveNews]);
+
+  const categories = useMemo(() => {
+    const uniqueCats = Array.from(new Set(articles.map((a) => a.category).filter(Boolean)));
+    return ['All', ...uniqueCats];
+  }, [articles]);
+
+  const filteredNews = articles.filter((item) => {
     const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory;
     const q = searchQuery.toLowerCase();
     const matchesSearch =
@@ -116,40 +181,46 @@ export const BiotechNewsPage: React.FC = () => {
               {article.summary}
             </p>
 
-            <div className="space-y-2 text-xs text-slate-600 leading-relaxed">
-              {article.content.map((p, idx) => (
-                <p key={idx}>{p}</p>
-              ))}
-            </div>
+            {article.paragraphs.length > 0 && (
+              <div className="space-y-2 text-xs text-slate-600 leading-relaxed">
+                {article.paragraphs.map((p, idx) => (
+                  <p key={idx}>{p}</p>
+                ))}
+              </div>
+            )}
 
             {/* Key Takeaways Box */}
-            <div className="bg-slate-50 border border-slate-100 rounded-lg p-3.5 space-y-2">
-              <div className="text-[11px] uppercase tracking-wider font-semibold text-slate-700">
-                Key Scientific & Regulatory Takeaways
+            {article.keyTakeaways.length > 0 && (
+              <div className="bg-slate-50 border border-slate-100 rounded-lg p-3.5 space-y-2">
+                <div className="text-[11px] uppercase tracking-wider font-semibold text-slate-700">
+                  Key Scientific & Regulatory Takeaways
+                </div>
+                <ul className="text-xs text-slate-600 space-y-1">
+                  {article.keyTakeaways.map((takeaway, i) => (
+                    <li key={i} className="flex items-start gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-cyan-600 mt-0.5 shrink-0" />
+                      <span>{takeaway}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="text-xs text-slate-600 space-y-1">
-                {article.keyTakeaways.map((takeaway, i) => (
-                  <li key={i} className="flex items-start gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-cyan-600 mt-0.5 shrink-0" />
-                    <span>{takeaway}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-[11px] text-slate-400">
               <div>
                 Primary Source: <span className="text-slate-600 font-medium">{article.sourceOutlet}</span>
               </div>
-              <a
-                href={article.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-cyan-700 hover:text-cyan-800 font-medium"
-              >
-                <span>Read Official Press Release</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
+              {article.sourceUrl && (
+                <a
+                  href={article.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-cyan-700 hover:text-cyan-800 font-medium"
+                >
+                  <span>Read Official Press Release</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
             </div>
           </article>
         ))}

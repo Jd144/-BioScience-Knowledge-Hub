@@ -163,9 +163,10 @@ publicRouter.get('/subjects', (req: Request, res: Response) => {
 
 /**
  * GET /api/public/subjects/:slug
- * Returns specific published subject with its units, chapters, and topics
+ * Returns specific published subject with its published units, chapters, and topics
  */
 publicRouter.get('/subjects/:slug', (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   const store = db.getData();
   const sub = (store.subjects || []).find(
     (s) => s.isPublished !== false && (s.slug === req.params.slug || s.id === req.params.slug)
@@ -173,7 +174,137 @@ publicRouter.get('/subjects/:slug', (req: Request, res: Response) => {
   if (!sub) {
     return res.status(404).json({ error: 'Subject not found' });
   }
-  res.json(sub);
+
+  const filteredUnits = (sub.units || []).map((unit: any) => ({
+    ...unit,
+    chapters: (unit.chapters || []).map((ch: any) => ({
+      ...ch,
+      topics: (ch.topics || []).filter((t: any) => t.isPublished !== false),
+    })),
+  }));
+
+  res.json({
+    ...sub,
+    units: filteredUnits,
+  });
+});
+
+/**
+ * GET /api/public/seo
+ * Returns live public SEO, branding, social links, and sitewide announcement banner
+ */
+publicRouter.get('/seo', (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  const seo = db.getData().seoSettings;
+  const social = seo.socialLinks || ({} as any);
+  res.json({
+    websiteTitle: seo.websiteTitle,
+    metaDescription: seo.metaDescription,
+    ogTitle: seo.ogTitle,
+    ogDescription: seo.ogDescription,
+    siteName: seo.siteName || 'BioScience Hub',
+    tagline: seo.tagline || 'Indian Biotechnology Knowledge Ecosystem',
+    officialEmail: seo.officialEmail || '',
+    footerNotice: seo.footerNotice,
+    socialLinks: {
+      ...social,
+      whatsappChannel: social.whatsappChannel || '',
+      linkedinPage: social.linkedinPage || social.linkedin || '',
+    },
+    announcementBanner: seo.announcementBanner || { enabled: false, text: '', linkUrl: '' },
+  });
+});
+
+/**
+ * GET /api/public/ecosystem
+ * Returns curated BioScience Mastery integration URLs and active portal flags
+ */
+publicRouter.get('/ecosystem', (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  const eco = db.getData().ecosystemSettings;
+  const flags = eco.activeFlags || {};
+  res.json({
+    home: eco.home || 'https://biosciencemastery.vercel.app/',
+    examsPortal: eco.examsPortal || 'https://biosciencemastery.vercel.app/',
+    gatB: eco.gatB || eco.gatBCourse || 'https://biosciencemastery.vercel.app/',
+    dbtJrf: eco.dbtJrf || eco.dbtJrfDestination || eco.examsPortal || 'https://biosciencemastery.vercel.app/',
+    gateBt: eco.gateBt || eco.gateBtDestination || eco.examsPortal || 'https://biosciencemastery.vercel.app/',
+    iitJam: eco.iitJam || eco.jamDestination || eco.examsPortal || 'https://biosciencemastery.vercel.app/',
+    cuetPg: eco.cuetPg || eco.cuetDestination || eco.examsPortal || 'https://biosciencemastery.vercel.app/',
+    csirNet: eco.csirNet || eco.netDestination || eco.examsPortal || 'https://biosciencemastery.vercel.app/',
+    activeFlags: {
+      home: flags.home ?? flags.homepageBanner ?? true,
+      examsPortal: flags.examsPortal ?? flags.navbarLink ?? true,
+      gatB: flags.gatB ?? flags.examButtons ?? true,
+      dbtJrf: flags.dbtJrf ?? flags.examButtons ?? true,
+      gateBt: flags.gateBt ?? flags.examButtons ?? true,
+      iitJam: flags.iitJam ?? flags.examButtons ?? true,
+      cuetPg: flags.cuetPg ?? flags.examButtons ?? true,
+      csirNet: flags.csirNet ?? flags.examButtons ?? true,
+    },
+  });
+});
+
+/**
+ * GET /api/public/articles
+ * Returns published/approved CMS knowledge articles, optionally filtered by ?subjectSlug= or ?topicSlug=
+ */
+publicRouter.get('/articles', (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  const { subjectSlug, topicSlug } = req.query;
+  const store = db.getData();
+
+  let list = (store.articles || []).filter((a) => a.status === 'published' || a.status === 'approved');
+  if (typeof subjectSlug === 'string' && subjectSlug.trim()) {
+    const cleanSub = subjectSlug.trim().toLowerCase();
+    list = list.filter((a) => String(a.subjectSlug || '').toLowerCase() === cleanSub);
+  }
+  if (typeof topicSlug === 'string' && topicSlug.trim()) {
+    const cleanTopic = topicSlug.trim().toLowerCase();
+    list = list.filter((a) => String(a.topicSlug || '').toLowerCase() === cleanTopic);
+  }
+
+  const mapped = list.map((a) => ({
+    id: a.id,
+    slug: a.slug,
+    title: a.title,
+    subjectSlug: a.subjectSlug,
+    topicSlug: a.topicSlug,
+    summary: a.summary,
+    content: a.content,
+    sourceUrl: a.sourceUrl,
+    lastVerifiedDate: a.lastVerifiedDate,
+    author: a.author,
+    updatedAt: a.updatedAt,
+  }));
+
+  res.json({
+    total: mapped.length,
+    articles: mapped,
+  });
+});
+
+/**
+ * GET /api/public/news
+ * Returns published biotech news dispatches sorted newest first
+ */
+publicRouter.get('/news', (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  const store = db.getData();
+  const list = (store.newsItems || [])
+    .filter((n) => (n.status ? n.status === 'published' : n.isPublished !== false))
+    .map((n) => ({
+      ...n,
+      sourceName: n.sourceName || n.sourceOutlet || 'BioScience Hub Editorial',
+      content: Array.isArray(n.content) ? n.content.join('\n\n') : String(n.content || n.summary || ''),
+      status: n.status || 'published',
+    }))
+    .sort((a, b) => new Date(b.publishedDate || b.updatedAt || 0).getTime() - new Date(a.publishedDate || a.updatedAt || 0).getTime());
+
+  res.json({
+    total: list.length,
+    news: list,
+  });
 });
 
 /**

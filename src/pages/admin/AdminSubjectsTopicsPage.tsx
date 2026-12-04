@@ -311,24 +311,44 @@ export const AdminSubjectsTopicsPage: React.FC = () => {
     setSaving(true);
     setStatusMessage(null);
 
-    const res = await safeFetchJson(`/api/admin/cms/topics/${activeEditingTopic.slug}`, {
+    const unitsCopy = JSON.parse(JSON.stringify(selectedSubject.units || []));
+    for (const u of unitsCopy) {
+      for (const c of u.chapters || []) {
+        const idx = (c.topics || []).findIndex(
+          (t: TopicItem) => t.slug === activeEditingTopic.slug || t.id === activeEditingTopic.id
+        );
+        if (idx !== -1) {
+          c.topics[idx] = { ...activeEditingTopic };
+          break;
+        }
+      }
+    }
+
+    let res = await safeFetchJson(`/api/admin/cms/topics/${activeEditingTopic.slug}`, {
       method: 'PUT',
       body: JSON.stringify(activeEditingTopic),
     });
 
+    // If the topic was newly added in Tab 2 before saving the parent subject, persist the updated subject first
+    if (!res.ok && res.status === 404) {
+      const subjectSyncRes = await safeFetchJson<{ success?: boolean; subject?: SubjectItem; error?: string }>(
+        `/api/admin/cms/subjects/${selectedSubject.id}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({ ...selectedSubject, units: unitsCopy }),
+        }
+      );
+      if (subjectSyncRes.ok) {
+        res = subjectSyncRes;
+      } else {
+        setStatusMessage({ text: subjectSyncRes.error || 'Failed to save new topic to subject', type: 'error' });
+        setSaving(false);
+        return;
+      }
+    }
+
     if (res.ok) {
       setStatusMessage({ text: `Topic "${activeEditingTopic.title.en}" notes updated successfully!`, type: 'success' });
-      // Update in selectedSubject in memory
-      const unitsCopy = JSON.parse(JSON.stringify(selectedSubject.units));
-      for (const u of unitsCopy) {
-        for (const c of u.chapters) {
-          const idx = (c.topics || []).findIndex((t: TopicItem) => t.slug === activeEditingTopic.slug || t.id === activeEditingTopic.id);
-          if (idx !== -1) {
-            c.topics[idx] = { ...activeEditingTopic };
-            break;
-          }
-        }
-      }
       setSelectedSubject({ ...selectedSubject, units: unitsCopy });
       fetchSubjects();
     } else {
