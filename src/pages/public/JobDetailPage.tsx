@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
+import { safeFetchJson } from '../../utils/safeApi.ts';
 import { BIOTECH_JOBS } from '../../data/jobsData.ts';
+import { resolveOpportunityStatus, isOpportunityVerified } from '../../utils/opportunityStatus.ts';
 import {
   ArrowLeft,
   Building2,
@@ -21,7 +23,21 @@ export const JobDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { language, t } = useLanguage();
 
-  const job = BIOTECH_JOBS.find((j) => j.slug === slug);
+  const [liveJob, setLiveJob] = useState<any | null>(null);
+
+  useEffect(() => {
+    if (!slug) return;
+    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities?type=job')
+      .then((res) => {
+        if (res.ok && res.data && Array.isArray(res.data.opportunities)) {
+          const match = res.data.opportunities.find((j: any) => j.slug === slug);
+          if (match) setLiveJob(match);
+        }
+      })
+      .catch(() => {});
+  }, [slug]);
+
+  const job = liveJob || BIOTECH_JOBS.find((j) => j.slug === slug);
 
   if (!job) {
     return (
@@ -42,7 +58,9 @@ export const JobDetailPage: React.FC = () => {
     );
   }
 
-  const isExpired = job.applicationStatus === 'EXPIRED' || job.archivedStatus;
+  const resolvedStatus = resolveOpportunityStatus(job);
+  const isVerifiedOfficial = isOpportunityVerified(job);
+  const isExpired = resolvedStatus === 'EXPIRED';
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -60,12 +78,21 @@ export const JobDetailPage: React.FC = () => {
         </span>
       </div>
 
-      {/* Expired / Archive Warning Banner */}
+      {/* Expired / Archive / Unverified Warning Banners */}
       {isExpired && (
         <div className="p-4 bg-amber-50/90 border border-amber-200 rounded-xl flex items-start gap-3 text-xs text-amber-900">
           <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
           <div>
             <span className="font-bold">Archived Notice:</span> This application deadline ({job.applicationDeadline}) has passed. This record is preserved for educational reference, qualification benchmarking, and compensation research.
+          </div>
+        </div>
+      )}
+
+      {!isVerifiedOfficial && (
+        <div className="p-4 bg-amber-50/80 border border-amber-200 rounded-xl flex items-start gap-3 text-xs text-amber-900">
+          <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+          <div>
+            <span className="font-bold">Unverified Rolling / Institutional Pool:</span> Verify current vacancy availability directly on the employer or institute recruitment portal before submitting documents.
           </div>
         </div>
       )}
@@ -84,18 +111,25 @@ export const JobDetailPage: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded uppercase tracking-wider ${
-              job.applicationStatus === 'OPEN'
+              resolvedStatus === 'OPEN'
                 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                : job.applicationStatus === 'UPCOMING'
+                : resolvedStatus === 'UPCOMING'
                 ? 'bg-blue-50 text-blue-800 border border-blue-200'
                 : 'bg-slate-100 text-slate-600 border border-slate-200'
             }`}>
-              {job.applicationStatus}
+              {resolvedStatus}
             </span>
-            <span className="text-[11px] text-emerald-700 flex items-center gap-1 font-medium bg-emerald-50/60 px-2 py-0.5 rounded border border-emerald-100">
-              <ShieldCheck className="w-3 h-3" />
-              Verified Call
-            </span>
+            {isVerifiedOfficial ? (
+              <span className="text-[11px] text-emerald-700 flex items-center gap-1 font-medium bg-emerald-50/60 px-2 py-0.5 rounded border border-emerald-100">
+                <ShieldCheck className="w-3 h-3" />
+                Verified Call
+              </span>
+            ) : (
+              <span className="text-[11px] text-amber-800 flex items-center gap-1 font-medium bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                <AlertTriangle className="w-3 h-3 text-amber-600" />
+                Unverified
+              </span>
+            )}
           </div>
         </div>
 

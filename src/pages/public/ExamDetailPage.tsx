@@ -19,7 +19,7 @@ import {
 
 export const ExamDetailPage: React.FC = () => {
   const { code } = useParams<{ code: string }>();
-  const { language } = useLanguage();
+  const { language, t, tr } = useLanguage();
   const { getExamMasteryUrl } = useSiteConfig();
   const [liveExam, setLiveExam] = useState<any | null>(null);
 
@@ -98,10 +98,12 @@ export const ExamDetailPage: React.FC = () => {
   if (!exam) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-16 text-center">
-        <h2 className="text-xl font-bold text-slate-900">Examination Not Found</h2>
-        <p className="text-xs text-slate-500 mt-2">The requested examination portal is not supported or does not exist.</p>
+        <h2 className="text-xl font-bold text-slate-900">{t('Examination Not Found', 'Exam Portal Nahi Mila')}</h2>
+        <p className="text-xs text-slate-500 mt-2">
+          {t('The requested examination portal is not supported or does not exist.', 'Yeh exam portal available nahi hai.')}
+        </p>
         <Link to="/exams" className="mt-4 inline-block text-xs text-cyan-700 underline font-medium">
-          ← Return to Competitive Examinations
+          ← {tr('exams.backToExams')}
         </Link>
       </div>
     );
@@ -112,7 +114,7 @@ export const ExamDetailPage: React.FC = () => {
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-xs text-slate-500">
         <Link to="/exams" className="hover:text-slate-900 flex items-center gap-1">
-          <ArrowLeft className="w-3.5 h-3.5" /> All Examinations
+          <ArrowLeft className="w-3.5 h-3.5" /> {tr('exams.backToExams')}
         </Link>
         <span>/</span>
         <span className="text-slate-900 font-medium">{exam.code}</span>
@@ -134,30 +136,30 @@ export const ExamDetailPage: React.FC = () => {
                   : 'bg-amber-100 text-amber-800 border border-amber-300'
               }`}>
                 {exam.officialNotificationStatus === 'ACTIVE_NOTIFICATION'
-                  ? 'Active Cycle'
+                  ? t('Active Cycle', 'Active Cycle')
                   : exam.officialNotificationStatus === 'BIANNUAL_CYCLE'
-                  ? 'Biannual Cycle'
-                  : '2026 Completed • 2027 Awaited'}
+                  ? t('Biannual Cycle', 'Saal Mein Do Baar (Biannual)')
+                  : t('2026 Completed • 2027 Awaited', '2026 Complete • 2027 Awaited')}
               </span>
             )}
           </div>
           <span className="text-xs font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg flex items-center gap-1.5 font-medium">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Audit Date: {exam.lastVerifiedDate}</span>
+            <span>{t('Audit Date:', 'Verified Date:')} {exam.lastVerifiedDate}</span>
           </span>
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          {exam.fullName.en}
+          {language === 'hinglish' ? exam.fullName.hinglish || exam.fullName.en : exam.fullName.en}
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          Conducted by: <span className="text-slate-700 font-semibold">{exam.conductingBody}</span>
+          {tr('exams.conductingBody')}: <span className="text-slate-700 font-semibold">{exam.conductingBody}</span>
         </p>
 
         {exam.bulletinEdition && (
           <div className="mt-3 flex items-center gap-2 text-xs font-mono text-cyan-800 bg-cyan-50 border border-cyan-200 px-3 py-1.5 rounded-lg w-fit">
             <FileCheck2 className="w-3.5 h-3.5 text-cyan-700 shrink-0" />
-            <span>Bulletin Source: <strong>{exam.bulletinEdition}</strong></span>
+            <span>{t('Bulletin Source:', 'Official Bulletin:')} <strong>{exam.bulletinEdition}</strong></span>
           </div>
         )}
 
@@ -168,7 +170,7 @@ export const ExamDetailPage: React.FC = () => {
         {exam.cmsStatusNote && (
           <div className="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 font-medium leading-relaxed">
             <span className="font-bold uppercase tracking-wider text-[10px] font-mono text-amber-800 block mb-0.5">
-              Official Status & Latest Update Notice
+              {t('Official Status & Latest Update Notice', 'Official Status aur Latest Notice')}
             </span>
             {exam.cmsStatusNote}
           </div>
@@ -180,13 +182,19 @@ export const ExamDetailPage: React.FC = () => {
             <div className="space-y-0.5 max-w-xl">
               <div className="flex items-center gap-1.5 text-cyan-400 text-[11px] font-mono font-bold uppercase tracking-wider">
                 <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-                <span>BioScience Mastery Ecosystem</span>
+                <span>{t('BioScience Mastery Ecosystem', 'BioScience Mastery Ecosystem')}</span>
               </div>
               <h3 className="text-sm sm:text-base font-bold text-white">
-                Targeted {exam.code} Preparation & Practice on BioScience Mastery
+                {t(
+                  `Targeted ${exam.code} Preparation & Practice on BioScience Mastery`,
+                  `BioScience Mastery par ${exam.code} Mock Tests aur Practice Karein`
+                )}
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Pair Knowledge Hub's verified academic syllabus with BioScience Mastery's focused question practice and examination revision framework.
+                {t(
+                  "Pair Knowledge Hub's verified academic syllabus with BioScience Mastery's focused question practice and examination revision framework.",
+                  'Knowledge Hub par verified syllabus padhein aur BioScience Mastery par focused MCQs, PYQs aur revision modules solve karein.'
+                )}
               </p>
             </div>
             <a
@@ -197,7 +205,7 @@ export const ExamDetailPage: React.FC = () => {
               title={`Prepare for ${exam.code} on BioScience Mastery`}
             >
               <GraduationCap className="w-4 h-4" />
-              <span>Launch {exam.code} Preparation →</span>
+              <span>{t(`Launch ${exam.code} Preparation →`, `${exam.code} Practice Kholein →`)}</span>
             </a>
           </div>
         )}
@@ -207,16 +215,20 @@ export const ExamDetailPage: React.FC = () => {
           <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 mb-1">
               <Calendar className="w-4 h-4 text-cyan-700" />
-              <span>Application Window & Status:</span>
+              <span>{t('Application Window & Status:', 'Application Window aur Status:')}</span>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">{exam.applicationWindow || 'Announced via official gazette notifications.'}</p>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              {exam.applicationWindow || t('Announced via official gazette notifications.', 'Official gazette notification ke through jaari hota hai.')}
+            </p>
           </div>
           <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 mb-1">
               <Clock className="w-4 h-4 text-cyan-700" />
-              <span>Verified Examination Schedule:</span>
+              <span>{t('Verified Examination Schedule:', 'Verified Exam Schedule:')}</span>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">{exam.examDate || 'Scheduled per official conducting agency calendar.'}</p>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              {exam.examDate || t('Scheduled per official conducting agency calendar.', 'Conducting agency ke official calendar ke anusaar.')}
+            </p>
           </div>
         </div>
 
@@ -227,7 +239,7 @@ export const ExamDetailPage: React.FC = () => {
             rel="noopener noreferrer"
             className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors inline-flex items-center gap-2 shadow-sm"
           >
-            <span>Visit Official Examination Portal</span>
+            <span>{tr('exams.officialPortal')}</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
@@ -238,7 +250,9 @@ export const ExamDetailPage: React.FC = () => {
         <div className="bg-amber-50 rounded-2xl border border-amber-300 p-6 space-y-3">
           <div className="flex items-center gap-2.5 text-amber-900 font-bold text-xs uppercase tracking-wider font-mono">
             <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
-            <span>Audit Alert: Outdated Patterns & Common Misconceptions to Avoid</span>
+            <span>
+              {t('Audit Alert: Outdated Patterns & Common Misconceptions to Avoid', 'Audit Alert: Purane Patterns aur Galatfahmiyon se Bachein')}
+            </span>
           </div>
           <ul className="space-y-2 text-xs text-amber-900/90 leading-relaxed list-disc list-inside">
             {exam.outdatedOrDiscontinuedNotices.map((notice, nIdx) => (
@@ -256,7 +270,7 @@ export const ExamDetailPage: React.FC = () => {
           <Info className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
           <div className="text-xs text-slate-300 leading-relaxed">
             <span className="font-bold text-white uppercase tracking-wider font-mono text-[11px] block mb-1 text-cyan-300">
-              Zero Speculation Policy:
+              {t('Zero Speculation Policy:', 'Zero Speculation Policy:')}
             </span>
             {exam.speculativeDateDisclaimer}
           </div>
@@ -267,7 +281,7 @@ export const ExamDetailPage: React.FC = () => {
       <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 font-mono">
-            01. Verified Examination Pattern & Marking Scheme
+            01. {tr('exams.patternTitle')}
           </h2>
           <span className="text-xs text-slate-700 font-mono font-semibold bg-slate-100 px-2.5 py-1 rounded">
             {exam.examPattern.durationMinutes} min ({(exam.examPattern.durationMinutes / 60).toFixed(1).replace(/\.0$/, '')} hours) • {exam.examPattern.totalMarks} Marks
@@ -276,11 +290,11 @@ export const ExamDetailPage: React.FC = () => {
 
         <div className="p-3 bg-slate-50 rounded-lg text-xs font-medium text-slate-700 mb-4 border border-slate-200 space-y-1.5">
           <div>
-            <span className="font-semibold text-slate-900">Marking Rule:</span> {exam.examPattern.markingScheme}
+            <span className="font-semibold text-slate-900">{t('Marking Rule:', 'Marking Scheme:')}</span> {exam.examPattern.markingScheme}
           </div>
           {exam.cmsExamPatternNote && (
             <div className="text-slate-600">
-              <span className="font-semibold text-slate-900">Pattern Overview:</span> {exam.cmsExamPatternNote}
+              <span className="font-semibold text-slate-900">{t('Pattern Overview:', 'Pattern Overview:')}</span> {exam.cmsExamPatternNote}
             </div>
           )}
         </div>
@@ -289,10 +303,10 @@ export const ExamDetailPage: React.FC = () => {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                <th className="py-2.5 px-3 font-semibold">Section Name</th>
-                <th className="py-2.5 px-3 font-semibold">Questions</th>
-                <th className="py-2.5 px-3 font-semibold">Total Marks</th>
-                <th className="py-2.5 px-3 font-semibold">Syllabus Scope</th>
+                <th className="py-2.5 px-3 font-semibold">{tr('exams.colSection')}</th>
+                <th className="py-2.5 px-3 font-semibold">{tr('exams.colQuestions')}</th>
+                <th className="py-2.5 px-3 font-semibold">{tr('exams.colMarks')}</th>
+                <th className="py-2.5 px-3 font-semibold">{tr('exams.colScope')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
@@ -312,7 +326,7 @@ export const ExamDetailPage: React.FC = () => {
       {/* Eligibility Criteria */}
       <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 font-mono mb-4">
-          02. Verified Eligibility & Academic Criteria
+          02. {tr('exams.eligibilityTitle')}
         </h2>
         {exam.cmsEligibilitySummary && (
           <p className="text-xs text-slate-700 leading-relaxed mb-4 p-3.5 bg-cyan-50/50 border border-cyan-100 rounded-lg">
@@ -321,7 +335,9 @@ export const ExamDetailPage: React.FC = () => {
         )}
         <div className="space-y-3">
           <div className="p-3.5 bg-slate-50 rounded-lg border border-slate-100">
-            <div className="text-xs font-semibold text-slate-900 mb-1.5">Qualifying Degree Requirements:</div>
+            <div className="text-xs font-semibold text-slate-900 mb-1.5">
+              {t('Qualifying Degree Requirements:', 'Zaroori Degree Requirements:')}
+            </div>
             <ul className="text-xs text-slate-700 space-y-1.5 list-disc list-inside leading-relaxed">
               {exam.eligibility.degree.map((d, i) => (
                 <li key={i}>{d}</li>
@@ -330,11 +346,15 @@ export const ExamDetailPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div className="p-3.5 bg-slate-50 rounded-lg border border-slate-100">
-              <span className="font-semibold text-slate-900 block mb-1">Minimum Qualifying Marks:</span>
+              <span className="font-semibold text-slate-900 block mb-1">
+                {t('Minimum Qualifying Marks:', 'Minimum Marks Requirement:')}
+              </span>
               <p className="text-slate-700 leading-relaxed">{exam.eligibility.minimumMarks}</p>
             </div>
             <div className="p-3.5 bg-slate-50 rounded-lg border border-slate-100">
-              <span className="font-semibold text-slate-900 block mb-1">Age Limit & Statutory Relaxations:</span>
+              <span className="font-semibold text-slate-900 block mb-1">
+                {t('Age Limit & Statutory Relaxations:', 'Age Limit aur Relaxation Rules:')}
+              </span>
               <p className="text-slate-700 leading-relaxed">{exam.eligibility.ageLimit}</p>
             </div>
           </div>
@@ -344,7 +364,7 @@ export const ExamDetailPage: React.FC = () => {
       {/* Core Syllabus Topics */}
       <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 font-mono mb-4">
-          03. Core Syllabus & Subject Mapping
+          03. {tr('exams.syllabusTopicsTitle')}
         </h2>
         {exam.cmsSyllabusSummary && (
           <p className="text-xs text-slate-700 leading-relaxed mb-4 p-3.5 bg-slate-50 border border-slate-200 rounded-lg">
@@ -365,7 +385,7 @@ export const ExamDetailPage: React.FC = () => {
       {exam.officialSourceUrls && exam.officialSourceUrls.length > 0 && (
         <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 font-mono mb-4">
-            04. Official Source Verification Links
+            04. {t('Official Source Verification Links', 'Official Verification Links')}
           </h2>
           <div className="divide-y divide-slate-100">
             {exam.officialSourceUrls.map((src, sIdx) => (
@@ -394,7 +414,7 @@ export const ExamDetailPage: React.FC = () => {
       {/* Preparation Strategy (Bilingual) */}
       <div className="bg-slate-900 text-white p-6 sm:p-8 rounded-2xl border border-slate-800 shadow-sm">
         <h2 className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold mb-3">
-          05. Recommended Strategic Preparation Blueprint
+          05. {tr('exams.strategyTitle')}
         </h2>
         <div className="space-y-3">
           {exam.preparationStrategy[language === 'hinglish' ? 'hinglish' : 'en'].map((strat, idx) => (
@@ -412,10 +432,13 @@ export const ExamDetailPage: React.FC = () => {
           <div className="mt-6 pt-5 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-0.5">
               <span className="text-xs font-bold text-white block">
-                Ready to test your knowledge for {exam.code}?
+                {t(`Ready to test your knowledge for ${exam.code}?`, `Kya aap ${exam.code} practice ke liye taiyaar hain?`)}
               </span>
               <span className="text-[11px] text-slate-400">
-                Access the dedicated examination preparation modules on BioScience Mastery.
+                {t(
+                  'Access the dedicated examination preparation modules on BioScience Mastery.',
+                  'BioScience Mastery par dedicated mock exams aur question sets access karein.'
+                )}
               </span>
             </div>
             <a
@@ -425,7 +448,7 @@ export const ExamDetailPage: React.FC = () => {
               className="px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-colors shrink-0 shadow-xs"
             >
               <GraduationCap className="w-4 h-4" />
-              <span>Practice {exam.code} on BioScience Mastery →</span>
+              <span>{t(`Practice ${exam.code} on BioScience Mastery →`, `BioScience Mastery par ${exam.code} Practice Karein →`)}</span>
             </a>
           </div>
         )}

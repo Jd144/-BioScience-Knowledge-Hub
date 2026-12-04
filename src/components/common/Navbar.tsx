@@ -7,7 +7,6 @@ import {
   Search,
   Menu,
   X,
-  ChevronDown,
   Sparkles,
   Zap,
   Briefcase,
@@ -34,7 +33,7 @@ import { useSiteConfig } from '../../context/SiteConfigContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
 
 export const Navbar: React.FC = () => {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, tr, t } = useLanguage();
   const { user, logout } = useAuth();
   const { effectiveTheme, toggleTheme, openSettings } = useTheme();
   const { seo, ecosystem } = useSiteConfig();
@@ -42,6 +41,8 @@ export const Navbar: React.FC = () => {
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [weeklyIssueBadge, setWeeklyIssueBadge] = useState<number | null>(null);
+  const [assistantAvailable, setAssistantAvailable] = useState<boolean>(false);
 
   // Global search shortcut listener (Cmd+K / Ctrl+K)
   React.useEffect(() => {
@@ -54,13 +55,6 @@ export const Navbar: React.FC = () => {
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
-
-  const isActive = (path: string) => {
-    if (path === '/') return location.pathname === '/';
-    return location.pathname.startsWith(path);
-  };
-
-  const [weeklyIssueBadge, setWeeklyIssueBadge] = useState<number | null>(null);
 
   React.useEffect(() => {
     let active = true;
@@ -79,36 +73,43 @@ export const Navbar: React.FC = () => {
     };
   }, [location.pathname]);
 
+  React.useEffect(() => {
+    let active = true;
+    safeFetchJson<{ enabled?: boolean; status?: { chatAvailable?: boolean } }>(
+      '/api/assistant/config',
+      { cache: 'no-store' }
+    )
+      .then((res) => {
+        if (!active) return;
+        const ready = Boolean(res.ok && res.data?.enabled && res.data?.status?.chatAvailable);
+        setAssistantAvailable(ready);
+      })
+      .catch(() => {
+        if (active) setAssistantAvailable(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const isActive = (path: string) => {
+    if (path === '/') return location.pathname === '/';
+    return location.pathname.startsWith(path);
+  };
+
+  const isJobsGrantsActive = () =>
+    isActive('/jobs') ||
+    isActive('/internships') ||
+    isActive('/scholarships') ||
+    isActive('/admissions') ||
+    isActive('/research-proposals');
+
   const whatsappUrl = seo.socialLinks?.whatsappChannel || 'https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j';
   const linkedinUrl = seo.socialLinks?.linkedinPage || 'https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/';
   const masteryPortalUrl = ecosystem.examsPortal || 'https://biosciencemastery.vercel.app/';
   const masteryEnabled = ecosystem.activeFlags?.examsPortal !== false;
   const siteBrandName = seo.siteName || 'BioScience Hub';
   const announcement = seo.announcementBanner;
-
-  const quickRibbonItems = [
-    ...(masteryEnabled
-      ? [{ label: '🎓 Exam Preparation (Mastery)', path: masteryPortalUrl, isExternal: true, highlight: true }]
-      : []),
-    { label: 'All Sections', path: '/sections', highlight: false },
-    { label: weeklyIssueBadge ? `Weekly Edition · #${weeklyIssueBadge}` : 'Weekly Edition', path: '/weekly-edition', highlight: false },
-    { label: '⚡ Live Alerts', path: '/exams', highlight: false },
-    { label: 'Govt Jobs', path: '/jobs' },
-    { label: 'Summer Internships', path: '/internships' },
-    { label: 'Scholarships', path: '/scholarships' },
-    { label: 'Admissions', path: '/admissions' },
-    { label: 'Research Grants', path: '/research-proposals' },
-    { label: 'Conferences & Events', path: '/events' },
-    { label: 'Workshops', path: '/workshops' },
-    { label: 'Career Roadmaps', path: '/career-guidance' },
-    { label: 'Lab Instruments', path: '/lab-zone/instruments' },
-    { label: 'Scientific Calculators', path: '/lab-zone/calculators' },
-    { label: 'Free Downloads', path: '/resources' },
-    { label: 'Research Clubs', path: '/research-clubs' },
-    { label: 'Newsletter', path: '/newsletter' },
-    { label: 'About Us', path: '/about' },
-    { label: 'Contact', path: '/contact' },
-  ];
 
   return (
     <>
@@ -119,7 +120,7 @@ export const Navbar: React.FC = () => {
             {announcement.linkUrl && (
               announcement.linkUrl.startsWith('/') ? (
                 <Link to={announcement.linkUrl} className="underline font-bold text-cyan-200 hover:text-white">
-                  View Details →
+                  {t('View Details →', 'Details Dekhein →')}
                 </Link>
               ) : (
                 <a
@@ -128,123 +129,104 @@ export const Navbar: React.FC = () => {
                   rel="noopener noreferrer"
                   className="underline font-bold text-cyan-200 hover:text-white"
                 >
-                  View Details →
+                  {t('View Details →', 'Details Dekhein →')}
                 </a>
               )
             )}
           </div>
         </div>
       )}
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border-b border-slate-200 dark:border-slate-800">
-        {/* Primary Header Row */}
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8 min-w-0">
-          {/* Zone 1: Brand Wordmark (Single Text Element) */}
+
+      <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border-b border-slate-200 dark:border-slate-800">
+        <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+          {/* Zone 1: Brand Wordmark */}
           <Link
             to="/"
-            className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 flex items-center gap-2"
+            className="font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 flex items-center gap-2 min-w-0"
           >
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-900 dark:bg-cyan-950 flex items-center justify-center text-cyan-400 font-mono text-xs sm:text-sm font-bold shadow-xs border border-cyan-800/40">
+            <div className="w-8 h-8 rounded-lg bg-slate-900 dark:bg-cyan-950 flex items-center justify-center text-cyan-400 font-mono text-sm font-bold shadow-xs border border-cyan-800/40 shrink-0">
               {siteBrandName.charAt(0).toUpperCase() || 'B'}
             </div>
-            <div className="flex flex-col">
-              <span className="leading-tight font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">{siteBrandName}</span>
-              <span className="text-[9px] sm:text-[10px] font-semibold text-cyan-700 dark:text-cyan-400 tracking-wider uppercase leading-none hidden xs:inline">Educational Platform</span>
+            <div className="flex flex-col min-w-0">
+              <span className="leading-tight font-extrabold text-slate-900 dark:text-white text-sm sm:text-base truncate">
+                {siteBrandName}
+              </span>
+              <span className="text-[9px] font-semibold text-cyan-700 dark:text-cyan-400 tracking-wider uppercase leading-none hidden sm:inline">
+                {t('Educational Platform', 'Biotech Study Hub')}
+              </span>
             </div>
           </Link>
 
-          {/* Zone 2: 6 Core Single-Line Navigation Pillars */}
-          <nav className="hidden lg:flex items-center gap-6 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
+          {/* Zone 2: Clean Single-Row Core Navigation Links */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium text-slate-600 dark:text-slate-300 min-w-0"
+          >
             <Link
               to="/subjects"
-              className={`hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 ${
-                isActive('/subjects') ? 'text-slate-900 dark:text-white font-bold border-b-2 border-cyan-600 pb-0.5' : ''
+              className={`hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 py-1 ${
+                isActive('/subjects')
+                  ? 'text-slate-900 dark:text-white font-bold border-b-2 border-cyan-600'
+                  : ''
               }`}
             >
-              Learn
-            </Link>
-            <Link
-              to="/jobs"
-              className={`hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 ${
-                isActive('/jobs') ? 'text-slate-900 dark:text-white font-bold border-b-2 border-cyan-600 pb-0.5' : ''
-              }`}
-            >
-              Jobs
-            </Link>
-            <Link
-              to="/internships"
-              className={`hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 ${
-                isActive('/internships') ? 'text-slate-900 dark:text-white font-bold border-b-2 border-cyan-600 pb-0.5' : ''
-              }`}
-            >
-              Internships
+              {tr('nav.learn')}
             </Link>
             <Link
               to="/exams"
-              className={`hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 ${
-                isActive('/exams') ? 'text-slate-900 dark:text-white font-bold border-b-2 border-cyan-600 pb-0.5' : ''
+              className={`hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 py-1 ${
+                isActive('/exams')
+                  ? 'text-slate-900 dark:text-white font-bold border-b-2 border-cyan-600'
+                  : ''
               }`}
             >
-              Exam Alerts
+              {tr('nav.exams')}
             </Link>
-            {masteryEnabled && (
-              <a
-                href={masteryPortalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-cyan-950 dark:hover:text-cyan-200 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 text-cyan-800 dark:text-cyan-300 font-bold bg-cyan-50 dark:bg-cyan-950/40 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 px-2.5 py-1 rounded-lg border border-cyan-200/80 dark:border-cyan-800 shadow-2xs"
-                title="Indian National Exam Preparation on BioScience Mastery"
-              >
-                <GraduationCap className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />
-                <span>Exam Preparation</span>
-              </a>
-            )}
+            <Link
+              to="/jobs"
+              className={`hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 py-1 ${
+                isJobsGrantsActive()
+                  ? 'text-slate-900 dark:text-white font-bold border-b-2 border-cyan-600'
+                  : ''
+              }`}
+            >
+              {tr('nav.jobsGrants')}
+            </Link>
             <Link
               to="/lab-zone"
-              className={`hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 ${
-                isActive('/lab-zone') ? 'text-slate-900 dark:text-white font-bold border-b-2 border-cyan-600 pb-0.5' : ''
+              className={`hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 py-1 ${
+                isActive('/lab-zone')
+                  ? 'text-slate-900 dark:text-white font-bold border-b-2 border-cyan-600'
+                  : ''
               }`}
             >
-              Lab Zone
-            </Link>
-            <Link
-              to="/news"
-              className={`hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 ${
-                isActive('/news') ? 'text-slate-900 dark:text-white font-bold border-b-2 border-cyan-600 pb-0.5' : ''
-              }`}
-            >
-              Biotech News
-            </Link>
-            <Link
-              to="/weekly-edition"
-              className={`hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 ${
-                isActive('/weekly-edition') ? 'text-slate-900 dark:text-white font-bold border-b-2 border-cyan-600 pb-0.5' : ''
-              }`}
-            >
-              Weekly Edition
+              {tr('nav.labZone')}
             </Link>
           </nav>
 
-          {/* Zone 3: Clean Search, Bilingual Language Controls & Settings */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            {/* Global Search Button */}
+          {/* Zone 3: Responsive Utility & Account Controls (Zero Right-Edge Clipping) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
+            {/* Search Button */}
             <button
+              type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search knowledge hub"
-              className="p-2 sm:px-3 sm:py-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-2 text-xs border border-slate-200 dark:border-slate-700"
+              className="p-2 sm:px-2.5 sm:py-1.5 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1.5 text-xs border border-slate-200 dark:border-slate-700 shrink-0"
               title="Search database (Ctrl+K)"
             >
-              <Search className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden xl:inline-block px-1 py-0.2 text-[10px] font-mono text-slate-400 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+              <Search className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden xl:inline">{tr('nav.search')}</span>
+              <kbd className="hidden md:inline-block px-1 py-0.2 text-[10px] font-mono text-slate-400 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
                 ⌘K
               </kbd>
             </button>
 
-            {/* Language Switcher Button (hidden on mobile, visible on md+) */}
-            <div className="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700">
+            {/* EN / HI-EN Toggle */}
+            <div className="hidden sm:flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 shrink-0">
               <button
+                type="button"
                 onClick={() => setLanguage('en')}
-                className={`px-2.5 py-1 rounded-md transition-colors ${
+                className={`px-2 py-1 rounded-md transition-colors whitespace-nowrap ${
                   language === 'en'
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -254,45 +236,49 @@ export const Navbar: React.FC = () => {
                 EN
               </button>
               <button
+                type="button"
                 onClick={() => setLanguage('hinglish')}
-                className={`px-2.5 py-1 rounded-md transition-colors ${
+                className={`px-2 py-1 rounded-md transition-colors whitespace-nowrap ${
                   language === 'hinglish'
                     ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
-                title="Roman Hinglish"
+                title="Hinglish"
               >
                 HI-EN
               </button>
             </div>
 
-            {/* Official WhatsApp Channel Link */}
+            {/* Official WhatsApp Channel Link (Never Clipped on Desktop) */}
             {whatsappUrl && (
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 rounded-lg border border-emerald-200/80 dark:border-emerald-800 transition-colors"
+                className="hidden lg:inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 rounded-lg border border-emerald-200/80 dark:border-emerald-800 transition-colors whitespace-nowrap shrink-0"
                 title="Follow BioScience Mastery ™ on WhatsApp"
               >
-                <span>WhatsApp</span>
+                <span>{tr('nav.whatsapp')}</span>
               </a>
             )}
 
-            {/* User Login / Member Portal */}
+            {/* Sign In / Student Dashboard */}
             {user ? (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 shrink-0">
                 <Link
                   to="/dashboard"
-                  className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 text-xs font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors whitespace-nowrap"
                   title="My Student Dashboard"
                 >
-                  <div className="w-5 h-5 rounded-full bg-slate-900 dark:bg-slate-700 text-cyan-400 font-mono text-[10px] flex items-center justify-center font-bold">
+                  <div className="w-5 h-5 rounded-full bg-slate-900 dark:bg-slate-700 text-cyan-400 font-mono text-[10px] flex items-center justify-center font-bold shrink-0">
                     {user.fullName ? user.fullName.charAt(0).toUpperCase() : 'S'}
                   </div>
-                  <span className="hidden md:inline font-mono text-xs">{user.fullName?.split(' ')[0] || 'Scholar'}</span>
+                  <span className="hidden md:inline font-mono text-xs">
+                    {user.fullName?.split(' ')[0] || 'Scholar'}
+                  </span>
                 </Link>
                 <button
+                  type="button"
                   onClick={() => logout()}
                   title="Sign Out"
                   className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
@@ -304,19 +290,19 @@ export const Navbar: React.FC = () => {
             ) : (
               <Link
                 to="/login"
-                className="flex items-center gap-1 px-2 sm:px-3 py-1.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg transition-colors shadow-2xs border border-slate-800 dark:border-slate-700"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg transition-colors shadow-2xs border border-slate-800 dark:border-slate-700 whitespace-nowrap shrink-0"
                 title="Sign In to Student Hub"
               >
-                <LogIn className="w-3.5 h-3.5 text-cyan-400" />
-                <span className="hidden sm:inline">Log In</span>
+                <LogIn className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                <span className="hidden sm:inline">{tr('nav.signIn')}</span>
               </Link>
             )}
 
-            {/* Direct Manual Light / Dark Theme Toggle */}
+            {/* Compact Theme Toggle */}
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors shadow-2xs cursor-pointer"
+              className="p-2 text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors shadow-2xs cursor-pointer shrink-0"
               title={effectiveTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               aria-label={effectiveTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               aria-pressed={effectiveTheme === 'dark'}
@@ -326,26 +312,24 @@ export const Navbar: React.FC = () => {
               ) : (
                 <Moon className="w-3.5 h-3.5 text-slate-700" />
               )}
-              <span className="hidden md:inline">
-                {effectiveTheme === 'dark' ? 'Light' : 'Dark'}
-              </span>
             </button>
 
-            {/* Prominent Settings Button with Gear Icon (Always visible) */}
+            {/* Compact Website Settings */}
             <button
+              type="button"
               onClick={openSettings}
-              className="flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors shadow-2xs"
+              className="hidden sm:inline-flex p-2 text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors shadow-2xs shrink-0"
               title="Website Settings & Appearance"
               aria-label="Open website settings"
             >
               <Settings className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-              <span className="hidden sm:inline">Settings</span>
             </button>
 
             {/* Mobile Hamburger Menu Toggle */}
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg"
+              className="lg:hidden p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg shrink-0"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -353,47 +337,9 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
 
-        {/* Secondary Category Quick Ribbon (Horizontal Scroll Strip across all 19 sections) */}
-        <div className="border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 overflow-x-auto scrollbar-none py-2 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto flex items-center gap-2 text-[11px] font-medium text-slate-600 dark:text-slate-300">
-            {quickRibbonItems.map((item, idx) =>
-              item.isExternal ? (
-                <a
-                  key={idx}
-                  href={item.path}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`px-2.5 py-1 rounded-md whitespace-nowrap transition-colors shrink-0 flex items-center gap-1 ${
-                    item.highlight
-                      ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 font-bold hover:bg-amber-200 dark:hover:bg-amber-900 border border-amber-300/80 dark:border-amber-800 shadow-2xs'
-                      : 'hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {item.label}
-                </a>
-              ) : (
-                <Link
-                  key={idx}
-                  to={item.path}
-                  className={`px-2.5 py-1 rounded-md whitespace-nowrap transition-colors shrink-0 ${
-                    item.highlight
-                      ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 font-bold hover:bg-amber-200 dark:hover:bg-amber-900'
-                      : isActive(item.path)
-                      ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-semibold'
-                      : 'hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              )
-            )}
-          </div>
-        </div>
-
-        {/* Mobile Navigation Dropdown */}
+        {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden px-4 pt-3 pb-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2 max-h-[80vh] overflow-y-auto">
-            {/* Prominent Cross-Platform Mastery CTA in Mobile Menu */}
+          <div className="lg:hidden px-4 pt-3 pb-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2 max-h-[82vh] overflow-y-auto">
             {masteryEnabled && (
               <a
                 href={masteryPortalUrl}
@@ -404,10 +350,12 @@ export const Navbar: React.FC = () => {
               >
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-lg bg-cyan-400 text-slate-950 flex items-center justify-center font-bold text-xs">
-                    🎓
+                    <GraduationCap className="w-4 h-4 text-slate-950" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold block leading-tight">Exam Preparation (Mastery)</span>
+                    <span className="text-xs font-bold block leading-tight">
+                      {t('Exam Preparation (Mastery)', 'Exam Practice (Mastery)')}
+                    </span>
                     <span className="text-[10px] text-cyan-300">GAT-B, CSIR-NET & GATE Practice</span>
                   </div>
                 </div>
@@ -415,28 +363,30 @@ export const Navbar: React.FC = () => {
               </a>
             )}
 
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                window.dispatchEvent(new CustomEvent('bsm-open-assistant'));
-              }}
-              className="w-full flex items-center justify-between p-3 rounded-xl bg-teal-950/90 hover:bg-teal-900 text-white border border-teal-500/40 shadow-sm mb-3 touch-manipulation"
-            >
-              <div className="flex items-center gap-2.5 text-left">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center shrink-0">
-                  <Sparkles className="w-4 h-4" />
+            {assistantAvailable && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  window.dispatchEvent(new CustomEvent('bsm-open-assistant'));
+                }}
+                className="w-full flex items-center justify-between p-3 rounded-xl bg-teal-950/90 hover:bg-teal-900 text-white border border-teal-500/40 shadow-sm mb-3 touch-manipulation"
+              >
+                <div className="flex items-center gap-2.5 text-left">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold block leading-tight">AI Virtual Assistant</span>
+                    <span className="text-[10px] text-teal-300">Live Chat & Voice · Hindi / Hinglish / EN</span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-xs font-bold block leading-tight">AI Virtual Assistant</span>
-                  <span className="text-[10px] text-teal-300">Live Chat & Voice · Hindi / Hinglish / EN</span>
-                </div>
-              </div>
-              <span className="text-[11px] font-bold text-teal-300">Ask AI →</span>
-            </button>
+                <span className="text-[11px] font-bold text-teal-300">Ask AI →</span>
+              </button>
+            )}
 
             <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400 px-3 pt-1">
-              Primary Knowledge Hub
+              {t('Primary Knowledge Hub', 'Mukhya Study Hub')}
             </div>
             <Link
               to="/subjects"
@@ -444,23 +394,7 @@ export const Navbar: React.FC = () => {
               className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <BookOpen className="w-4 h-4 text-cyan-600" />
-              <span>Learn (11 Core Subjects)</span>
-            </Link>
-            <Link
-              to="/jobs"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
-            >
-              <Briefcase className="w-4 h-4 text-blue-600" />
-              <span>Biotech Jobs & JRF Openings</span>
-            </Link>
-            <Link
-              to="/internships"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
-            >
-              <GraduationCap className="w-4 h-4 text-indigo-600" />
-              <span>Summer Internships & Fellowships</span>
+              <span>{t('Learn (11 Core Subjects)', 'Learn (11 Core Subjects)')}</span>
             </Link>
             <Link
               to="/exams"
@@ -468,7 +402,23 @@ export const Navbar: React.FC = () => {
               className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <Zap className="w-4 h-4 text-amber-600" />
-              <span>Exam Alerts (GAT-B, GATE, CSIR-NET)</span>
+              <span>{t('Exams (GAT-B, GATE, CSIR-NET)', 'Exams (GAT-B, GATE, CSIR-NET)')}</span>
+            </Link>
+            <Link
+              to="/jobs"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
+            >
+              <Briefcase className="w-4 h-4 text-blue-600" />
+              <span>{t('Jobs & JRF Openings', 'Jobs aur JRF Vacancies')}</span>
+            </Link>
+            <Link
+              to="/internships"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
+            >
+              <GraduationCap className="w-4 h-4 text-indigo-600" />
+              <span>{t('Internships & Fellowships', 'Internships aur Fellowships')}</span>
             </Link>
             <Link
               to="/lab-zone"
@@ -476,7 +426,7 @@ export const Navbar: React.FC = () => {
               className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <FlaskConical className="w-4 h-4 text-purple-600" />
-              <span>Lab Zone (18 Instruments & 9 Calculators)</span>
+              <span>{t('Lab Zone (18 Instruments & 9 Calculators)', 'Lab Zone (Instruments & Calculators)')}</span>
             </Link>
             <Link
               to="/news"
@@ -484,11 +434,11 @@ export const Navbar: React.FC = () => {
               className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
             >
               <Newspaper className="w-4 h-4 text-rose-600" />
-              <span>Biotechnology News & Dispatches</span>
+              <span>{t('Biotechnology News & Dispatches', 'Biotechnology News')}</span>
             </Link>
 
             <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400 px-3 pt-3">
-              Opportunities & Research
+              {t('Opportunities & Research', 'Scholarships aur Research')}
             </div>
             <Link
               to="/scholarships"
@@ -577,7 +527,7 @@ export const Navbar: React.FC = () => {
             </Link>
 
             <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400 px-3 pt-3">
-              Platform Sections &amp; Editorial Info
+              {t('Platform Sections & Editorial Info', 'Platform Sections aur Jankari')}
             </div>
             <Link
               to="/sections"
@@ -604,10 +554,9 @@ export const Navbar: React.FC = () => {
               <span>Contact Editorial Desk</span>
             </Link>
 
-            {/* Official Community Channels */}
             {(whatsappUrl || linkedinUrl) && (
               <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400 px-3 pt-3">
-                Official Channels & Community
+                Official Channels &amp; Community
               </div>
             )}
             {whatsappUrl && (
@@ -639,6 +588,7 @@ export const Navbar: React.FC = () => {
             <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
               <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700">
                 <button
+                  type="button"
                   onClick={() => setLanguage('en')}
                   className={`px-3 py-1 rounded-md transition-colors ${
                     language === 'en'
@@ -646,9 +596,10 @@ export const Navbar: React.FC = () => {
                       : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
-                  English
+                  EN
                 </button>
                 <button
+                  type="button"
                   onClick={() => setLanguage('hinglish')}
                   className={`px-3 py-1 rounded-md transition-colors ${
                     language === 'hinglish'
@@ -656,7 +607,7 @@ export const Navbar: React.FC = () => {
                       : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
-                  Hinglish
+                  HI-EN
                 </button>
               </div>
 
@@ -675,6 +626,7 @@ export const Navbar: React.FC = () => {
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     openSettings();
@@ -682,7 +634,7 @@ export const Navbar: React.FC = () => {
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-700"
                 >
                   <Settings className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                  <span>Settings</span>
+                  <span>{tr('nav.settings')}</span>
                 </button>
               </div>
             </div>
@@ -700,6 +652,7 @@ export const Navbar: React.FC = () => {
                     <span>My Student Dashboard ({user.fullName?.split(' ')[0] || 'Scholar'})</span>
                   </Link>
                   <button
+                    type="button"
                     onClick={() => {
                       logout();
                       setMobileMenuOpen(false);
@@ -717,7 +670,7 @@ export const Navbar: React.FC = () => {
                   className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 dark:bg-cyan-600 dark:hover:bg-cyan-500 rounded-lg shadow-sm"
                 >
                   <LogIn className="w-4 h-4 text-cyan-400 dark:text-white" />
-                  <span>Log In to Student Hub</span>
+                  <span>{t('Sign In to Student Hub', 'Student Hub me Sign In Karein')}</span>
                 </Link>
               )}
             </div>
@@ -725,7 +678,6 @@ export const Navbar: React.FC = () => {
         )}
       </header>
 
-      {/* Global Search Modal */}
       <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
     </>
   );

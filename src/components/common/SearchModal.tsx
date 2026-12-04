@@ -190,8 +190,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-slate-950/70 backdrop-blur-xs">
-      <div className="bg-white dark:bg-slate-900 rounded-xl max-w-2xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-slate-950/70 backdrop-blur-xs"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white dark:bg-slate-900 rounded-xl max-w-2xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+      >
         {/* Search input bar */}
         <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
           <Search className="w-5 h-5 text-slate-400 shrink-0" />
@@ -208,6 +214,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
           />
           {query && (
             <button
+              type="button"
               onClick={() => setQuery('')}
               className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               aria-label="Clear search"
@@ -215,22 +222,27 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
               <X className="w-4 h-4" />
             </button>
           )}
-          <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close search modal"
+            className="inline-flex items-center px-2 py-0.5 text-[10px] font-mono text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded border border-slate-200 dark:border-slate-700 cursor-pointer transition-colors"
+          >
             ESC
-          </kbd>
+          </button>
         </div>
 
         {/* Filter buttons */}
         <div className="px-4 py-2 bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto text-xs scrollbar-none">
           {[
-            { id: 'all', label: 'All Results' },
-            { id: 'subject', label: 'Subjects' },
-            { id: 'job', label: 'Jobs' },
-            { id: 'internship', label: 'Internships' },
-            { id: 'exam', label: 'Exams' },
-            { id: 'news', label: 'News' },
-            { id: 'proposal', label: 'Grants' },
-            { id: 'calculator', label: 'Calculators' }
+            { id: 'all', label: t('All Results', 'Sabhi Results') },
+            { id: 'subject', label: t('Subjects', 'Subjects') },
+            { id: 'job', label: t('Jobs', 'Jobs') },
+            { id: 'internship', label: t('Internships', 'Internships') },
+            { id: 'exam', label: t('Exams', 'Exams') },
+            { id: 'news', label: t('News', 'News') },
+            { id: 'proposal', label: t('Grants', 'Grants') },
+            { id: 'calculator', label: t('Calculators', 'Calculators') }
           ].map((cat) => (
             <button
               key={cat.id}
@@ -245,7 +257,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
             </button>
           ))}
           <span className="text-slate-400 ml-auto hidden sm:inline text-[11px] shrink-0 pl-2">
-            {filtered.length} found
+            {filtered.length} {t('found', 'mile')}
           </span>
         </div>
 

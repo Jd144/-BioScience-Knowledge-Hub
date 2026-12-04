@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
 import { INTERNSHIP_OPPORTUNITIES } from '../../data/internshipsData.ts';
+import { resolveOpportunityStatus, isOpportunityVerified } from '../../utils/opportunityStatus.ts';
 import {
   GraduationCap,
   Search,
@@ -40,6 +41,7 @@ export const InternshipsPage: React.FC = () => {
             duration: '2 - 3 Months',
             stipendAmount: opp.salaryOrStipend,
             eligibility: opp.eligibility,
+            applicationDeadline: opp.applicationDeadline,
             deadline: opp.applicationDeadline,
             officialLink: opp.officialNotificationUrl,
             applicationOpeningDate: opp.applicationOpeningDate,
@@ -64,7 +66,11 @@ export const InternshipsPage: React.FC = () => {
     INTERNSHIP_OPPORTUNITIES.forEach((item) => {
       if (!map.has(item.id)) map.set(item.id, item);
     });
-    return Array.from(map.values());
+    return Array.from(map.values()).map((item) => ({
+      ...item,
+      resolvedStatus: resolveOpportunityStatus(item),
+      isVerifiedOfficial: isOpportunityVerified(item),
+    }));
   }, [liveDbInternships]);
 
   const types = ['All', 'Government National', 'IIT/IISc/IISER', 'University Research', 'Biotech Industry'];
@@ -75,10 +81,10 @@ export const InternshipsPage: React.FC = () => {
       statusFilter === 'ALL'
         ? true
         : statusFilter === 'OPEN'
-        ? item.applicationStatus === 'OPEN'
+        ? item.resolvedStatus === 'OPEN'
         : statusFilter === 'UNVERIFIED'
-        ? item.applicationStatus === 'UNVERIFIED'
-        : item.applicationStatus === 'EXPIRED' || item.archivedStatus;
+        ? item.resolvedStatus === 'UNVERIFIED' || !item.isVerifiedOfficial
+        : item.resolvedStatus === 'EXPIRED';
 
     const q = searchQuery.toLowerCase();
     const matchesSearch =
@@ -90,9 +96,9 @@ export const InternshipsPage: React.FC = () => {
     return matchesType && matchesStatus && matchesSearch;
   });
 
-  const activeCount = combinedInternships.filter((i) => i.applicationStatus === 'OPEN').length;
-  const expiredCount = combinedInternships.filter((i) => i.applicationStatus === 'EXPIRED' || i.archivedStatus).length;
-  const unverifiedCount = combinedInternships.filter((i) => i.applicationStatus === 'UNVERIFIED').length;
+  const activeCount = combinedInternships.filter((i) => i.resolvedStatus === 'OPEN').length;
+  const expiredCount = combinedInternships.filter((i) => i.resolvedStatus === 'EXPIRED').length;
+  const unverifiedCount = combinedInternships.filter((i) => i.resolvedStatus === 'UNVERIFIED' || !i.isVerifiedOfficial).length;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -153,7 +159,7 @@ export const InternshipsPage: React.FC = () => {
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            All Programs ({INTERNSHIP_OPPORTUNITIES.length})
+            All Programs ({combinedInternships.length})
           </button>
           <button
             onClick={() => setStatusFilter('OPEN')}
@@ -205,8 +211,8 @@ export const InternshipsPage: React.FC = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {filteredInternships.map((intern) => {
-              const isExpired = intern.applicationStatus === 'EXPIRED' || intern.archivedStatus;
-              const isUnverified = intern.applicationStatus === 'UNVERIFIED';
+              const isExpired = intern.resolvedStatus === 'EXPIRED';
+              const isUnverified = intern.resolvedStatus === 'UNVERIFIED' || !intern.isVerifiedOfficial;
 
               return (
                 <div
@@ -216,25 +222,30 @@ export const InternshipsPage: React.FC = () => {
                   }`}
                 >
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-semibold text-cyan-800 bg-cyan-50 px-2 py-0.5 rounded">
                         {intern.internshipType}
                       </span>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap justify-end">
                         <span className={`text-[11px] font-bold px-2 py-0.5 rounded uppercase ${
-                          intern.applicationStatus === 'OPEN'
+                          intern.resolvedStatus === 'OPEN'
                             ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                            : intern.applicationStatus === 'UNVERIFIED'
+                            : intern.resolvedStatus === 'UNVERIFIED'
                             ? 'bg-amber-50 text-amber-800 border border-amber-200'
                             : 'bg-slate-100 text-slate-600 border border-slate-200'
                         }`}>
-                          {intern.applicationStatus}
+                          {intern.resolvedStatus}
                         </span>
 
-                        {intern.verificationStatus === 'VERIFIED_OFFICIAL' && (
+                        {intern.isVerifiedOfficial ? (
                           <span className="flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
                             <ShieldCheck className="w-3 h-3" />
                             Verified
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-1 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-medium">
+                            <AlertTriangle className="w-3 h-3 text-amber-600" />
+                            Unverified
                           </span>
                         )}
                         {intern.isAiResearched && (

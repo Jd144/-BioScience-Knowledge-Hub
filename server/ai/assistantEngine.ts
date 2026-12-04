@@ -146,11 +146,25 @@ export class AssistantEngine {
       ps[activeAdminProvider]?.model ||
       (activeAdminProvider === 'gemini' ? 'gemini-3.1-flash-lite' : 'openrouter/free');
 
+    const ollamaConfiguredUrl = Boolean(
+      (process.env.OLLAMA_BASE_URL && process.env.OLLAMA_BASE_URL.trim().length > 0) ||
+      (aiCfg.ollamaBaseUrl &&
+        aiCfg.ollamaBaseUrl.trim().length > 0 &&
+        aiCfg.ollamaBaseUrl.trim() !== 'http://localhost:11434')
+    );
+    const ollamaOperational =
+      (ps.ollama_gemma?.enabled !== false && ps.ollama_gemma?.isOperational === true) ||
+      (ps.ollama_qwen?.enabled !== false && ps.ollama_qwen?.isOperational === true);
+    const ollamaReady =
+      ollamaOperational ||
+      (ollamaConfiguredUrl &&
+        (ps.ollama_gemma?.enabled !== false || ps.ollama_qwen?.enabled !== false));
+
     const chatAvailable =
       (geminiConfigured && geminiEnabled) ||
       (groqConfigured && groqEnabled) ||
       (openrouterConfigured && openrouterEnabled) ||
-      eligible.length > 0;
+      ollamaReady;
 
     return {
       chatAvailable,

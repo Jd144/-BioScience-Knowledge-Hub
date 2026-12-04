@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
 import { BIOTECH_JOBS } from '../../data/jobsData.ts';
+import { resolveOpportunityStatus, isOpportunityVerified } from '../../utils/opportunityStatus.ts';
 import {
   Briefcase,
   Search,
@@ -49,7 +50,15 @@ export const JobsPage: React.FC = () => {
         map.set(job.id, job);
       }
     });
-    return Array.from(map.values());
+    return Array.from(map.values()).map((job) => {
+      const resolvedStatus = resolveOpportunityStatus(job);
+      const isVerifiedOfficial = isOpportunityVerified(job);
+      return {
+        ...job,
+        resolvedStatus,
+        isVerifiedOfficial,
+      };
+    });
   }, [liveDbJobs]);
 
   const categories = ['All', 'Government', 'Industry', 'JRF/SRF', 'Freshers', 'Bioinformatics', 'QC/QA'];
@@ -62,8 +71,8 @@ export const JobsPage: React.FC = () => {
       statusFilter === 'ALL'
         ? true
         : statusFilter === 'OPEN'
-        ? job.applicationStatus === 'OPEN'
-        : job.applicationStatus === 'EXPIRED' || job.archivedStatus;
+        ? job.resolvedStatus === 'OPEN'
+        : job.resolvedStatus === 'EXPIRED';
 
     const q = searchQuery.toLowerCase();
     const matchesSearch =
@@ -75,8 +84,8 @@ export const JobsPage: React.FC = () => {
     return matchesCategory && matchesExp && matchesStatus && matchesSearch;
   });
 
-  const activeCount = combinedJobs.filter((j) => j.applicationStatus === 'OPEN').length;
-  const expiredCount = combinedJobs.filter((j) => j.applicationStatus === 'EXPIRED' || j.archivedStatus).length;
+  const activeCount = combinedJobs.filter((j) => j.resolvedStatus === 'OPEN').length;
+  const expiredCount = combinedJobs.filter((j) => j.resolvedStatus === 'EXPIRED').length;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -152,7 +161,7 @@ export const JobsPage: React.FC = () => {
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            All Notices ({BIOTECH_JOBS.length})
+            All Notices ({combinedJobs.length})
           </button>
           <button
             onClick={() => setStatusFilter('OPEN')}
@@ -194,7 +203,7 @@ export const JobsPage: React.FC = () => {
         ) : (
           <div className="grid grid-cols-1 gap-4">
             {filteredJobs.map((job) => {
-              const isExpired = job.applicationStatus === 'EXPIRED' || job.archivedStatus;
+              const isExpired = job.resolvedStatus === 'EXPIRED';
               return (
                 <div
                   key={job.id}
@@ -212,17 +221,24 @@ export const JobsPage: React.FC = () => {
                         <span className="text-slate-600">{job.experienceLevel}</span>
                         <span>·</span>
                         <span className={`font-semibold px-2 py-0.5 rounded ${
-                          job.applicationStatus === 'OPEN'
+                          job.resolvedStatus === 'OPEN'
                             ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                             : 'bg-slate-100 text-slate-600 border border-slate-200'
                         }`}>
-                          {job.applicationStatus}
+                          {job.resolvedStatus}
                         </span>
                         <span>·</span>
-                        <span className="flex items-center gap-1 text-emerald-700">
-                          <ShieldCheck className="w-3 h-3" />
-                          Verified
-                        </span>
+                        {job.isVerifiedOfficial ? (
+                          <span className="flex items-center gap-1 text-emerald-700 font-medium">
+                            <ShieldCheck className="w-3 h-3" />
+                            Verified
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-1 text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-medium">
+                            <AlertTriangle className="w-3 h-3 text-amber-600" />
+                            Unverified
+                          </span>
+                        )}
                         {job.isAiResearched && (
                           <span className="flex items-center gap-1 text-cyan-700 bg-cyan-50 border border-cyan-200 px-1.5 py-0.5 rounded text-[10px] font-mono">
                             <Sparkles className="w-3 h-3 text-cyan-600" />

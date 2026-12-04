@@ -4,7 +4,7 @@ import { useLanguage } from '../../context/LanguageContext.tsx';
 import { useSiteConfig } from '../../context/SiteConfigContext.tsx';
 
 export const Footer: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, tr } = useLanguage();
   const { seo, ecosystem } = useSiteConfig();
   const siteBrandName = seo.siteName || 'BioScience Hub';
   const whatsappUrl = seo.socialLinks?.whatsappChannel || 'https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j';
@@ -26,25 +26,25 @@ export const Footer: React.FC = () => {
               </span>
             </div>
             <p className="text-slate-400 text-xs leading-relaxed">
-              {t(
-                'Comprehensive biotechnology knowledge ecosystem, employment portal, laboratory instrumentation guide, and competitive examination directory.',
-                'Verified academic literature, biotechnology career vacancies, lab instrumentation, aur competitive exam portal.'
-              )}
+              {tr('footer.tagline')}
             </p>
             <div className="text-[11px] text-slate-500 pt-1">
-              Grounded in official gazettes, NTA/DBT bulletins, and peer-reviewed reference texts (Lehninger, Alberts, Lodish, Brock).
+              {t(
+                'Grounded in official gazettes, NTA/DBT bulletins, and peer-reviewed reference texts (Lehninger, Alberts, Lodish, Brock).',
+                'Official gazettes, NTA/DBT bulletins aur standard textbooks (Lehninger, Alberts, Lodish, Brock) par aadharit.'
+              )}
             </div>
           </div>
 
           {/* Col 2: Core Subjects (11) */}
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-3">
-              Learn (11 Subjects)
+              {tr('footer.academicsTitle')}
             </h4>
             <ul className="space-y-1.5">
               <li>
                 <Link to="/subjects/cell-biology" className="hover:text-slate-200 transition-colors">
-                  Cell Biology
+                  {t('Cell Biology', 'Cell Biology (Koshika Vigyan)')}
                 </Link>
               </li>
               <li>
@@ -74,7 +74,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link to="/subjects" className="text-cyan-400 hover:underline">
-                  View all 11 subjects →
+                  {t('View all 11 subjects →', 'Sabhi 11 subjects dekhein →')}
                 </Link>
               </li>
             </ul>
@@ -83,47 +83,47 @@ export const Footer: React.FC = () => {
           {/* Col 3: Jobs & Opportunities */}
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-3">
-              Jobs & Opportunities
+              {tr('footer.opportunitiesTitle')}
             </h4>
             <ul className="space-y-1.5">
               <li>
                 <Link to="/jobs" className="hover:text-slate-200 transition-colors">
-                  Biotech Jobs & JRF
+                  {t('Biotech Jobs & JRF', 'Biotech Jobs aur JRF')}
                 </Link>
               </li>
               <li>
                 <Link to="/internships" className="hover:text-slate-200 transition-colors">
-                  Summer Internships
+                  {t('Summer Internships', 'Summer Internships')}
                 </Link>
               </li>
               <li>
                 <Link to="/scholarships" className="hover:text-slate-200 transition-colors">
-                  Scholarships & Fellowships
+                  {t('Scholarships & Fellowships', 'Scholarships aur Fellowships')}
                 </Link>
               </li>
               <li>
                 <Link to="/admissions" className="hover:text-slate-200 transition-colors">
-                  Ph.D. & Master Admissions
+                  {t('Ph.D. & Master Admissions', 'Ph.D. aur M.Sc. Admissions')}
                 </Link>
               </li>
               <li>
                 <Link to="/career-guidance" className="hover:text-slate-200 transition-colors">
-                  Career Roadmaps
+                  {t('Career Roadmaps', 'Career Roadmaps')}
                 </Link>
               </li>
               <li>
                 <Link to="/news" className="hover:text-slate-200 transition-colors">
-                  Biotechnology News
+                  {t('Biotechnology News', 'Biotechnology News')}
                 </Link>
               </li>
               <li>
                 <Link to="/weekly-edition" className="text-cyan-400 font-semibold hover:underline">
-                  BioScience Weekly Edition →
+                  {t('BioScience Weekly Edition →', 'BioScience Weekly Edition →')}
                 </Link>
               </li>
               <li>
                 <Link to="/newsletter" className="text-cyan-400 hover:underline">
-                  Weekly Newsletter →
+                  {t('Weekly Newsletter →', 'Weekly Newsletter →')}
                 </Link>
               </li>
             </ul>
@@ -132,7 +132,7 @@ export const Footer: React.FC = () => {
           {/* Col 4: Examinations & Lab Zone */}
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-3">
-              Exams & Lab Zone
+              {t('Exams & Lab Zone', 'Exams aur Lab Zone')}
             </h4>
             <ul className="space-y-1.5">
               <li>
@@ -157,17 +157,17 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link to="/lab-zone/instruments" className="hover:text-slate-200 transition-colors">
-                  18 Lab Instruments
+                  {t('18 Lab Instruments', '18 Lab Instruments')}
                 </Link>
               </li>
               <li>
                 <Link to="/lab-zone/calculators" className="hover:text-slate-200 transition-colors">
-                  9 Scientific Calculators
+                  {t('9 Scientific Calculators', '9 Scientific Calculators')}
                 </Link>
               </li>
               <li>
                 <Link to="/resources" className="hover:text-slate-200 transition-colors">
-                  Free Formula Sheets
+                  {t('Free Formula Sheets', 'Free Formula Sheets')}
                 </Link>
               </li>
               {ecosystem.activeFlags?.examsPortal !== false && (
@@ -178,7 +178,7 @@ export const Footer: React.FC = () => {
                     rel="noopener noreferrer"
                     className="text-cyan-400 font-semibold hover:underline flex items-center gap-1"
                   >
-                    <span>Exam Prep (Mastery) →</span>
+                    <span>{t('Exam Prep (Mastery) →', 'Exam Prep (Mastery) →')}</span>
                   </a>
                 </li>
               )}
@@ -188,57 +188,57 @@ export const Footer: React.FC = () => {
           {/* Col 5: Research & Platform */}
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-3">
-              Research & Platform
+              {tr('footer.ecosystemTitle')}
             </h4>
             <ul className="space-y-1.5">
               <li>
                 <Link to="/research-proposals" className="hover:text-slate-200 transition-colors">
-                  Research Proposals & Grants
+                  {t('Research Proposals & Grants', 'Research Grants aur Proposals')}
                 </Link>
               </li>
               <li>
                 <Link to="/events" className="hover:text-slate-200 transition-colors">
-                  Conferences & Symposia
+                  {t('Conferences & Symposia', 'Conferences aur Seminars')}
                 </Link>
               </li>
               <li>
                 <Link to="/workshops" className="hover:text-slate-200 transition-colors">
-                  Hands-on Workshops
+                  {t('Hands-on Workshops', 'Hands-on Lab Workshops')}
                 </Link>
               </li>
               <li>
                 <Link to="/research-clubs" className="hover:text-slate-200 transition-colors">
-                  Research Clubs & Circles
+                  {t('Research Clubs & Circles', 'Research Clubs')}
                 </Link>
               </li>
               <li>
                 <Link to="/sections" className="text-cyan-400 font-semibold hover:underline">
-                  All Platform Sections →
+                  {t('All Platform Sections →', 'Sabhi Sections Dekhein →')}
                 </Link>
               </li>
               <li>
                 <Link to="/about" className="hover:text-slate-200 transition-colors">
-                  About Us &amp; Rigor
+                  {t('About Us & Rigor', 'Hamare Baare Mein')}
                 </Link>
               </li>
               <li>
                 <Link to="/contact" className="hover:text-slate-200 transition-colors">
-                  Contact Us
+                  {t('Contact Us', 'Sampark Karein')}
                 </Link>
               </li>
               <li>
                 <Link to="/login" className="text-cyan-400 font-semibold hover:underline">
-                  Student Sign In / Login →
+                  {t('Student Sign In / Login →', 'Student Login →')}
                 </Link>
               </li>
               <li>
                 <Link to="/privacy-policy" className="hover:text-slate-200 transition-colors">
-                  Privacy Policy &amp; Terms
+                  {t('Privacy Policy & Terms', 'Privacy Policy & Terms')}
                 </Link>
               </li>
               <li>
                 <Link to="/disclaimer" className="hover:text-slate-200 transition-colors">
-                  Academic Disclaimer
+                  {t('Academic Disclaimer', 'Academic Disclaimer')}
                 </Link>
               </li>
             </ul>
@@ -260,15 +260,15 @@ export const Footer: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-xs font-bold text-white block group-hover:text-emerald-400 transition-colors">
-                    Follow BioScience Mastery ™ on WhatsApp
+                    {t('Follow BioScience Mastery ™ on WhatsApp', 'WhatsApp par BioScience Mastery ™ Follow Karein')}
                   </span>
                   <span className="text-[11px] text-slate-400">
-                    Daily verified biotechnology updates, exam alerts & vacancies
+                    {t('Daily verified biotechnology updates, exam alerts & vacancies', 'Daily biotech updates, exam dates aur job alerts')}
                   </span>
                 </div>
               </div>
               <span className="text-xs font-semibold text-emerald-400 group-hover:translate-x-1 transition-transform">
-                Join Channel →
+                {t('Join Channel →', 'Channel Join Karein →')}
               </span>
             </a>
           )}
@@ -289,12 +289,12 @@ export const Footer: React.FC = () => {
                     {siteBrandName} LinkedIn
                   </span>
                   <span className="text-[11px] text-slate-400">
-                    Professional network, academic discourse & research career alerts
+                    {t('Professional network, academic discourse & research career alerts', 'Research network, academic updates aur career opportunities')}
                   </span>
                 </div>
               </div>
               <span className="text-xs font-semibold text-sky-400 group-hover:translate-x-1 transition-transform">
-                Follow on LinkedIn →
+                {t('Follow on LinkedIn →', 'LinkedIn par Follow Karein →')}
               </span>
             </a>
           )}
@@ -303,16 +303,19 @@ export const Footer: React.FC = () => {
         {/* Bottom Bar */}
         <div className="mt-8 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
           <div>
-            {seo.footerNotice || `© ${new Date().getFullYear()} ${siteBrandName}. All rights reserved.`}
+            {seo.footerNotice || `© ${new Date().getFullYear()} ${siteBrandName}. ${tr('footer.copyright')}`}
           </div>
-          <div className="flex items-center gap-4">
-            <span>Bilingual Edition: English & Roman Hinglish</span>
+          <div className="flex items-center gap-4 flex-wrap">
+            <span>{t('Bilingual Edition: English & Roman Hinglish', 'Bilingual Mode: English aur Roman Hinglish')}</span>
             <span>·</span>
-            <span>Zero Hallucinated Vacancies</span>
+            <span>{t('Zero Hallucinated Vacancies', 'Zero Fake Vacancies')}</span>
             <span>·</span>
-            <span>Public Education Platform</span>
+            <span>{t('Public Education Platform', '100% Free Public Platform')}</span>
           </div>
         </div>
+        <p className="mt-3 text-[11px] text-slate-500 leading-relaxed">
+          {tr('footer.disclaimer')}
+        </p>
       </div>
     </footer>
   );

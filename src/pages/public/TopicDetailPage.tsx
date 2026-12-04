@@ -6,6 +6,7 @@ import { CORE_SUBJECTS, SAMPLE_TOPIC_DETAILS } from '../../data/subjectsData.ts'
 import type { Subject } from '../../types/index.ts';
 import { TOPICS_COMPREHENSIVE_KNOWLEDGE, MultiLevelTopicData } from '../../data/topicsKnowledgeBase.ts';
 import { GroundedSearchAssistant } from '../../components/common/GroundedSearchAssistant.tsx';
+import { MathFormula } from '../../components/common/MathFormula.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
 import {
   ArrowLeft,
@@ -640,7 +641,9 @@ export const TopicDetailPage: React.FC = () => {
                 <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest block font-bold">
                   {eq.name}
                 </span>
-                <span className="text-sm font-mono font-bold text-amber-300 block">{eq.formula}</span>
+                <div className="text-sm text-amber-300 block overflow-x-auto py-0.5">
+                  <MathFormula formula={eq.formula} />
+                </div>
                 <span className="text-xs text-slate-300 block leading-relaxed">{eq.description}</span>
               </div>
             ))}
@@ -672,13 +675,13 @@ export const TopicDetailPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Database className="w-4 h-4 text-cyan-400" />
                 <span className="text-xs font-bold font-mono uppercase tracking-wider text-cyan-300">
-                  Science Skills Data Cross-References (PDB · AlphaFold · PubChem)
+                  Science Skills Data Cross-References (PDB · AlphaFold · PubChem · UniProtKB)
                 </span>
               </div>
               <span className="text-[10px] font-mono text-slate-400">DeepMind Science Skills</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {topicData.advancedLevel.scienceDatabases.pdbId && (
                 <a
                   href={`https://www.rcsb.org/structure/${topicData.advancedLevel.scienceDatabases.pdbId}`}
@@ -705,10 +708,32 @@ export const TopicDetailPage: React.FC = () => {
                 >
                   <span className="text-[10px] font-mono text-emerald-400 block font-bold">ALPHAFOLD DB PREDICTION</span>
                   <span className="text-xs font-bold text-white block mt-0.5 group-hover:text-emerald-300">
-                    UniProt: {topicData.advancedLevel.scienceDatabases.alphaFoldUniProt}
+                    AlphaFold: {topicData.advancedLevel.scienceDatabases.alphaFoldUniProt}
                   </span>
                   <span className="text-[11px] text-slate-400 block truncate mt-1">
                     {topicData.advancedLevel.scienceDatabases.alphaFoldProtein || 'AlphaFold pLDDT Structure'}
+                  </span>
+                </a>
+              )}
+
+              {(topicData.advancedLevel.scienceDatabases.uniprotId ||
+                topicData.advancedLevel.scienceDatabases.alphaFoldUniProt) && (
+                <a
+                  href={`https://www.uniprot.org/uniprotkb/${
+                    topicData.advancedLevel.scienceDatabases.uniprotId ||
+                    topicData.advancedLevel.scienceDatabases.alphaFoldUniProt
+                  }`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-3 bg-slate-800/80 hover:bg-slate-700/80 rounded-xl border border-slate-700 block transition-colors group"
+                >
+                  <span className="text-[10px] font-mono text-sky-400 block font-bold">UNIPROTKB ANNOTATION</span>
+                  <span className="text-xs font-bold text-white block mt-0.5 group-hover:text-sky-300">
+                    UniProtKB: {topicData.advancedLevel.scienceDatabases.uniprotId ||
+                      topicData.advancedLevel.scienceDatabases.alphaFoldUniProt}
+                  </span>
+                  <span className="text-[11px] text-slate-400 block truncate mt-1">
+                    {topicData.advancedLevel.scienceDatabases.alphaFoldProtein || 'Protein Sequence & Function'}
                   </span>
                 </a>
               )}

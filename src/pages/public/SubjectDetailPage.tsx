@@ -5,6 +5,9 @@ import { useSiteConfig } from '../../context/SiteConfigContext.tsx';
 import { CORE_SUBJECTS } from '../../data/subjectsData.ts';
 import type { Subject } from '../../types/index.ts';
 import { safeFetchJson } from '../../utils/safeApi.ts';
+import { getSubjectDisplayUnits, getActualSubjectCounts } from '../../utils/subjectCounts.ts';
+import { formatPlural } from '../../utils/opportunityStatus.ts';
+import { MathFormula } from '../../components/common/MathFormula.tsx';
 import { ArrowLeft, ArrowRight, CheckCircle2, GraduationCap, FileText, ExternalLink } from 'lucide-react';
 
 interface PublicArticleSummary {
@@ -86,66 +89,9 @@ export const SubjectDetailPage: React.FC = () => {
     );
   }
 
-  // Build display units: prefer live CMS units when present, fall back cleanly to default template
-  const cmsUnits = Array.isArray((subject as any).units) ? (subject as any).units : [];
-  const sampleUnits = [
-    {
-      unitNum: 1,
-      title: 'Structural Architecture & Biochemical Foundations',
-      topics: [
-        { title: 'Membrane Fluidity and Lipid Bilayer Asymmetry', slug: 'membrane-fluidity' },
-        { title: 'Transport Kinetics: Active vs Facilitated Diffusion', slug: 'transport-kinetics' },
-        { title: 'Thermodynamics of Macromolecular Assemblies', slug: 'macromolecular-thermodynamics' },
-      ],
-    },
-    {
-      unitNum: 2,
-      title: 'Catalytic Mechanics & Metabolic Networks',
-      topics: [
-        { title: 'Michaelis-Menten Kinetics and Bisubstrate Reactions', slug: 'enzyme-kinetics' },
-        { title: 'Allosteric Regulation and Feedback Inhibition', slug: 'allosteric-regulation' },
-        { title: 'Bioenergetic Flux in Respiratory Chains', slug: 'bioenergetic-flux' },
-      ],
-    },
-    {
-      unitNum: 3,
-      title: 'Information Storage & Genetic Replication Fidelity',
-      topics: [
-        {
-          title:
-            subject.slug === 'molecular-biology'
-              ? 'DNA Replication in Prokaryotes: Molecular Architecture and Fidelity'
-              : 'Genetic Transmission and Semiconservative Replication',
-          slug: subject.slug === 'molecular-biology' ? 'dna-replication-in-prokaryotes' : 'dna-replication',
-        },
-        { title: 'Topological Constraints: Supercoiling and Topoisomerases', slug: 'topological-constraints' },
-        { title: 'Chromatin Remodeling and Epigenetic States', slug: 'chromatin-remodeling' },
-      ],
-    },
-    {
-      unitNum: 4,
-      title: 'Biotechnological Applications & Industrial Frontiers',
-      topics: [
-        { title: 'Recombinant Expression Optimization in Microbial Hosts', slug: 'recombinant-expression' },
-        { title: 'Scale-Up Considerations and Kinetic Modeling', slug: 'scale-up-considerations' },
-        { title: 'Analytical Quality Control and Process Validation', slug: 'process-validation' },
-      ],
-    },
-  ];
-
-  const displayUnits =
-    cmsUnits.length > 0
-      ? cmsUnits.map((u: any, idx: number) => ({
-          unitNum: u.unitNumber || idx + 1,
-          title: language === 'hinglish' ? u.title?.hinglish || u.title?.en : u.title?.en || `Unit ${idx + 1}`,
-          topics: (u.chapters || []).flatMap((ch: any) =>
-            (ch.topics || []).map((top: any) => ({
-              slug: top.slug,
-              title: language === 'hinglish' ? top.title?.hinglish || top.title?.en : top.title?.en || top.slug,
-            }))
-          ),
-        }))
-      : sampleUnits;
+  // Build authoritative display units and synced counts
+  const displayUnits = getSubjectDisplayUnits(subject as Subject & { units?: any[] }, language);
+  const { unitsCount, topicsCount } = getActualSubjectCounts(subject as Subject & { units?: any[] });
 
   const objectives = subject.learningObjectives?.[language === 'hinglish' ? 'hinglish' : 'en'] || [];
   const masteryExamsUrl = ecosystem.examsPortal;
@@ -166,9 +112,9 @@ export const SubjectDetailPage: React.FC = () => {
         <div className="flex items-center gap-2 text-xs font-mono text-cyan-700 font-bold mb-2">
           <span>SUBJECT {String(subject.orderIndex || 1).padStart(2, '0')}</span>
           <span>·</span>
-          <span>{subject.unitsCount} UNITS</span>
+          <span>{formatPlural(unitsCount, 'UNIT').toUpperCase()}</span>
           <span>·</span>
-          <span>{subject.topicsCount} TOPICS</span>
+          <span>{formatPlural(topicsCount, 'TOPIC').toUpperCase()}</span>
         </div>
         <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
           {language === 'hinglish' ? subject.name.hinglish : subject.name.en}
@@ -205,8 +151,8 @@ export const SubjectDetailPage: React.FC = () => {
             {subject.keyFormulas.map((form: any, i: number) => (
               <div key={i} className="p-4 bg-slate-800/80 rounded-lg border border-slate-700">
                 <div className="text-xs font-semibold text-slate-200">{form.name}</div>
-                <div className="font-mono text-cyan-400 text-sm font-bold my-2 p-2 bg-slate-950/60 rounded">
-                  {form.formula}
+                <div className="text-cyan-300 text-sm my-2 p-2.5 bg-slate-950/60 rounded overflow-x-auto">
+                  <MathFormula formula={form.formula} />
                 </div>
                 <div className="text-[11px] text-slate-400">
                   {language === 'hinglish' ? form.description.hinglish : form.description.en}

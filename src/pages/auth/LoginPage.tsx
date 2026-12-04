@@ -30,7 +30,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[75vh] flex items-center justify-center px-4 py-12">
+    <div className="min-h-[calc(100vh-4rem)] flex items-start sm:items-center justify-center px-4 pt-24 sm:pt-28 pb-16">
       <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 shadow-sm space-y-6">
         <div>
           <div className="w-10 h-10 rounded-xl bg-slate-900 text-cyan-400 font-mono font-bold flex items-center justify-center mx-auto mb-3 shadow-xs">
@@ -211,7 +211,7 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[75vh] flex items-center justify-center px-4 py-12">
+    <div className="min-h-[calc(100vh-4rem)] flex items-start sm:items-center justify-center px-4 pt-24 sm:pt-28 pb-16">
       <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 shadow-sm space-y-6">
         <div>
           <div className="w-10 h-10 rounded-xl bg-slate-900 text-cyan-400 font-mono font-bold flex items-center justify-center mx-auto mb-3 shadow-xs">

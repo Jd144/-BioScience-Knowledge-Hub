@@ -79,8 +79,8 @@ const DEFAULT_STARTERS = [
 ];
 
 const FALLBACK_PUBLIC_CONFIG: AssistantPublicConfig = {
-  enabled: true,
-  voiceEnabled: true,
+  enabled: false,
+  voiceEnabled: false,
   assistantName: 'BioScience Mastery Virtual Assistant',
   welcomeMessageEn:
     "Hello! I'm the BioScience Mastery Virtual Assistant. You can ask me anything in Hindi, Hinglish or English. How can I help you today?",
@@ -97,9 +97,9 @@ const FALLBACK_PUBLIC_CONFIG: AssistantPublicConfig = {
   maxMessageLength: 1500,
   starterSuggestions: DEFAULT_STARTERS,
   status: {
-    chatAvailable: true,
-    voiceAvailable: true,
-    serverVoiceAvailable: true,
+    chatAvailable: false,
+    voiceAvailable: false,
+    serverVoiceAvailable: false,
   },
 };
 
@@ -1277,8 +1277,8 @@ export const VirtualAssistantWidget: React.FC = () => {
     }
   };
 
-  // Hide widget cleanly only if explicitly disabled by Admin
-  if (config && !config.enabled) {
+  // Hide widget cleanly whenever AI backend is not configured/operational or disabled
+  if (!config || !config.enabled || !config.status?.chatAvailable) {
     return null;
   }
 

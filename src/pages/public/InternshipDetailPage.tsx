@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
+import { safeFetchJson } from '../../utils/safeApi.ts';
 import { INTERNSHIP_OPPORTUNITIES } from '../../data/internshipsData.ts';
+import { resolveOpportunityStatus, isOpportunityVerified } from '../../utils/opportunityStatus.ts';
 import {
   ArrowLeft,
   Building,
@@ -19,7 +21,44 @@ export const InternshipDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { language, t } = useLanguage();
 
-  const internship = INTERNSHIP_OPPORTUNITIES.find((i) => i.slug === slug);
+  const [liveInternship, setLiveInternship] = useState<any | null>(null);
+
+  useEffect(() => {
+    if (!slug) return;
+    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities?type=internship')
+      .then((res) => {
+        if (res.ok && res.data && Array.isArray(res.data.opportunities)) {
+          const opp = res.data.opportunities.find((i: any) => i.slug === slug);
+          if (opp) {
+            setLiveInternship({
+              id: opp.id,
+              title: opp.title,
+              slug: opp.slug,
+              institution: opp.organization,
+              internshipType: 'Government National',
+              duration: '2 - 3 Months',
+              location: opp.location || 'India',
+              stipendAmount: opp.salaryOrStipend,
+              qualification: opp.qualification || opp.eligibility,
+              eligibility: opp.eligibility,
+              applicationDeadline: opp.applicationDeadline,
+              applicationOpeningDate: opp.applicationOpeningDate,
+              officialNotificationUrl: opp.officialNotificationUrl,
+              officialApplicationUrl: opp.officialApplicationUrl,
+              sourceCitation: opp.sourceCitation,
+              lastVerifiedDate: opp.lastVerifiedDate,
+              applicationStatus: opp.applicationStatus,
+              verificationStatus: opp.verificationStatus,
+              archivedStatus: opp.archivedStatus,
+              overview: opp.jobDescription,
+            });
+          }
+        }
+      })
+      .catch(() => {});
+  }, [slug]);
+
+  const internship = liveInternship || INTERNSHIP_OPPORTUNITIES.find((i) => i.slug === slug);
 
   if (!internship) {
     return (
@@ -40,8 +79,10 @@ export const InternshipDetailPage: React.FC = () => {
     );
   }
 
-  const isExpired = internship.applicationStatus === 'EXPIRED' || internship.archivedStatus;
-  const isUnverified = internship.applicationStatus === 'UNVERIFIED';
+  const resolvedStatus = resolveOpportunityStatus(internship);
+  const isVerifiedOfficial = isOpportunityVerified(internship);
+  const isExpired = resolvedStatus === 'EXPIRED';
+  const isUnverified = resolvedStatus === 'UNVERIFIED' || !isVerifiedOfficial;
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -64,16 +105,16 @@ export const InternshipDetailPage: React.FC = () => {
         <div className="p-4 bg-amber-50/90 border border-amber-200 rounded-xl flex items-start gap-3 text-xs text-amber-900">
           <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
           <div>
-            <span className="font-bold">Unverified Notification Notice:</span> An official circular for the 2026/2027 program cycle has not been formally released by the host agency. This listing is provided strictly as historical informational reference.
+            <span className="font-bold">Unverified Notification Notice:</span> An official circular for the current program cycle has not been verified on the host agency portal. Confirm current status directly with the host institution before applying.
           </div>
         </div>
       )}
 
-      {isExpired && !isUnverified && (
+      {isExpired && (
         <div className="p-4 bg-slate-100 border border-slate-200 rounded-xl flex items-start gap-3 text-xs text-slate-700">
           <Clock className="w-4 h-4 text-slate-500 mt-0.5 shrink-0" />
           <div>
-            <span className="font-bold">Completed Application Cycle:</span> The deadline ({internship.applicationDeadline}) for this summer research session has passed. Preserved for academic planning and upcoming cycle preparation.
+            <span className="font-bold">Completed Application Cycle:</span> The deadline ({internship.applicationDeadline}) for this research session has passed. Preserved for academic planning and upcoming cycle preparation.
           </div>
         </div>
       )}
@@ -92,19 +133,24 @@ export const InternshipDetailPage: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded uppercase tracking-wider ${
-              internship.applicationStatus === 'OPEN'
+              resolvedStatus === 'OPEN'
                 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                : internship.applicationStatus === 'UNVERIFIED'
+                : resolvedStatus === 'UNVERIFIED'
                 ? 'bg-amber-50 text-amber-800 border border-amber-200'
                 : 'bg-slate-100 text-slate-600 border border-slate-200'
             }`}>
-              {internship.applicationStatus}
+              {resolvedStatus}
             </span>
 
-            {internship.verificationStatus === 'VERIFIED_OFFICIAL' && (
+            {isVerifiedOfficial ? (
               <span className="text-[11px] text-emerald-700 flex items-center gap-1 font-medium bg-emerald-50/60 px-2 py-0.5 rounded border border-emerald-100">
                 <ShieldCheck className="w-3 h-3" />
                 Verified Bulletin
+              </span>
+            ) : (
+              <span className="text-[11px] text-amber-800 flex items-center gap-1 font-medium bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                <AlertTriangle className="w-3 h-3 text-amber-600" />
+                Unverified
               </span>
             )}
           </div>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { SCIENTIFIC_CALCULATORS, CalculatorConfig } from '../../data/calculatorsConfig.ts';
+import { MathFormula } from '../common/MathFormula.tsx';
 import { Calculator, ArrowRight, RotateCcw, CheckCircle2, AlertCircle, Info } from 'lucide-react';
 
 export const ScientificCalculator: React.FC = () => {
@@ -280,8 +281,8 @@ export const ScientificCalculator: React.FC = () => {
       </div>
 
       {/* Calculator selector tabs */}
-      <div className="p-3 bg-slate-50 border-b border-slate-200 overflow-x-auto">
-        <div className="flex gap-1.5 min-w-max">
+      <div className="p-3 bg-slate-50 border-b border-slate-200">
+        <div className="flex flex-wrap gap-1.5">
           {SCIENTIFIC_CALCULATORS.map((calc) => {
             const isActive = calc.id === selectedCalcId;
             return (
@@ -310,9 +311,9 @@ export const ScientificCalculator: React.FC = () => {
           <p className="text-sm text-slate-600 mt-1">
             {t(activeCalc.description.en, activeCalc.description.hinglish)}
           </p>
-          <div className="mt-3 p-3 bg-slate-100 rounded-lg text-xs font-mono text-slate-700 flex items-center gap-2">
-            <span className="text-slate-400 font-sans uppercase tracking-wider text-[11px] font-semibold">Formula:</span>
-            <span>{activeCalc.formulaDisplay}</span>
+          <div className="mt-3 p-3 bg-slate-100 rounded-lg text-xs text-slate-800 flex flex-wrap items-center gap-2">
+            <span className="text-slate-500 font-sans uppercase tracking-wider text-[11px] font-semibold">Formula:</span>
+            <MathFormula formula={activeCalc.formulaDisplay} className="text-sm text-slate-900" />
           </div>
         </div>
 

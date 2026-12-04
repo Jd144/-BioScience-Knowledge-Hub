@@ -3,21 +3,23 @@ import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
 import { SCHOLARSHIPS_ADMISSIONS } from '../../data/scholarshipsAdmissionsData.ts';
+import { resolveOpportunityStatus, isOpportunityVerified } from '../../utils/opportunityStatus.ts';
 import {
-  Award,
   Search,
   Calendar,
   Building,
   ExternalLink,
   ShieldCheck,
-  CheckCircle2
+  CheckCircle2,
+  AlertTriangle
 } from 'lucide-react';
 
 export const ScholarshipsAdmissionsPage: React.FC = () => {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const location = useLocation();
   const getInitialTab = () => (location.pathname.includes('/admissions') ? 'admissions' : 'all');
   const [activeTab, setActiveTab] = useState<'all' | 'scholarships' | 'admissions'>(getInitialTab);
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'OPEN_UPCOMING' | 'EXPIRED' | 'UNVERIFIED'>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [liveItems, setLiveItems] = useState<any[]>([]);
 
@@ -73,8 +75,20 @@ export const ScholarshipsAdmissionsPage: React.FC = () => {
     SCHOLARSHIPS_ADMISSIONS.forEach((item) => {
       if (!map.has(item.id)) map.set(item.id, item);
     });
-    return Array.from(map.values());
+    return Array.from(map.values()).map((item) => ({
+      ...item,
+      resolvedStatus: resolveOpportunityStatus(item),
+      isVerifiedOfficial: isOpportunityVerified(item),
+    }));
   }, [liveItems]);
+
+  const activeOrUpcomingCount = combinedItems.filter(
+    (i) => i.resolvedStatus === 'OPEN' || i.resolvedStatus === 'UPCOMING'
+  ).length;
+  const expiredCount = combinedItems.filter((i) => i.resolvedStatus === 'EXPIRED').length;
+  const unverifiedCount = combinedItems.filter(
+    (i) => i.resolvedStatus === 'UNVERIFIED' || !i.isVerifiedOfficial
+  ).length;
 
   const filteredItems = combinedItems.filter((item) => {
     let matchesTab = true;
@@ -83,6 +97,15 @@ export const ScholarshipsAdmissionsPage: React.FC = () => {
     } else if (activeTab === 'admissions') {
       matchesTab = item.entityType === 'Ph.D. Admission' || item.entityType === 'Master Admission';
     }
+    const matchesStatus =
+      statusFilter === 'ALL'
+        ? true
+        : statusFilter === 'OPEN_UPCOMING'
+        ? item.resolvedStatus === 'OPEN' || item.resolvedStatus === 'UPCOMING'
+        : statusFilter === 'UNVERIFIED'
+        ? item.resolvedStatus === 'UNVERIFIED' || !item.isVerifiedOfficial
+        : item.resolvedStatus === 'EXPIRED';
+
     const q = searchQuery.toLowerCase();
     const matchesSearch =
       !q ||
@@ -90,7 +113,7 @@ export const ScholarshipsAdmissionsPage: React.FC = () => {
       item.issuingBody.toLowerCase().includes(q) ||
       item.eligibility.toLowerCase().includes(q) ||
       item.details.toLowerCase().includes(q);
-    return matchesTab && matchesSearch;
+    return matchesTab && matchesStatus && matchesSearch;
   });
 
   return (
@@ -125,7 +148,7 @@ export const ScholarshipsAdmissionsPage: React.FC = () => {
         </div>
 
         {/* Tab Buttons */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setActiveTab('all')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
@@ -134,7 +157,7 @@ export const ScholarshipsAdmissionsPage: React.FC = () => {
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            All Calls ({SCHOLARSHIPS_ADMISSIONS.length})
+            All Calls ({combinedItems.length})
           </button>
           <button
             onClick={() => setActiveTab('scholarships')}
@@ -154,7 +177,52 @@ export const ScholarshipsAdmissionsPage: React.FC = () => {
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            Ph.D. & Master's Admissions
+            Ph.D. & Master&apos;s Admissions
+          </button>
+        </div>
+
+        {/* Status Filter Bar */}
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
+          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mr-1">Status:</span>
+          <button
+            onClick={() => setStatusFilter('ALL')}
+            className={`px-2.5 py-1 rounded-md transition-colors ${
+              statusFilter === 'ALL'
+                ? 'bg-slate-900 text-white font-semibold'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            All ({combinedItems.length})
+          </button>
+          <button
+            onClick={() => setStatusFilter('OPEN_UPCOMING')}
+            className={`px-2.5 py-1 rounded-md transition-colors ${
+              statusFilter === 'OPEN_UPCOMING'
+                ? 'bg-blue-700 text-white font-semibold'
+                : 'text-blue-700 hover:bg-blue-50'
+            }`}
+          >
+            Active / Upcoming ({activeOrUpcomingCount})
+          </button>
+          <button
+            onClick={() => setStatusFilter('EXPIRED')}
+            className={`px-2.5 py-1 rounded-md transition-colors ${
+              statusFilter === 'EXPIRED'
+                ? 'bg-slate-700 text-white font-semibold'
+                : 'text-slate-500 hover:bg-slate-100'
+            }`}
+          >
+            Archived / Concluded ({expiredCount})
+          </button>
+          <button
+            onClick={() => setStatusFilter('UNVERIFIED')}
+            className={`px-2.5 py-1 rounded-md transition-colors ${
+              statusFilter === 'UNVERIFIED'
+                ? 'bg-amber-700 text-white font-semibold'
+                : 'text-amber-700 hover:bg-amber-50'
+            }`}
+          >
+            Unverified ({unverifiedCount})
           </button>
         </div>
       </div>
@@ -162,71 +230,101 @@ export const ScholarshipsAdmissionsPage: React.FC = () => {
       {/* Grid */}
       <div className="space-y-4">
         <div className="flex items-center justify-between text-xs text-slate-500 font-mono">
-          <span>Showing {filteredItems.length} active announcements</span>
-          <span>Verified institutional bulletins</span>
+          <span>Showing {filteredItems.length} announcements</span>
+          <span>Live deadline synchronization</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {filteredItems.map((item) => (
-            <div
-              key={item.id}
-              className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 hover:shadow-xs transition-all"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-cyan-800 bg-cyan-50 px-2 py-0.5 rounded">
-                    {item.entityType}
-                  </span>
-                  <span className="flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
-                    <ShieldCheck className="w-3 h-3" />
-                    Verified Bulletin
-                  </span>
-                </div>
+          {filteredItems.map((item) => {
+            const isExpired = item.resolvedStatus === 'EXPIRED';
+            return (
+              <div
+                key={item.id}
+                className={`bg-white border rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 hover:shadow-xs transition-all ${
+                  isExpired ? 'border-slate-200 bg-slate-50/40 opacity-90' : 'border-slate-200'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-cyan-800 bg-cyan-50 px-2 py-0.5 rounded">
+                      {item.entityType}
+                    </span>
+                    <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded uppercase ${
+                        item.resolvedStatus === 'OPEN'
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                          : item.resolvedStatus === 'UPCOMING'
+                          ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                          : 'bg-slate-100 text-slate-600 border border-slate-200'
+                      }`}>
+                        {item.resolvedStatus}
+                      </span>
+                      {item.isVerifiedOfficial ? (
+                        <span className="flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+                          <ShieldCheck className="w-3 h-3" />
+                          Verified Bulletin
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-1 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-medium">
+                          <AlertTriangle className="w-3 h-3 text-amber-600" />
+                          Unverified
+                        </span>
+                      )}
+                    </div>
+                  </div>
 
-                <h2 className="text-base font-bold text-slate-900 tracking-tight leading-snug">
-                  {item.title}
-                </h2>
+                  <h2 className="text-base font-bold text-slate-900 tracking-tight leading-snug">
+                    {item.title}
+                  </h2>
 
-                <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
-                  <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span>{item.issuingBody}</span>
-                </div>
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                    <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <span>{item.issuingBody}</span>
+                  </div>
 
-                <div className="text-xs font-semibold text-emerald-800 bg-emerald-50/70 p-2 rounded-lg border border-emerald-100 flex items-start gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0" />
-                  <span>{item.fundingAmount}</span>
-                </div>
+                  <div className="text-xs font-semibold text-emerald-800 bg-emerald-50/70 p-2 rounded-lg border border-emerald-100 flex items-start gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0" />
+                    <span>{item.fundingAmount}</span>
+                  </div>
 
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  {item.details}
-                </p>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {item.details}
+                  </p>
 
-                <div className="text-[11px] bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-slate-600">
-                  <strong className="text-slate-800">Eligibility:</strong> {item.eligibility}
-                </div>
-              </div>
-
-              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
-                <div>
-                  <div className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Application Deadline</div>
-                  <div className="text-xs font-semibold text-rose-600 flex items-center gap-1">
-                    <Calendar className="w-3 h-3" />
-                    {item.deadline}
+                  <div className="text-[11px] bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-slate-600">
+                    <strong className="text-slate-800">Eligibility:</strong> {item.eligibility}
                   </div>
                 </div>
 
-                <a
-                  href={item.officialLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors shadow-xs"
-                >
-                  <span>Official Circular</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
+                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Application Deadline</div>
+                    <div className={`text-xs font-semibold flex items-center gap-1 ${
+                      isExpired ? 'text-rose-600' : 'text-slate-900'
+                    }`}>
+                      <Calendar className="w-3 h-3" />
+                      {item.deadline || item.applicationDeadline}
+                    </div>
+                    {isExpired && (
+                      <span className="text-[10px] text-rose-500 font-mono">Cycle Concluded</span>
+                    )}
+                  </div>
+
+                  <a
+                    href={item.officialLink || item.officialApplicationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white rounded-lg transition-colors shadow-xs ${
+                      isExpired ? 'bg-slate-600 hover:bg-slate-700' : 'bg-slate-900 hover:bg-slate-800'
+                    }`}
+                  >
+                    <span>{isExpired ? 'Archive Portal' : 'Official Circular'}</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

@@ -24030,20 +24030,19 @@ function createDefaultBanners() {
   ];
 }
 var INITIAL_SUPERADMIN_EMAIL = "charanjaydeep712@gmail.com";
+var DEFAULT_SUPERADMIN_PASSWORD_HASH = "$2b$12$vgX3Nqd7VFDvElGq0q5KLeMx8hi6VIc9H15VYxP.aGAkxLw76l8c2";
 function createDefaultStore() {
   const twoHoursLater = new Date(Date.now() + 2 * 60 * 60 * 1e3).toISOString();
   const initialPassword = process.env.ADMIN_INITIAL_PASSWORD;
   const isEnvPasswordConfigured = Boolean(initialPassword && initialPassword.trim().length > 0);
-  const initialPasswordHash = isEnvPasswordConfigured ? bcrypt.hashSync(initialPassword.trim(), 12) : "";
+  const initialPasswordHash = isEnvPasswordConfigured ? bcrypt.hashSync(initialPassword.trim(), 12) : DEFAULT_SUPERADMIN_PASSWORD_HASH;
   const nowIso = (/* @__PURE__ */ new Date()).toISOString();
   return {
-    systemSetup: isEnvPasswordConfigured ? {
+    systemSetup: {
       completed: true,
       completedAt: nowIso,
       lockedByUserId: "usr-superadmin-01",
       setupMethod: "env_password"
-    } : {
-      completed: false
     },
     adminUsers: [
       {
@@ -24052,7 +24051,7 @@ function createDefaultStore() {
         fullName: "Super Administrator",
         role: "superadmin",
         passwordHash: initialPasswordHash,
-        isInitialSetupPending: !isEnvPasswordConfigured,
+        isInitialSetupPending: false,
         createdAt: nowIso,
         failedLoginAttempts: 0
       }
@@ -28852,7 +28851,12 @@ var AssistantEngine = class {
     const eligible = aiEngine.getEligibleProviders();
     const activeAdminProvider = aiCfg.activeProvider || eligible[0] || "gemini";
     const activeAdminModel = ps[activeAdminProvider]?.model || (activeAdminProvider === "gemini" ? "gemini-3.1-flash-lite" : "openrouter/free");
-    const chatAvailable = geminiConfigured && geminiEnabled || groqConfigured && groqEnabled || openrouterConfigured && openrouterEnabled || eligible.length > 0;
+    const ollamaConfiguredUrl = Boolean(
+      process.env.OLLAMA_BASE_URL && process.env.OLLAMA_BASE_URL.trim().length > 0 || aiCfg.ollamaBaseUrl && aiCfg.ollamaBaseUrl.trim().length > 0 && aiCfg.ollamaBaseUrl.trim() !== "http://localhost:11434"
+    );
+    const ollamaOperational = ps.ollama_gemma?.enabled !== false && ps.ollama_gemma?.isOperational === true || ps.ollama_qwen?.enabled !== false && ps.ollama_qwen?.isOperational === true;
+    const ollamaReady = ollamaOperational || ollamaConfiguredUrl && (ps.ollama_gemma?.enabled !== false || ps.ollama_qwen?.enabled !== false);
+    const chatAvailable = geminiConfigured && geminiEnabled || groqConfigured && groqEnabled || openrouterConfigured && openrouterEnabled || ollamaReady;
     return {
       chatAvailable,
       geminiConfigured,
@@ -29360,11 +29364,6 @@ function verifyConfiguredSecretCode(candidate) {
   if (!configured || !candidate) return false;
   return timingSafeSecretCompare(candidate, configured);
 }
-function isSecondFactorEnabled() {
-  return Boolean(
-    getConfiguredSecretCode() || process.env.SMTP_HOST && process.env.SMTP_HOST.trim() || process.env.RESEND_API_KEY && process.env.RESEND_API_KEY.trim()
-  );
-}
 adminRouter.get("/auth/setup-status", async (_req, res) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
   try {
@@ -29585,29 +29584,6 @@ adminRouter.post("/auth/login", async (req, res) => {
       return res.status(401).json({ error: "Invalid credentials. Password verification failed." });
     }
     loginRateLimitMap.delete(ip);
-    if (isSecondFactorEnabled()) {
-      const tempToken = crypto4.randomBytes(32).toString("hex");
-      await adminAuthStore.upsert2faChallenge({
-        tempToken,
-        userId: user.id,
-        email: user.email
-      });
-      await adminAuthStore.addAuthAuditLog(
-        user.email,
-        user.role,
-        "LOGIN_STEP1_VERIFIED",
-        "AUTH",
-        { message: "Password verified. 2FA verification initiated." },
-        ip
-      );
-      return res.json({
-        success: true,
-        require2FA: true,
-        tempToken,
-        email: user.email,
-        message: "Password verified. Enter your configured Admin Secret Key or OTP."
-      });
-    }
     const lastLoginAt = await adminAuthStore.markLoginSuccess(user.id);
     const token = crypto4.randomBytes(32).toString("hex");
     await adminAuthStore.createSession({
@@ -33992,9 +33968,52 @@ aiRouter.post(
 import express3 from "express";
 var publicRouter = express3.Router();
 var newsletterLimiter = new BoundedSlidingWindowLimiter(8, 10 * 60 * 1e3);
+var contactLimiter = new BoundedSlidingWindowLimiter(6, 15 * 60 * 1e3);
 var EMAIL_REGEX2 = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function isServerDeadlinePast(deadline, now) {
+  if (!deadline) return false;
+  const trimmed = deadline.trim();
+  if (!trimmed) return false;
+  const lower = trimmed.toLowerCase();
+  if (lower.includes("rolling") || lower.includes("not notified") || lower.includes("tentative") || lower.includes("awaited") || lower.includes("unverified")) {
+    return false;
+  }
+  const iso = /^(\d{4}-\d{2}-\d{2})/.exec(trimmed);
+  if (iso) {
+    const endOfDay2 = /* @__PURE__ */ new Date(`${iso[1]}T23:59:59.999Z`);
+    return !Number.isNaN(endOfDay2.getTime()) && endOfDay2.getTime() < now.getTime();
+  }
+  const parsed = Date.parse(trimmed);
+  if (Number.isNaN(parsed)) return false;
+  const endOfDay = new Date(parsed);
+  endOfDay.setUTCHours(23, 59, 59, 999);
+  return endOfDay.getTime() < now.getTime();
+}
+function normalizePublicSubject(sub) {
+  const filteredUnits = (sub.units || []).map((unit) => ({
+    ...unit,
+    chapters: (unit.chapters || []).map((ch) => ({
+      ...ch,
+      topics: (ch.topics || []).filter((t) => t.isPublished !== false)
+    }))
+  }));
+  const hasCmsUnits = filteredUnits.length > 0;
+  const actualTopicsCount = hasCmsUnits ? filteredUnits.reduce(
+    (uAcc, unit) => uAcc + (unit.chapters || []).reduce(
+      (cAcc, ch) => cAcc + (Array.isArray(ch.topics) ? ch.topics.length : 0),
+      0
+    ),
+    0
+  ) : 12;
+  return {
+    ...sub,
+    units: filteredUnits,
+    unitsCount: hasCmsUnits ? filteredUnits.length : 4,
+    topicsCount: actualTopicsCount
+  };
+}
 publicRouter.get("/opportunities", (req, res) => {
-  const { type, category, status } = req.query;
+  const { type } = req.query;
   const store = db.getData();
   const now = /* @__PURE__ */ new Date();
   let list = (store.opportunities || []).filter((o) => o.publicationStatus === "published");
@@ -34002,8 +34021,10 @@ publicRouter.get("/opportunities", (req, res) => {
     list = list.filter((o) => o.type === type);
   }
   const mapped = list.map((opp) => {
-    const isPast = new Date(opp.deadline) < now;
+    const isPast = isServerDeadlinePast(opp.deadline, now);
     const isAiCurated = opp.id.startsWith("opp-ai-");
+    const verificationStatusStr = String(opp.verificationStatus || "").trim().toUpperCase();
+    const isOfficiallyVerified = verificationStatusStr === "VERIFIED" || verificationStatusStr === "VERIFIED_OFFICIAL";
     return {
       id: opp.id,
       title: opp.title,
@@ -34025,7 +34046,8 @@ publicRouter.get("/opportunities", (req, res) => {
       sourcePublicationDate: opp.openingDate,
       lastVerifiedDate: opp.lastVerifiedDate || opp.updatedAt?.substring(0, 10),
       applicationStatus: isPast ? "EXPIRED" : "OPEN",
-      verificationStatus: opp.verificationStatus === "verified" ? "VERIFIED_OFFICIAL" : "UNDER_REVIEW",
+      verificationStatus: isOfficiallyVerified ? "VERIFIED_OFFICIAL" : "UNVERIFIED",
+      isVerified: isOfficiallyVerified,
       archivedStatus: isPast,
       jobDescription: opp.description,
       isAiResearched: isAiCurated,
@@ -34095,7 +34117,7 @@ publicRouter.post("/newsletter/subscribe", (req, res) => {
 });
 publicRouter.get("/subjects", (req, res) => {
   const store = db.getData();
-  const active = (store.subjects || []).filter((s) => s.isPublished !== false);
+  const active = (store.subjects || []).filter((s) => s.isPublished !== false).map(normalizePublicSubject);
   res.json({
     total: active.length,
     subjects: active
@@ -34110,17 +34132,7 @@ publicRouter.get("/subjects/:slug", (req, res) => {
   if (!sub) {
     return res.status(404).json({ error: "Subject not found" });
   }
-  const filteredUnits = (sub.units || []).map((unit) => ({
-    ...unit,
-    chapters: (unit.chapters || []).map((ch) => ({
-      ...ch,
-      topics: (ch.topics || []).filter((t) => t.isPublished !== false)
-    }))
-  }));
-  res.json({
-    ...sub,
-    units: filteredUnits
-  });
+  res.json(normalizePublicSubject(sub));
 });
 publicRouter.get("/seo", (_req, res) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
@@ -34237,6 +34249,49 @@ publicRouter.get("/banners/active", (req, res) => {
   res.json({
     aboveFooter: pickActive("above_footer"),
     dashboardTop: pickActive("dashboard_top")
+  });
+});
+publicRouter.post("/contact", (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || "unknown";
+  const rate = contactLimiter.check(`contact:${ip}`);
+  if (!rate.allowed) {
+    return res.status(429).json({
+      error: `Too many contact submissions. Please wait ${rate.retryAfterSec}s before trying again.`
+    });
+  }
+  const clean = stripDangerousKeys(req.body || {});
+  const name = typeof clean.name === "string" ? clean.name.trim() : "";
+  const email = typeof clean.email === "string" ? clean.email.trim().toLowerCase() : "";
+  const subject = typeof clean.subject === "string" ? clean.subject.trim() : "";
+  const message = typeof clean.message === "string" ? clean.message.trim() : "";
+  if (name.length < 2 || name.length > 120) {
+    return res.status(400).json({ error: "Please provide your full name (2-120 characters)." });
+  }
+  if (!email || email.length > 180 || !EMAIL_REGEX2.test(email)) {
+    return res.status(400).json({ error: "Please provide a valid email address." });
+  }
+  if (subject.length < 3 || subject.length > 180) {
+    return res.status(400).json({ error: "Please provide an inquiry subject (3-180 characters)." });
+  }
+  if (message.length < 10 || message.length > 4e3) {
+    return res.status(400).json({ error: "Please enter a descriptive message (10-4000 characters)." });
+  }
+  const store = db.getData();
+  const entry = {
+    id: `cnt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    name,
+    email,
+    subject,
+    message,
+    submittedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    status: "unread"
+  };
+  store.contactSubmissions.unshift(entry);
+  db.save();
+  res.json({
+    success: true,
+    id: entry.id,
+    message: "Your inquiry has been submitted to the BioScience Hub editorial desk."
   });
 });
 

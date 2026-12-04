@@ -8,13 +8,69 @@ const newsletterLimiter = new BoundedSlidingWindowLimiter(8, 10 * 60 * 1000);
 const contactLimiter = new BoundedSlidingWindowLimiter(6, 15 * 60 * 1000);
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+function isServerDeadlinePast(deadline: string | undefined, now: Date): boolean {
+  if (!deadline) return false;
+  const trimmed = deadline.trim();
+  if (!trimmed) return false;
+  const lower = trimmed.toLowerCase();
+  if (
+    lower.includes('rolling') ||
+    lower.includes('not notified') ||
+    lower.includes('tentative') ||
+    lower.includes('awaited') ||
+    lower.includes('unverified')
+  ) {
+    return false;
+  }
+  const iso = /^(\d{4}-\d{2}-\d{2})/.exec(trimmed);
+  if (iso) {
+    const endOfDay = new Date(`${iso[1]}T23:59:59.999Z`);
+    return !Number.isNaN(endOfDay.getTime()) && endOfDay.getTime() < now.getTime();
+  }
+  const parsed = Date.parse(trimmed);
+  if (Number.isNaN(parsed)) return false;
+  const endOfDay = new Date(parsed);
+  endOfDay.setUTCHours(23, 59, 59, 999);
+  return endOfDay.getTime() < now.getTime();
+}
+
+function normalizePublicSubject(sub: any) {
+  const filteredUnits = (sub.units || []).map((unit: any) => ({
+    ...unit,
+    chapters: (unit.chapters || []).map((ch: any) => ({
+      ...ch,
+      topics: (ch.topics || []).filter((t: any) => t.isPublished !== false),
+    })),
+  }));
+
+  const hasCmsUnits = filteredUnits.length > 0;
+  const actualTopicsCount = hasCmsUnits
+    ? filteredUnits.reduce(
+        (uAcc: number, unit: any) =>
+          uAcc +
+          (unit.chapters || []).reduce(
+            (cAcc: number, ch: any) => cAcc + (Array.isArray(ch.topics) ? ch.topics.length : 0),
+            0
+          ),
+        0
+      )
+    : 12;
+
+  return {
+    ...sub,
+    units: filteredUnits,
+    unitsCount: hasCmsUnits ? filteredUnits.length : 4,
+    topicsCount: actualTopicsCount,
+  };
+}
+
 /**
  * GET /api/public/opportunities
  * Returns verified, published opportunities (jobs, internships, scholarships, research)
  * dynamically merged with live AI research discoveries.
  */
 publicRouter.get('/opportunities', (req: Request, res: Response) => {
-  const { type, category, status } = req.query;
+  const { type } = req.query;
   const store = db.getData();
   const now = new Date();
 
@@ -26,8 +82,11 @@ publicRouter.get('/opportunities', (req: Request, res: Response) => {
 
   // Format into frontend BiotechJob / Opportunity format
   const mapped = list.map((opp) => {
-    const isPast = new Date(opp.deadline) < now;
+    const isPast = isServerDeadlinePast(opp.deadline, now);
     const isAiCurated = opp.id.startsWith('opp-ai-');
+    const verificationStatusStr = String(opp.verificationStatus || '').trim().toUpperCase();
+    const isOfficiallyVerified =
+      verificationStatusStr === 'VERIFIED' || verificationStatusStr === 'VERIFIED_OFFICIAL';
 
     return {
       id: opp.id,
@@ -50,7 +109,8 @@ publicRouter.get('/opportunities', (req: Request, res: Response) => {
       sourcePublicationDate: opp.openingDate,
       lastVerifiedDate: opp.lastVerifiedDate || opp.updatedAt?.substring(0, 10),
       applicationStatus: isPast ? 'EXPIRED' : 'OPEN',
-      verificationStatus: opp.verificationStatus === 'verified' ? 'VERIFIED_OFFICIAL' : 'UNDER_REVIEW',
+      verificationStatus: isOfficiallyVerified ? 'VERIFIED_OFFICIAL' : 'UNVERIFIED',
+      isVerified: isOfficiallyVerified,
       archivedStatus: isPast,
       jobDescription: opp.description,
       isAiResearched: isAiCurated,
@@ -155,7 +215,9 @@ publicRouter.post('/newsletter/subscribe', (req: Request, res: Response) => {
  */
 publicRouter.get('/subjects', (req: Request, res: Response) => {
   const store = db.getData();
-  const active = (store.subjects || []).filter((s) => s.isPublished !== false);
+  const active = (store.subjects || [])
+    .filter((s) => s.isPublished !== false)
+    .map(normalizePublicSubject);
   res.json({
     total: active.length,
     subjects: active,
@@ -176,18 +238,7 @@ publicRouter.get('/subjects/:slug', (req: Request, res: Response) => {
     return res.status(404).json({ error: 'Subject not found' });
   }
 
-  const filteredUnits = (sub.units || []).map((unit: any) => ({
-    ...unit,
-    chapters: (unit.chapters || []).map((ch: any) => ({
-      ...ch,
-      topics: (ch.topics || []).filter((t: any) => t.isPublished !== false),
-    })),
-  }));
-
-  res.json({
-    ...sub,
-    units: filteredUnits,
-  });
+  res.json(normalizePublicSubject(sub));
 });
 
 /**

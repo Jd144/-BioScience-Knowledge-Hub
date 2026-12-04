@@ -93,6 +93,14 @@ function PageLoadingFallback() {
   );
 }
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 function AppContent() {
   const { isMaintenanceActive, loading: maintenanceLoading } = useMaintenance();
   const { syncRouteTheme } = useTheme();
@@ -282,6 +290,7 @@ export default function App() {
             <MaintenanceProvider>
               <SiteConfigProvider>
                 <BrowserRouter>
+                  <ScrollToTop />
                   <AppContent />
                 </BrowserRouter>
               </SiteConfigProvider>

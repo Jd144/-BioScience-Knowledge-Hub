@@ -4,6 +4,8 @@ import { useLanguage } from '../../context/LanguageContext.tsx';
 import { CORE_SUBJECTS } from '../../data/subjectsData.ts';
 import type { Subject } from '../../types/index.ts';
 import { safeFetchJson } from '../../utils/safeApi.ts';
+import { getActualSubjectCounts } from '../../utils/subjectCounts.ts';
+import { formatPlural } from '../../utils/opportunityStatus.ts';
 import { Search, ArrowRight } from 'lucide-react';
 
 export const SubjectsPage: React.FC = () => {
@@ -43,7 +45,7 @@ export const SubjectsPage: React.FC = () => {
       {/* Page Header */}
       <div className="max-w-3xl">
         <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-1">
-          Knowledge Base Directory
+          {t('Knowledge Base Directory', 'Knowledge Base Directory (Bilingual)')}
         </div>
         <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
           {t(`${subjects.length} Core Biotechnology Subjects`, `${subjects.length} Core Biotechnology Subjects`)}
@@ -73,6 +75,7 @@ export const SubjectsPage: React.FC = () => {
         {filteredSubjects.map((sub) => {
           const objectives = sub.learningObjectives?.[language === 'hinglish' ? 'hinglish' : 'en'] || [];
           const refsCount = Array.isArray(sub.references) ? sub.references.length : 0;
+          const { unitsCount, topicsCount } = getActualSubjectCounts(sub as Subject & { units?: any[] });
           return (
             <div
               key={sub.id}
@@ -81,10 +84,10 @@ export const SubjectsPage: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-mono text-cyan-700 font-bold bg-cyan-50 px-2 py-0.5 rounded">
-                    Subject {String(sub.orderIndex || 1).padStart(2, '0')}
+                    {String(sub.orderIndex || 1).padStart(2, '0')}
                   </span>
                   <span className="text-[11px] text-slate-400 font-mono">
-                    {sub.unitsCount} Units · {sub.topicsCount} Topics
+                    {formatPlural(unitsCount, 'Unit')} · {formatPlural(topicsCount, 'Topic')}
                   </span>
                 </div>
 
@@ -98,7 +101,7 @@ export const SubjectsPage: React.FC = () => {
                 {objectives.length > 0 && (
                   <div className="mt-4 pt-3 border-t border-slate-100">
                     <div className="text-[11px] font-semibold text-slate-700 mb-1.5 uppercase tracking-wider">
-                      Key Focus Areas:
+                      {t('Key Focus Areas:', 'Important Topics:')}
                     </div>
                     <ul className="text-xs text-slate-500 space-y-1">
                       {objectives.slice(0, 2).map((obj: string, i: number) => (
@@ -114,13 +117,13 @@ export const SubjectsPage: React.FC = () => {
 
               <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
                 <span className="text-[11px] text-slate-400">
-                  {refsCount} Reference Works
+                  {formatPlural(refsCount, 'Reference Work')}
                 </span>
                 <Link
                   to={`/subjects/${sub.slug}`}
                   className="px-3.5 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors flex items-center gap-1.5"
                 >
-                  <span>Enter Subject</span>
+                  <span>{t('Enter Subject', 'Subject Padhein')}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>

@@ -8,6 +8,9 @@ import { BannerDisplayBar, BannerDisplayData } from '../../components/common/Ban
 import { safeFetchJson } from '../../utils/safeApi.ts';
 import { getSupabase } from '../../services/supabaseClient.ts';
 import { WeeklyEditionBookmark } from '../../types/weeklyEdition.ts';
+import { getActualSubjectCounts } from '../../utils/subjectCounts.ts';
+import { formatPlural } from '../../utils/opportunityStatus.ts';
+import type { Subject } from '../../types/index.ts';
 import {
   User,
   GraduationCap,
@@ -38,6 +41,7 @@ export const DashboardPage: React.FC = () => {
     latestTitle: string | null;
   } | null>(null);
   const [savedWeeklyEditions, setSavedWeeklyEditions] = useState<WeeklyEditionBookmark[]>([]);
+  const [subjects, setSubjects] = useState<Subject[]>(CORE_SUBJECTS);
 
   // If user is not logged in, redirect to login page
   React.useEffect(() => {
@@ -49,6 +53,14 @@ export const DashboardPage: React.FC = () => {
   useEffect(() => {
     if (!user) return;
     let active = true;
+    safeFetchJson<{ subjects: Subject[] }>('/api/public/subjects', { cache: 'no-store' })
+      .then((res) => {
+        if (active && res.ok && res.data && Array.isArray(res.data.subjects)) {
+          setSubjects([...res.data.subjects].sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0)));
+        }
+      })
+      .catch(() => {});
+
     safeFetchJson<{ dashboardTop: BannerDisplayData | null }>('/api/public/banners/active', {
       cache: 'no-store',
     })
@@ -360,21 +372,30 @@ export const DashboardPage: React.FC = () => {
             <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
               <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Your Enrolled Biotechnology Subjects</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {CORE_SUBJECTS.map((sub) => (
-                  <div key={sub.id} className="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-lg border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
-                    <div>
-                      <div className="text-xs font-mono text-cyan-700 dark:text-cyan-400 font-semibold">Subject 0{sub.orderIndex}</div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-0.5">{sub.name.en}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">{sub.unitsCount} Units · {sub.topicsCount} Topics</div>
+                {subjects.map((sub) => {
+                  const { unitsCount, topicsCount } = getActualSubjectCounts(sub as Subject & { units?: any[] });
+                  return (
+                    <div key={sub.id} className="p-4 bg-slate-50 dark:bg-slate-800/70 rounded-lg border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
+                      <div>
+                        <div className="text-xs font-mono text-cyan-700 dark:text-cyan-400 font-semibold">
+                          Subject {String(sub.orderIndex || 1).padStart(2, '0')}
+                        </div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+                          {language === 'hinglish' ? sub.name.hinglish : sub.name.en}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                          {formatPlural(unitsCount, 'Unit')} · {formatPlural(topicsCount, 'Topic')}
+                        </div>
+                      </div>
+                      <Link
+                        to={`/subjects/${sub.slug}`}
+                        className="mt-3 text-xs text-cyan-700 dark:text-cyan-400 font-semibold hover:underline"
+                      >
+                        Access Syllabus →
+                      </Link>
                     </div>
-                    <Link
-                      to={`/subjects/${sub.slug}`}
-                      className="mt-3 text-xs text-cyan-700 dark:text-cyan-400 font-semibold hover:underline"
-                    >
-                      Access Syllabus →
-                    </Link>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
