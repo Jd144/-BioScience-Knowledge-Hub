@@ -87,6 +87,51 @@ export class AssistantEngine {
     });
   }
 
+  // speechMetadata and speechConfig require v1beta (SDK >= 3.0 defaults to v1).
+  private createTtsClient(): GoogleGenAI | null {
+    const apiKey = this.getApiKey();
+    if (!apiKey) return null;
+    return new GoogleGenAI({
+      apiKey,
+      apiVersion: 'v1beta',
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+  }
+
+  private ensureWavBase64(base64Audio: string): { audioBase64: string; mimeType: string } {
+    const rawBuffer = Buffer.from(base64Audio, 'base64');
+    if (rawBuffer.length >= 4 && rawBuffer.subarray(0, 4).toString('ascii') === 'RIFF') {
+      return { audioBase64: base64Audio, mimeType: 'audio/wav' };
+    }
+    const sampleRate = 24000;
+    const numChannels = 1;
+    const bitsPerSample = 16;
+    const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+    const blockAlign = (numChannels * bitsPerSample) / 8;
+    const header = Buffer.alloc(44);
+    header.write('RIFF', 0);
+    header.writeUInt32LE(36 + rawBuffer.length, 4);
+    header.write('WAVE', 8);
+    header.write('fmt ', 12);
+    header.writeUInt32LE(16, 16);
+    header.writeUInt16LE(1, 20);
+    header.writeUInt16LE(numChannels, 22);
+    header.writeUInt32LE(sampleRate, 24);
+    header.writeUInt32LE(byteRate, 28);
+    header.writeUInt16LE(blockAlign, 32);
+    header.writeUInt16LE(bitsPerSample, 34);
+    header.write('data', 36);
+    header.writeUInt32LE(rawBuffer.length, 40);
+    return {
+      audioBase64: Buffer.concat([header, rawBuffer]).toString('base64'),
+      mimeType: 'audio/wav',
+    };
+  }
+
   public resolveSafeMaleVoice(voiceName?: string | null): MaleVoiceOption['id'] {
     if (voiceName && VALID_MALE_VOICE_IDS.has(voiceName)) {
       return voiceName as MaleVoiceOption['id'];
@@ -463,8 +508,13 @@ export class AssistantEngine {
         throw quotaError;
       }
 
-      const unavailableError: any = new Error('Virtual Assistant is temporarily unavailable. Check Admin AI Control Center configuration.');
-      unavailableError.code = 'provider_unavailable';
+      const hasAnyEligible = aiEngine.getEligibleProviders().length > 0;
+      const unavailableError: any = new Error(
+        hasAnyEligible
+          ? 'Virtual Assistant is temporarily unavailable on the AI provider. Please try again shortly.'
+          : 'Virtual Assistant AI service is not configured with an active API key yet.'
+      );
+      unavailableError.code = hasAnyEligible ? 'provider_unavailable' : 'api_key_missing';
       unavailableError.status = 503;
       throw unavailableError;
     }
@@ -474,7 +524,7 @@ export class AssistantEngine {
     const store = db.getData();
     const cfg = store.assistantConfig;
     if (cfg.syncWithAdminAiConfig !== false && store.aiConfig.providerSettings?.gemini?.enabled === false) {
-      const err: any = new Error('Gemini provider is currently disabled in Admin AI Control Center.');
+      const err: any = new Error('Gemini speech provider is currently disabled.');
       err.code = 'provider_disabled';
       err.status = 503;
       throw err;
@@ -607,13 +657,13 @@ export class AssistantEngine {
     const store = db.getData();
     const cfg = store.assistantConfig;
     if (cfg.syncWithAdminAiConfig !== false && store.aiConfig.providerSettings?.gemini?.enabled === false) {
-      const err: any = new Error('Gemini provider is currently disabled in Admin AI Control Center.');
+      const err: any = new Error('Gemini voice synthesis provider is currently disabled.');
       err.code = 'provider_disabled';
       err.status = 503;
       throw err;
     }
 
-    const client = this.createClient();
+    const client = this.createTtsClient();
     if (!client) {
       const err: any = new Error('GEMINI_API_KEY is not configured for server voice synthesis.');
       err.code = 'api_key_missing';
@@ -672,17 +722,18 @@ export class AssistantEngine {
       const parts = response?.candidates?.[0]?.content?.parts || [];
       const audioPart = parts.find((p: any) => p?.inlineData?.data);
       const inlineData = audioPart?.inlineData;
-      const audioBase64 = inlineData?.data;
-      const mimeType = inlineData?.mimeType || 'audio/wav';
+      const rawAudioBase64 = inlineData?.data;
 
-      if (!audioBase64) {
+      if (!rawAudioBase64) {
         throw new Error('TTS model did not return audio data.');
       }
 
+      const wav = this.ensureWavBase64(rawAudioBase64);
+
       db.incrementAiUsage(Math.ceil(spokenText.length / 4));
       return {
-        audioBase64,
-        mimeType,
+        audioBase64: wav.audioBase64,
+        mimeType: wav.mimeType,
         model,
         voiceName,
         languageStyle,

@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
-import { INTERNSHIP_OPPORTUNITIES } from '../../data/internshipsData.ts';
 import { resolveOpportunityStatus, isOpportunityVerified } from '../../utils/opportunityStatus.ts';
 import {
   GraduationCap,
@@ -24,14 +23,16 @@ export const InternshipsPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'OPEN' | 'EXPIRED' | 'UNVERIFIED'>('ALL');
   const [liveDbInternships, setLiveDbInternships] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
-  // Fetch live opportunities published by the Autonomous AI engine & Admin CMS
+  // Fetch live verified, non-expired internships from API
   useEffect(() => {
-    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities?type=internship')
+    let active = true;
+    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities?type=internship', { cache: 'no-store' })
       .then((res) => {
+        if (!active) return;
         if (res.ok && res.data && res.data.opportunities && Array.isArray(res.data.opportunities)) {
           const data = res.data;
-          // Map to internship interface shape
           const mapped = data.opportunities.map((opp: any) => ({
             id: opp.id,
             title: opp.title,
@@ -57,16 +58,17 @@ export const InternshipsPage: React.FC = () => {
           setLiveDbInternships(mapped);
         }
       })
-      .catch((e) => console.warn('Could not load live database internships:', e));
+      .catch((e) => console.warn('Could not load live database internships:', e))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const combinedInternships = useMemo(() => {
-    const map = new Map<string, any>();
-    liveDbInternships.forEach((item) => map.set(item.id, item));
-    INTERNSHIP_OPPORTUNITIES.forEach((item) => {
-      if (!map.has(item.id)) map.set(item.id, item);
-    });
-    return Array.from(map.values()).map((item) => ({
+    return liveDbInternships.map((item) => ({
       ...item,
       resolvedStatus: resolveOpportunityStatus(item),
       isVerifiedOfficial: isOpportunityVerified(item),
@@ -202,11 +204,21 @@ export const InternshipsPage: React.FC = () => {
           <span>Zero fabricated deadlines</span>
         </div>
 
-        {filteredInternships.length === 0 ? (
+        {loading ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-xs text-slate-500">
+            Loading verified summer fellowships & internships...
+          </div>
+        ) : filteredInternships.length === 0 ? (
           <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
             <GraduationCap className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-sm font-semibold text-slate-800">No matching internships found</h3>
-            <p className="text-xs text-slate-500 mt-1">Try switching status filters or clearing your search term.</p>
+            <h3 className="text-sm font-semibold text-slate-800">
+              {combinedInternships.length === 0 ? 'Currently auditing & verifying official fellowship cycles' : 'No matching internships found'}
+            </h3>
+            <p className="text-xs text-slate-500 mt-1">
+              {combinedInternships.length === 0
+                ? 'Expired and unverified internship cycles have been moved to Admin drafts while official 2027 announcements are verified.'
+                : 'Try switching status filters or clearing your search term.'}
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

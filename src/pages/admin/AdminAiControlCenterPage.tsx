@@ -146,6 +146,7 @@ export const AdminAiControlCenterPage: React.FC = () => {
   // Loading & Action states
   const [loading, setLoading] = useState(true);
   const [pingingProviders, setPingingProviders] = useState(false);
+  const [runningAllTasks, setRunningAllTasks] = useState(false);
   const [researching, setResearching] = useState(false);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -327,6 +328,38 @@ export const AdminAiControlCenterPage: React.FC = () => {
       setActionError(res.error || 'Health check failed.');
     }
     setPingingProviders(false);
+  };
+
+  // Run Full Link Audit, Quarantine Drafts & All Scheduled Catch-Up AI Tasks Today
+  const handleRunAllTasksToday = async () => {
+    setRunningAllTasks(true);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      const res = await safeFetchJson<{ success: boolean; result: any }>('/api/admin/ai/tasks/run-all-now', {
+        method: 'POST',
+      });
+      if (res.ok && res.data?.result) {
+        const r = res.data.result;
+        const draftedOpps = r.auditResult?.quarantinedOpportunities ?? 0;
+        const draftedNews = r.auditResult?.quarantinedNews ?? 0;
+        setActionSuccess(
+          `Catch-up audit complete for ${r.dateIST}: ${draftedOpps} expired/unverified opportunit(ies) and ${draftedNews} news item(s) quarantined to Admin Drafts, ${r.deadlinePopupsSynced ?? 0} deadline alert(s) synced, ${r.researchedCount ?? 0} new research lead(s) queued.`
+        );
+        fetchStatus();
+        fetchResearchQueue();
+        fetchExamProposals();
+        fetchDispatches();
+        fetchDeadlinesPreview();
+        fetchLogs();
+      } else {
+        setActionError(res.error || 'Catch-up task execution failed.');
+      }
+    } catch (e: any) {
+      setActionError(e?.message || 'Catch-up execution failed.');
+    } finally {
+      setRunningAllTasks(false);
+    }
   };
 
   // Run Research Cycle
@@ -661,6 +694,16 @@ export const AdminAiControlCenterPage: React.FC = () => {
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>₹0 Budget • Paid Fallback Disabled</span>
           </div>
+
+          {/* Run Audit & Catch-Up Tasks Today */}
+          <button
+            onClick={handleRunAllTasksToday}
+            disabled={runningAllTasks}
+            className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Play className={`w-3.5 h-3.5 ${runningAllTasks ? 'animate-pulse' : ''}`} />
+            <span>{runningAllTasks ? 'Running Audit & Tasks...' : 'Run Audit & All AI Tasks Today'}</span>
+          </button>
 
           {/* Health Check Button */}
           <button

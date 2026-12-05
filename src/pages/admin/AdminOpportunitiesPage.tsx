@@ -115,12 +115,31 @@ export const AdminOpportunitiesPage: React.FC = () => {
     });
   };
 
+  const draftCount = opportunities.filter((o) => o.publicationStatus === 'draft').length;
+
+  const handleQuickPublish = async (opp: any) => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    const res = await safeFetchJson<{ success: boolean }>(`/api/admin/cms/opportunities/${opp.id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ publicationStatus: 'published' }),
+    });
+    if (!res.ok) {
+      setErrorMsg(res.error || 'Failed to publish opportunity.');
+      return;
+    }
+    setSuccessMsg(`Published "${opp.title}" to public site.`);
+    fetchOpportunities();
+  };
+
   // Filtered list
   const filtered = opportunities.filter((opp) => {
     if (filterType !== 'all' && opp.type !== filterType) return false;
     if (filterStatus === 'active' && opp.isExpired) return false;
     if (filterStatus === 'expired' && !opp.isExpired) return false;
     if (filterStatus === 'unverified' && opp.verificationStatus === 'verified') return false;
+    if (filterStatus === 'draft' && opp.publicationStatus !== 'draft') return false;
+    if (filterStatus === 'published' && opp.publicationStatus !== 'published') return false;
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -139,9 +158,18 @@ export const AdminOpportunitiesPage: React.FC = () => {
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <Briefcase className="w-6 h-6 text-cyan-400" />
             <h1 className="text-2xl font-bold text-white tracking-tight">Opportunities CMS</h1>
+            {draftCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setFilterStatus('draft')}
+                className="px-2.5 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-sans font-semibold hover:bg-amber-500/25 transition-colors"
+              >
+                {draftCount} in Drafts
+              </button>
+            )}
           </div>
           <p className="text-xs text-slate-400 mt-1">
             Jobs, Fellowships, Admissions & Internships with zero fabricated data and automated deadline expiration.
@@ -200,6 +228,8 @@ export const AdminOpportunitiesPage: React.FC = () => {
             className="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-sans"
           >
             <option value="all">All Statuses</option>
+            <option value="published">Published (Live)</option>
+            <option value="draft">Drafts (Quarantined) ({draftCount})</option>
             <option value="active">Active & Open</option>
             <option value="expired">Expired Deadlines</option>
             <option value="unverified">Unverified Only</option>
@@ -476,7 +506,16 @@ export const AdminOpportunitiesPage: React.FC = () => {
                         {opp.publicationStatus}
                       </span>
                     </td>
-                    <td className="p-3.5 text-right space-x-2">
+                    <td className="p-3.5 text-right space-x-2 whitespace-nowrap">
+                      {opp.publicationStatus !== 'published' && (
+                        <button
+                          onClick={() => handleQuickPublish(opp)}
+                          className="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-[11px] font-sans font-semibold"
+                          title="Publish to public website"
+                        >
+                          Publish
+                        </button>
+                      )}
                       <button
                         onClick={() => {
                           setEditingItem({ ...opp });

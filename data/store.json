@@ -1,4 +1,10 @@
 {
+  "systemSetup": {
+    "completed": true,
+    "completedAt": "2026-12-05T15:03:55.301Z",
+    "lockedByUserId": "usr-superadmin-01",
+    "setupMethod": "env_password"
+  },
   "adminUsers": [
     {
       "id": "usr-superadmin-01",
@@ -897,30 +903,8 @@
       }
     }
   ],
-  "contactSubmissions": [
-    {
-      "id": "cnt-01",
-      "name": "Prof. Ananya Sharma",
-      "email": "ananya.s@biotech-univ.ac.in",
-      "subject": "Curriculum mapping for Molecular Genetics unit",
-      "message": "The transcriptional regulation diagrams are extraordinarily clear. We have recommended BioScience Hub to our M.Sc. Biotechnology first semester cohort.",
-      "submittedAt": "2026-11-06T10:27:07.123Z",
-      "status": "read"
-    }
-  ],
-  "newsletterSubscribers": [
-    {
-      "id": "sub-01",
-      "email": "scholar.biotech@research.org",
-      "subscribedAt": "2026-11-05T10:27:07.123Z",
-      "status": "active",
-      "preferredCategories": [
-        "Competitive Exams",
-        "Research Fellowships",
-        "Lab Protocols"
-      ]
-    }
-  ],
+  "contactSubmissions": [],
+  "newsletterSubscribers": [],
   "mediaFiles": [],
   "articles": [
     {
@@ -959,12 +943,12 @@
       "applicationUrl": "https://rcb.res.in/index.php?param=apply",
       "sourceUrl": "https://rcb.res.in",
       "verificationStatus": "verified",
-      "publicationStatus": "published",
+      "publicationStatus": "draft",
       "lastVerifiedDate": "2026-11-01",
       "nextReviewDate": "2026-11-20",
       "verifiedBy": "charanjaydeep712@gmail.com",
       "createdAt": "2026-11-07T10:27:07.123Z",
-      "updatedAt": "2026-11-07T10:27:07.123Z"
+      "updatedAt": "2026-12-05T15:38:31.729Z"
     },
     {
       "id": "opp-02",
@@ -982,12 +966,12 @@
       "applicationUrl": "https://webjapps.ias.ac.in/",
       "sourceUrl": "https://webjapps.ias.ac.in/",
       "verificationStatus": "verified",
-      "publicationStatus": "published",
+      "publicationStatus": "draft",
       "lastVerifiedDate": "2026-11-01",
       "nextReviewDate": "2026-11-12",
       "verifiedBy": "charanjaydeep712@gmail.com",
       "createdAt": "2026-11-07T10:27:07.123Z",
-      "updatedAt": "2026-11-07T10:27:07.123Z"
+      "updatedAt": "2026-12-05T15:38:31.729Z"
     },
     {
       "id": "opp-03",
@@ -1005,12 +989,633 @@
       "applicationUrl": "https://dbt.nta.ac.in",
       "sourceUrl": "https://dbt.nta.ac.in",
       "verificationStatus": "verified",
-      "publicationStatus": "published",
+      "publicationStatus": "draft",
       "lastVerifiedDate": "2026-10-25",
       "nextReviewDate": "2026-12-01",
       "verifiedBy": "charanjaydeep712@gmail.com",
       "createdAt": "2026-11-07T10:27:07.123Z",
-      "updatedAt": "2026-11-07T10:27:07.123Z"
+      "updatedAt": "2026-12-05T15:38:31.729Z"
+    },
+    {
+      "id": "job-biocon-qa-02",
+      "type": "job",
+      "title": "Quality Assurance Executive – Biologics & Biosimilars",
+      "organization": "Biocon Biologics Ltd.",
+      "description": "Review of recombinant protein manufacturing deviation reports, change controls, CAPA management, and validation protocols for monoclonal antibody fill-finish lines.",
+      "eligibility": "B.Tech / M.Sc. in Biotechnology or Biochemistry with knowledge of cGMP, US-FDA 21 CFR Part 211, and batch manufacturing records (BMR).",
+      "qualification": "B.Tech / M.Sc. in Biotechnology, Biochemistry, or Industrial Microbiology",
+      "location": "Bengaluru, Karnataka",
+      "stipendOrSalary": "Industry standard package (contact corporate recruiter)",
+      "openingDate": "2026-10-01",
+      "deadline": "Rolling",
+      "officialNotificationUrl": "https://www.biocon.com/careers/",
+      "applicationUrl": "https://www.biocon.com/careers/",
+      "sourceUrl": "https://www.biocon.com/careers/",
+      "verificationStatus": "unverified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "job-syngene-ra-01",
+      "type": "job",
+      "title": "Research Associate – Upstream Cell Culture & Microbial Fermentation",
+      "organization": "Syngene International Ltd.",
+      "description": "Execution of fed-batch fermentation runs, dissolved oxygen/pH monitoring, metabolic byproduct quantification, and seed train expansion.",
+      "eligibility": "M.Sc./M.Tech with laboratory experience in mammalian (CHO) suspension cell culture or microbial fermentation (E. coli, Pichia) in benchtop bioreactors (3L to 10L).",
+      "qualification": "M.Sc. / M.Tech in Biotechnology, Biochemical Engineering, or Industrial Microbiology",
+      "location": "Bengaluru, Karnataka",
+      "stipendOrSalary": "Industry standard package (contact corporate recruiter)",
+      "openingDate": "2026-10-10",
+      "deadline": "Rolling",
+      "officialNotificationUrl": "https://www.syngeneintl.com/careers/",
+      "applicationUrl": "https://www.syngeneintl.com/careers/",
+      "sourceUrl": "https://www.syngeneintl.com/careers/",
+      "verificationStatus": "unverified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "job-igib-jrf-03",
+      "type": "job",
+      "title": "Project Staff / JRF – Genomics Research (Rolling Repository)",
+      "organization": "CSIR - Institute of Genomics and Integrative Biology (IGIB), Delhi",
+      "description": "General empanelment portal for project JRFs in targeted sequencing, variant interpretation, and experimental biology.",
+      "eligibility": "M.Sc. in Biotechnology, Genetics, or Biochemistry with valid CSIR-UGC NET, GAT-B, DBT-BET, or GATE score.",
+      "qualification": "M.Sc. in Life Sciences / Biotechnology / Genetics / Bioinformatics with national eligibility",
+      "location": "New Delhi, Delhi",
+      "stipendOrSalary": "₹37,000 + 24% HRA per month (As per CSIR guidelines for JRF)",
+      "openingDate": "2026-10-15",
+      "deadline": "Rolling",
+      "officialNotificationUrl": "https://www.igib.res.in/career/project-staff",
+      "applicationUrl": "https://www.igib.res.in/career/project-staff",
+      "sourceUrl": "https://www.igib.res.in",
+      "verificationStatus": "unverified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "job-actrec-winter-04",
+      "type": "job",
+      "title": "Scientific Assistant / Project Associate – Bioinformatics Pipeline",
+      "organization": "Tata Memorial Centre - ACTREC, Navi Mumbai",
+      "description": "Automated processing of whole-genome and RNA-seq data from pediatric oncology trials.",
+      "eligibility": "Post-graduate degree in Bioinformatics or B.Tech with demonstrated competency in Nextflow, Python, Linux scripting, and somatic mutation calling pipelines.",
+      "qualification": "M.Sc. / B.Tech in Bioinformatics, Computational Biology, or Biotechnology",
+      "location": "Navi Mumbai, Maharashtra",
+      "stipendOrSalary": "₹25,000 - ₹35,000 per month (Consolidated)",
+      "openingDate": "2026-10-12",
+      "deadline": "Rolling",
+      "officialNotificationUrl": "https://actrec.gov.in/careers",
+      "applicationUrl": "https://actrec.gov.in/careers",
+      "sourceUrl": "https://actrec.gov.in/careers",
+      "verificationStatus": "unverified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "job-nii-jrf-01",
+      "type": "job",
+      "title": "Junior Research Fellow (JRF) – Cancer Genomics & Cell Signaling",
+      "organization": "National Institute of Immunology (NII), New Delhi",
+      "description": "Investigation of receptor tyrosine kinase mutations in chemoresistant lung carcinomas using CRISPR-Cas9 knockout models.",
+      "eligibility": "M.Sc. in Biotechnology / Biochemistry / Life Sciences with CSIR-UGC NET / GAT-B / DBT-BET / GATE qualification.",
+      "qualification": "M.Sc. in Biotechnology / Biochemistry / Life Sciences with national test score",
+      "location": "New Delhi, Delhi",
+      "stipendOrSalary": "₹37,000 + 24% HRA per month (As per DST/DBT OM)",
+      "openingDate": "2026-03-25",
+      "deadline": "2026-04-15",
+      "officialNotificationUrl": "https://www.nii.res.in/careers",
+      "applicationUrl": "https://www.nii.res.in/careers",
+      "sourceUrl": "https://www.nii.res.in/careers",
+      "verificationStatus": "unverified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "job-ils-proj-assoc-03",
+      "type": "job",
+      "title": "Project Associate-I – Plant-Microbe Symbiosis & Metagenomics",
+      "organization": "Institute of Life Sciences (DBT-ILS), Bhubaneswar",
+      "description": "Field soil sampling, 16S/ITS rRNA amplicon sequencing library preparation, and QIIME2 bioinformatics analysis.",
+      "eligibility": "M.Sc. in Biotechnology, Botany, or Microbiology. Preference for candidates with hands-on NGS metagenomic profiling and root microbiome culture.",
+      "qualification": "M.Sc. in Biotechnology, Botany, or Microbiology",
+      "location": "Bhubaneswar, Odisha",
+      "stipendOrSalary": "₹31,000 + 16% HRA (with CSIR/DBT/GATE) or ₹25,000 + HRA",
+      "openingDate": "2026-03-30",
+      "deadline": "2026-04-22",
+      "officialNotificationUrl": "https://www.ils.res.in/advertisements",
+      "applicationUrl": "https://www.ils.res.in/advertisements",
+      "sourceUrl": "https://www.ils.res.in/advertisements",
+      "verificationStatus": "unverified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "job-serum-qc-04",
+      "type": "job",
+      "title": "Quality Control Officer – Recombinant Vaccines Batch Release",
+      "organization": "Serum Institute of India Pvt. Ltd.",
+      "description": "Routine analytical testing of bulk drug substance and finished vials for recombinant polysaccharide-protein conjugate vaccines under WHO-GMP compliance.",
+      "eligibility": "M.Sc. in Biotechnology, Virology, or Microbiology. Expertise in endotoxin testing (LAL assay), SDS-PAGE, ELISA, and antigen potency assays.",
+      "qualification": "M.Sc. in Biotechnology, Virology, or Microbiology",
+      "location": "Pune, Maharashtra",
+      "stipendOrSalary": "₹5.0 - ₹7.2 Lakhs Per Annum",
+      "openingDate": "2026-03-27",
+      "deadline": "2026-04-30",
+      "officialNotificationUrl": "https://www.seruminstitute.com/careers",
+      "applicationUrl": "https://www.seruminstitute.com/careers",
+      "sourceUrl": "https://www.seruminstitute.com/careers",
+      "verificationStatus": "unverified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "job-cdri-tech-06",
+      "type": "job",
+      "title": "Technical Assistant – High-Resolution Mass Spectrometry (HRMS)",
+      "organization": "CSIR - Central Drug Research Institute (CDRI), Lucknow",
+      "description": "Operation, sample preparation, and maintenance of Orbitrap and Q-TOF mass spectrometers for metabolomics profiling and peptide mapping.",
+      "eligibility": "1st Class B.Sc. with Science or B.Tech/M.Sc. in Biotechnology/Analytical Chemistry with 1-year experience in LC-MS/MS or HPLC operation.",
+      "qualification": "1st Class B.Sc. with Science or B.Tech/M.Sc. in Biotechnology/Analytical Chemistry",
+      "location": "Lucknow, Uttar Pradesh",
+      "stipendOrSalary": "Pay Level 6 (₹35,400 - ₹1,12,400 as per 7th CPC)",
+      "openingDate": "2025-11-25",
+      "deadline": "2025-12-26",
+      "officialNotificationUrl": "https://www.cdri.res.in/recruitment",
+      "applicationUrl": "https://www.cdri.res.in/recruitment",
+      "sourceUrl": "https://www.cdri.res.in/recruitment",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "job-drreddy-res-08",
+      "type": "job",
+      "title": "Scientist I – Cell Line Development & Expression Systems",
+      "organization": "Dr. Reddy's Laboratories - Biologics Division",
+      "description": "High-throughput single-cell cloning using FACS / Solentim Cell Metric, methotrexate (MTX) amplification, and clone stability assessment over 60 generations.",
+      "eligibility": "Ph.D. or M.Sc. + 4 years experience in Biotechnology / Molecular Biology.",
+      "qualification": "Ph.D. or M.Sc. + 4 years experience in Biotechnology / Molecular Biology",
+      "location": "Hyderabad, Telangana",
+      "stipendOrSalary": "₹9.0 - ₹13.5 Lakhs Per Annum",
+      "openingDate": "2026-03-26",
+      "deadline": "2026-05-05",
+      "officialNotificationUrl": "https://careers.drreddys.com",
+      "applicationUrl": "https://careers.drreddys.com",
+      "sourceUrl": "https://careers.drreddys.com",
+      "verificationStatus": "unverified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "intern-biocon-academy",
+      "type": "internship",
+      "title": "Biocon Academy Industry Immersion Training & Fellowship",
+      "organization": "Biocon Academy in collaboration with Keck Graduate Institute (USA)",
+      "description": "Rigorous industrial curriculum encompassing upstream fermentation, downstream purification, regulatory compliance, quality control, and biomanufacturing scale-up.",
+      "eligibility": "Graduates/postgraduates in B.Tech/B.E./M.Sc. Biotechnology, Microbiology, Biochemistry with minimum 60% aggregate marks.",
+      "qualification": "B.Tech / B.E. / M.Sc. in Biotechnology, Microbiology, or Biochemistry",
+      "location": "Bengaluru, Karnataka",
+      "stipendOrSalary": "Up to 75% Biocon Merit Scholarship on tuition fees",
+      "openingDate": "2026-09-15",
+      "deadline": "2026-11-25",
+      "officialNotificationUrl": "https://www.bioconacademy.com/programs",
+      "applicationUrl": "https://www.bioconacademy.com/programs",
+      "sourceUrl": "https://www.bioconacademy.com",
+      "verificationStatus": "unverified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "intern-csir-srtp",
+      "type": "internship",
+      "title": "CSIR Summer Research Training Programme (CSIR-SRTP)",
+      "organization": "Council of Scientific & Industrial Research (CSIR India)",
+      "description": "Historical reference entry — official 2026 notification not yet released by CSIR-HRDG.",
+      "eligibility": "Students pursuing M.Sc., B.Tech, M.Tech in Biotechnology, Microbiology, or Bioinformatics.",
+      "qualification": "M.Sc., B.Tech, M.Tech students across Life Sciences",
+      "location": "Participating CSIR laboratories",
+      "stipendOrSalary": "Institutional mentorship and certification",
+      "openingDate": "Not Notified",
+      "deadline": "Not Notified",
+      "officialNotificationUrl": "https://www.csir.res.in",
+      "applicationUrl": "https://www.csir.res.in",
+      "sourceUrl": "https://www.csir.res.in",
+      "verificationStatus": "unverified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "intern-iitb-srfp",
+      "type": "internship",
+      "title": "IIT Bombay Summer Research Internship Award (BSBE Department)",
+      "organization": "Department of Biosciences and Bioengineering, IIT Bombay",
+      "description": "Hands-on immersion in computational biophysics, biomaterials for tissue engineering, microfluidics lab-on-a-chip, or protein crystallography.",
+      "eligibility": "Pre-final year undergraduate (B.Tech 3rd year / Integrated M.Sc. 4th year) with top 10% class rank.",
+      "qualification": "Pre-final year B.Tech / Integrated M.Sc. in Biotechnology or Bioengineering",
+      "location": "Mumbai, Maharashtra",
+      "stipendOrSalary": "₹15,000 total stipend + on-campus hostel accommodation",
+      "openingDate": "2026-02-15",
+      "deadline": "2026-03-31",
+      "officialNotificationUrl": "https://www.bio.iitb.ac.in",
+      "applicationUrl": "https://www.bio.iitb.ac.in",
+      "sourceUrl": "https://www.bio.iitb.ac.in",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "intern-tifr-vsrp",
+      "type": "internship",
+      "title": "TIFR Visiting Students' Research Programme (VSRP 2026 in Biology)",
+      "organization": "Tata Institute of Fundamental Research (TIFR), Mumbai & NCBS Bengaluru",
+      "description": "Exploration of fundamental biological mechanisms: neurobiology, cytoskeletal mechanics, single-molecule fluorescence, and developmental genetics.",
+      "eligibility": "Pre-final year M.Sc. / B.Tech / Integrated M.Sc. students in Life Sciences.",
+      "qualification": "Pre-final year M.Sc. / B.Tech / Integrated M.Sc. in Life Sciences",
+      "location": "Mumbai, Maharashtra & Bengaluru, Karnataka",
+      "stipendOrSalary": "₹7,000 per month + accommodation and travel reimbursement",
+      "openingDate": "2026-01-10",
+      "deadline": "2026-02-28",
+      "officialNotificationUrl": "https://www.tifr.res.in/~vsrp/",
+      "applicationUrl": "https://www.tifr.res.in/~vsrp/",
+      "sourceUrl": "https://www.tifr.res.in/~vsrp/",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "intern-iisc-fellowship",
+      "type": "internship",
+      "title": "IISc Summer Fellowship for SC/ST and Merit Students in Life Sciences",
+      "organization": "Division of Biological Sciences, Indian Institute of Science (IISc), Bengaluru",
+      "description": "Mentored research at IISc laboratories including MBU, Biochemistry, and Centre for Ecological Sciences.",
+      "eligibility": "Students studying 1st year M.Sc. or 3rd year B.Tech in Biotechnology, Microbiology, or Biochemistry.",
+      "qualification": "1st year M.Sc. or 3rd year B.Tech in Biotechnology or Biochemistry",
+      "location": "Bengaluru, Karnataka",
+      "stipendOrSalary": "₹5,000 stipend + sleeper class train fare and free hostel stay",
+      "openingDate": "2026-03-15",
+      "deadline": "2026-04-20",
+      "officialNotificationUrl": "https://iisc.ac.in/events/summer-fellowship-programme-for-sc-st-students/",
+      "applicationUrl": "https://iisc.ac.in/events/summer-fellowship-programme-for-sc-st-students/",
+      "sourceUrl": "https://iisc.ac.in",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "adm-jgeebils-tifr",
+      "type": "admission",
+      "title": "JGEEBILS (Joint Graduate Entrance Examination for Biology & Interdisciplinary Life Sciences 2027)",
+      "organization": "Tata Institute of Fundamental Research (TIFR, NCBS Bengaluru, DBS Mumbai) & Partner IISERs",
+      "description": "National shared entrance examination coordinated by NCBS/TIFR for Ph.D. and Integrated Ph.D. programs.",
+      "eligibility": "B.Sc. / B.Tech / M.Sc. in basic sciences or engineering.",
+      "qualification": "B.Sc. / B.Tech / B.Pharm / M.Sc. in Basic Science, Technology, or Medicine",
+      "location": "Bengaluru, Mumbai, Hyderabad, Pune, Mohali",
+      "stipendOrSalary": "₹37,000/month (pre-candidacy) / ₹42,000/month (post-candidacy)",
+      "openingDate": "Not Notified",
+      "deadline": "Tentative (Official 2027 Bulletin Awaited)",
+      "officialNotificationUrl": "https://www.ncbs.res.in/academic/admissions-JGEEBILS",
+      "applicationUrl": "https://www.ncbs.res.in/academic/admissions-JGEEBILS",
+      "sourceUrl": "https://www.ncbs.res.in",
+      "verificationStatus": "unverified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "sch-dst-inspire",
+      "type": "scholarship",
+      "title": "DST-INSPIRE Faculty & Ph.D. Fellowship in Life Sciences (Call 2026)",
+      "organization": "Department of Science and Technology (DST), Ministry of Science & Technology",
+      "description": "National program facilitating top university rank holders directly pursuing doctoral degrees.",
+      "eligibility": "First Rank Holders in Post-Graduate examinations in Basic & Applied Sciences or INSPIRE Scholars with 65% marks.",
+      "qualification": "1st Rank University Post-Graduate or Bachelor in Science/Engineering",
+      "location": "Recognized Indian Universities and National Laboratories",
+      "stipendOrSalary": "₹37,000/month + HRA + ₹20,000 annual contingency grant",
+      "openingDate": "2026-08-15",
+      "deadline": "2026-10-15",
+      "officialNotificationUrl": "https://online-inspire.gov.in",
+      "applicationUrl": "https://online-inspire.gov.in",
+      "sourceUrl": "https://online-inspire.gov.in",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "sch-icmr-jrf",
+      "type": "scholarship",
+      "title": "ICMR Junior Research Fellowship (ICMR-JRF in Biomedical Sciences 2026)",
+      "organization": "Indian Council of Medical Research (ICMR) & PGIMER Chandigarh",
+      "description": "National examination allocating 120 fellowships in Biomedical Sciences for doctoral research.",
+      "eligibility": "M.Sc./M.A. in Life Sciences, Biotechnology, Genetics, or Biochemistry with minimum 55% marks.",
+      "qualification": "M.Sc./M.A. in Life Sciences, Biotechnology, Genetics, or Biochemistry",
+      "location": "Medical colleges, ICMR institutes, and national biomedical centers",
+      "stipendOrSalary": "₹37,000/month (JRF) + HRA + ₹20,000 annual contingency grant",
+      "openingDate": "2026-05-15",
+      "deadline": "2026-06-20",
+      "officialNotificationUrl": "https://main.icmr.nic.in/content/junior-research-fellowships-jrf",
+      "applicationUrl": "https://main.icmr.nic.in/content/junior-research-fellowships-jrf",
+      "sourceUrl": "https://main.icmr.nic.in",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "adm-iisc-phd",
+      "type": "admission",
+      "title": "IISc Bengaluru Ph.D. & Integrated Ph.D. Admissions in Biological Sciences (2026 Cycle)",
+      "organization": "Division of Biological Sciences, Indian Institute of Science (IISc), Bengaluru",
+      "description": "Doctoral and Integrated Ph.D. admissions across MRDG, MBU, Biochemistry, MCB, and CES.",
+      "eligibility": "Valid GATE (BT/XL/EY), CSIR-UGC NET JRF, DBT-BET JRF, or IIT-JAM (BT/BL).",
+      "qualification": "Bachelor or Master degree in Biological Sciences / Biotechnology",
+      "location": "IISc Campus, Bengaluru, Karnataka",
+      "stipendOrSalary": "₹37,000/month JRF / ₹42,000/month SRF",
+      "openingDate": "2026-02-01",
+      "deadline": "2026-03-24",
+      "officialNotificationUrl": "https://admissions.iisc.ac.in",
+      "applicationUrl": "https://admissions.iisc.ac.in",
+      "sourceUrl": "https://iisc.ac.in",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "adm-jnu-msc-phd",
+      "type": "admission",
+      "title": "JNU School of Biotechnology (SBT) M.Sc. & Ph.D. Programme (Academic Year 2026)",
+      "organization": "School of Biotechnology (SBT), Jawaharlal Nehru University (JNU), New Delhi",
+      "description": "Biotechnology admissions at JNU through NTA GAT-B and doctoral fellowships.",
+      "eligibility": "Bachelor’s degree under 10+2+3 pattern with minimum 55% aggregate marks.",
+      "qualification": "Bachelor degree under 10+2+3 pattern in biological or physical sciences",
+      "location": "New Delhi, Delhi",
+      "stipendOrSalary": "₹12,000/month DBT stipend (M.Sc.) / JRF for Ph.D.",
+      "openingDate": "2026-03-01",
+      "deadline": "2026-04-30",
+      "officialNotificationUrl": "https://www.jnu.ac.in/sbt",
+      "applicationUrl": "https://www.jnu.ac.in/sbt",
+      "sourceUrl": "https://www.jnu.ac.in",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "grant-birac-big",
+      "type": "research",
+      "title": "Biotechnology Ignition Grant (BIG Scheme - 25th Call)",
+      "organization": "BIRAC",
+      "description": "Fosters innovative ideas with commercialization potential into proof-of-concept across Healthcare, Industrial Biotech, Agriculture, and Clean Energy.",
+      "eligibility": "Minimum B.Tech / M.Sc. / Ph.D. or Indian biotech startup (<5 years old).",
+      "qualification": "B.Tech / M.Sc. / Ph.D. or early-stage startup founder",
+      "location": "Pan-India (BIRAC Bio-Incubators)",
+      "stipendOrSalary": "Up to ₹50 Lakhs (Grant-in-Aid)",
+      "openingDate": "2026-03-01",
+      "deadline": "2026-04-15",
+      "officialNotificationUrl": "https://birac.nic.in/big.php",
+      "applicationUrl": "https://birac.nic.in/big.php",
+      "sourceUrl": "https://birac.nic.in/big.php",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "grant-serb-crg",
+      "type": "research",
+      "title": "Core Research Grant (CRG) – Life Sciences & Bioengineering",
+      "organization": "SERB",
+      "description": "Supports investigator-centric research in fundamental life processes, synthetic biology, molecular genetics, and biophysical mechanisms.",
+      "eligibility": "Applicant must hold a Ph.D. and a regular academic/research position in India.",
+      "qualification": "Ph.D. with regular academic or R&D appointment",
+      "location": "Recognized Indian Universities & R&D Institutes",
+      "stipendOrSalary": "₹30 Lakhs to ₹75 Lakhs (Over 3 years)",
+      "openingDate": "2026-04-01",
+      "deadline": "2026-05-31",
+      "officialNotificationUrl": "https://serbonline.in",
+      "applicationUrl": "https://serbonline.in",
+      "sourceUrl": "https://serbonline.in",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "grant-wellcome-dbt",
+      "type": "research",
+      "title": "DBT/Wellcome Trust India Alliance Early Career Fellowships",
+      "organization": "Wellcome-DBT",
+      "description": "Prestigious fellowship designed for promising postdoctoral scientists wishing to establish their independent research program in India.",
+      "eligibility": "Ph.D. in Life Sciences, MD, or equivalent completed within past 4 years with host institution sponsorship.",
+      "qualification": "Postdoctoral researcher (1-4 years post-Ph.D.)",
+      "location": "Pan-India host institutions",
+      "stipendOrSalary": "₹1.5 - ₹2.0 Crores over 5 years (salary + research expenses)",
+      "openingDate": "2026-05-01",
+      "deadline": "2026-07-15",
+      "officialNotificationUrl": "https://www.indiaalliance.org/fellowships",
+      "applicationUrl": "https://www.indiaalliance.org/fellowships",
+      "sourceUrl": "https://www.indiaalliance.org/fellowships",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "grant-dbt-twins",
+      "type": "research",
+      "title": "DBT Biotechnology-based Programmes for Societal Development & Agri-Biotech",
+      "organization": "DBT",
+      "description": "Application of bio-fertilizers, microbial consortia, disease-free tissue culture plantlets, and aquaculture technologies.",
+      "eligibility": "Collaborative proposals involving academic PI and grassroots field demonstration teams.",
+      "qualification": "Scientists, universities, and registered bio-incubators",
+      "location": "Pan-India",
+      "stipendOrSalary": "₹25 Lakhs to ₹60 Lakhs",
+      "openingDate": "2026-05-01",
+      "deadline": "2026-06-30",
+      "officialNotificationUrl": "https://dbtindia.gov.in",
+      "applicationUrl": "https://dbtindia.gov.in",
+      "sourceUrl": "https://dbtindia.gov.in",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "event-ngbt-2026",
+      "type": "conference",
+      "title": "International Conference on Next Generation Genomics and Bioinformatics (NGBT)",
+      "organization": "SciGenom Research Foundation (SGRF) & Premier Genomics Partners",
+      "description": "Premier genomics gathering featuring single-cell RNA sequencing, spatial transcriptomics, pangenomics, and clinical multi-omics (October 12 - 15, 2026).",
+      "eligibility": "Researchers, faculty, postdoctoral fellows, and graduate students in genomics and bioinformatics.",
+      "qualification": "Open to life science students and researchers",
+      "location": "Bengaluru, Karnataka (Hybrid)",
+      "stipendOrSalary": "Academic registration",
+      "openingDate": "2026-06-01",
+      "deadline": "2026-08-31",
+      "officialNotificationUrl": "https://sgrf.org/ngbt/",
+      "applicationUrl": "https://sgrf.org/ngbt/",
+      "sourceUrl": "https://sgrf.org/ngbt/",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "event-instem-crispr",
+      "type": "workshop",
+      "title": "National Hands-on Training Workshop on CRISPR-Cas9 Gene Editing & Mammalian Culture",
+      "organization": "Institute for Stem Cell Science and Regenerative Medicine (inStem), Bengaluru",
+      "description": "Intensive laboratory workshop covering sgRNA design, RNP electroporation, T7E1 mismatch cleavage assay, and single-cell cloning (May 18 - 23, 2026).",
+      "eligibility": "Ph.D. scholars, postdoctoral researchers, and junior faculty in biological sciences.",
+      "qualification": "M.Sc. / Ph.D. scholars and early-career researchers",
+      "location": "Bengaluru, Karnataka (In-Person)",
+      "stipendOrSalary": "Training workshop",
+      "openingDate": "2026-03-01",
+      "deadline": "2026-04-20",
+      "officialNotificationUrl": "https://instem.res.in/events",
+      "applicationUrl": "https://instem.res.in/events",
+      "sourceUrl": "https://instem.res.in/events",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "event-ict-fermentation",
+      "type": "workshop",
+      "title": "Advanced Masterclass on Pilot-Scale Bioreactor Operation & Downstream Purification",
+      "organization": "DBT-ICT Centre for Energy Biosciences, Mumbai",
+      "description": "Hands-on training on 10L/50L stirred-tank fermenters, automated gas mixing, kLa mass transfer measurement, and FPLC purification (June 08 - 12, 2026).",
+      "eligibility": "Bioprocess engineering students, M.Tech/Ph.D. researchers, and industry professionals.",
+      "qualification": "B.Tech / M.Tech / M.Sc. in Biotechnology or Bioprocess Engineering",
+      "location": "Mumbai, Maharashtra (In-Person)",
+      "stipendOrSalary": "Training masterclass",
+      "openingDate": "2026-03-15",
+      "deadline": "2026-05-10",
+      "officialNotificationUrl": "https://www.ictmumbai.edu.in",
+      "applicationUrl": "https://www.ictmumbai.edu.in",
+      "sourceUrl": "https://www.ictmumbai.edu.in",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
+    },
+    {
+      "id": "event-bioscience-award",
+      "type": "award",
+      "title": "National Bioscience Award for Career Development 2026",
+      "organization": "Department of Biotechnology (DBT), Ministry of Science and Technology",
+      "description": "Prestigious national recognition honoring young Indian bioscience researchers under 45 years of age for outstanding basic and applied biological research.",
+      "eligibility": "Indian citizens under 45 years engaged in basic or applied research in biological sciences in India.",
+      "qualification": "Ph.D. / MD researchers under 45 years",
+      "location": "New Delhi, Delhi",
+      "stipendOrSalary": "Cash prize + 3-year research grant support",
+      "openingDate": "2026-05-01",
+      "deadline": "2026-07-31",
+      "officialNotificationUrl": "https://dbtindia.gov.in/awards",
+      "applicationUrl": "https://dbtindia.gov.in/awards",
+      "sourceUrl": "https://dbtindia.gov.in/awards",
+      "verificationStatus": "verified",
+      "publicationStatus": "draft",
+      "lastVerifiedDate": "2026-12-05",
+      "nextReviewDate": "2027-01-05",
+      "verifiedBy": "system_audit",
+      "createdAt": "2026-12-05T15:38:31.293Z",
+      "updatedAt": "2026-12-05T15:38:31.293Z"
     }
   ],
   "examinations": [
@@ -1025,11 +1630,11 @@
       "durationMinutes": 180,
       "markingScheme": "Section A: +1, -0.5. Section B: +3, -1.",
       "importantDatesText": "2026 cycle concluded (Exam held 17 May 2026). Official 2027 session bulletin expected early 2027.",
-      "verificationDate": "2026-11-01",
+      "verificationDate": "2026-12-05",
       "masteryDestinationUrl": "https://bioscience-mastery-p-vdf1.bolt.host/en/courses/gat-b",
       "masteryActive": true,
       "statusNote": "Admissions for 2026 participating institutions concluded. Official 2027 notification awaited.",
-      "updatedAt": "2026-11-07T10:27:07.123Z"
+      "updatedAt": "2026-12-05T15:38:31.729Z"
     },
     {
       "code": "DBT-JRF",
@@ -1042,45 +1647,45 @@
       "durationMinutes": 180,
       "markingScheme": "+3 marks for correct, -1 mark for incorrect.",
       "importantDatesText": "Annual examination cycle. 2027 notification scheduled for announcement by NTA/DBT.",
-      "verificationDate": "2026-11-01",
+      "verificationDate": "2026-12-05",
       "masteryDestinationUrl": "https://bioscience-mastery-p-vdf1.bolt.host/en/exams",
       "masteryActive": true,
       "statusNote": "Category-I (top 275) awarded DBT-JRF fellowship. Category-II eligible for project employment.",
-      "updatedAt": "2026-11-07T10:27:07.123Z"
+      "updatedAt": "2026-12-05T15:38:31.729Z"
     },
     {
       "code": "GATE-BT",
       "fullName": "Graduate Aptitude Test in Engineering - Biotechnology",
       "conductingAgency": "Indian Institutes of Technology (IITs) / IISc",
-      "officialPortalUrl": "https://gate2026.iitr.ac.in",
+      "officialPortalUrl": "https://gate2026.iitg.ac.in",
       "syllabusSummary": "General Aptitude, Engineering Mathematics, Microbiology, Biochemistry, Molecular Biology & Genetics, Bioprocess Engineering, Plant & Animal Biotech, Recombinant DNA, Computational Biology.",
       "eligibilitySummary": "Candidates in 3rd/final year or completed Bachelor degree in Engineering / Technology or M.Sc. in Science subjects.",
       "examPattern": "CBT, 180 Minutes, 65 questions (10 General Aptitude + 55 Subject specific). Combination of MCQs, MSQs, and NATs.",
       "durationMinutes": 180,
       "markingScheme": "1-mark and 2-mark questions. MCQs have negative marking (1/3rd or 2/3rd). MSQs and NATs have ZERO negative marking.",
       "importantDatesText": "Annual national examination held in February.",
-      "verificationDate": "2026-11-01",
+      "verificationDate": "2026-12-05",
       "masteryDestinationUrl": "https://bioscience-mastery-p-vdf1.bolt.host/en/exams",
       "masteryActive": true,
       "statusNote": "Score card valid for 3 years for M.Tech admissions and PSU recruitment.",
-      "updatedAt": "2026-11-07T10:27:07.123Z"
+      "updatedAt": "2026-12-05T15:38:31.729Z"
     },
     {
       "code": "IIT-JAM",
       "fullName": "Joint Admission Test for Masters - Biotechnology (BT)",
       "conductingAgency": "Organizing IIT (annual rotation)",
-      "officialPortalUrl": "https://jam2026.iitd.ac.in",
+      "officialPortalUrl": "https://jam.iitb.ac.in",
       "syllabusSummary": "Biology (44%), Chemistry (20%), Mathematics (18%), Physics (18%) at 10+2 and undergraduate level.",
       "eligibilitySummary": "Undergraduate degree with no minimum aggregate mark requirement (only pass required per revised IIT JAM norms).",
       "examPattern": "CBT, 180 Minutes, 60 questions divided into Section A (MCQs), Section B (MSQs), Section C (NATs).",
       "durationMinutes": 180,
       "markingScheme": "Section A: Negative marking. Section B & C: No negative marking.",
       "importantDatesText": "Annual exam conducted in February across Indian centers.",
-      "verificationDate": "2026-11-01",
+      "verificationDate": "2026-12-05",
       "masteryDestinationUrl": "https://bioscience-mastery-p-vdf1.bolt.host/en/exams",
       "masteryActive": true,
       "statusNote": "Admission into M.Sc., Joint M.Sc.-Ph.D. at IITs and Integrated Ph.D. at IISc.",
-      "updatedAt": "2026-11-07T10:27:07.123Z"
+      "updatedAt": "2026-12-05T15:38:31.729Z"
     },
     {
       "code": "CUET-PG",
@@ -1093,11 +1698,11 @@
       "durationMinutes": 105,
       "markingScheme": "+4 for correct, -1 for incorrect.",
       "importantDatesText": "Conducted annually in March for central and participating state universities.",
-      "verificationDate": "2026-11-01",
+      "verificationDate": "2026-12-05",
       "masteryDestinationUrl": "https://bioscience-mastery-p-vdf1.bolt.host/en/exams",
       "masteryActive": true,
       "statusNote": "Single entrance gateway for JNU, BHU, DU, Hyd University M.Sc. Life Sciences / Biotechnology programs.",
-      "updatedAt": "2026-11-07T10:27:07.123Z"
+      "updatedAt": "2026-12-05T15:38:31.729Z"
     },
     {
       "code": "CSIR-NET",
@@ -1110,11 +1715,11 @@
       "durationMinutes": 180,
       "markingScheme": "Part A & B: +2, -0.5. Part C: +4, -1.",
       "importantDatesText": "Conducted twice annually (June and December cycles).",
-      "verificationDate": "2026-11-01",
+      "verificationDate": "2026-12-05",
       "masteryDestinationUrl": "https://bioscience-mastery-p-vdf1.bolt.host/en/exams",
       "masteryActive": true,
       "statusNote": "Qualifies candidates for CSIR/UGC Junior Research Fellowship and Assistant Professor eligibility across India.",
-      "updatedAt": "2026-11-07T10:27:07.123Z"
+      "updatedAt": "2026-12-05T15:38:31.729Z"
     }
   ],
   "seoSettings": {
@@ -1122,16 +1727,127 @@
     "metaDescription": "Comprehensive bilingual biotechnology encyclopedia, competitive exam preparation portal (GAT-B, DBT-JRF, GATE BT, IIT JAM, CUET-PG, CSIR-NET), and interactive laboratory knowledge platform.",
     "ogTitle": "BioScience Hub — Learn Biotechnology, Master Concepts, Prepare for Research",
     "ogDescription": "Verified academic literature, biotechnology career vacancies, lab instrumentation, and 6 national competitive examination portals.",
+    "siteName": "BioScience Hub",
+    "tagline": "Learn Biotechnology, Master Concepts, Prepare for Research",
+    "officialEmail": "",
     "socialLinks": {
-      "whatsappChannel": "https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j",
-      "linkedin": "https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/"
+      "whatsappChannel": "",
+      "linkedin": "",
+      "linkedinPage": ""
     },
     "announcementBanner": {
-      "enabled": true,
-      "text": "Ecosystem Announcement: BioScience Hub is seamlessly integrated with BioScience Mastery for targeted national entrance examination preparation.",
-      "linkUrl": "https://bioscience-mastery-p-vdf1.bolt.host/en/exams"
+      "enabled": false,
+      "text": "",
+      "linkUrl": ""
     },
     "footerNotice": "Public education portal. Grounded in official gazettes, NTA/DBT bulletins, and peer-reviewed reference texts (Lehninger, Alberts, Lodish, Brock)."
+  },
+  "ecosystemSettings": {
+    "home": "https://biosciencemastery.vercel.app/",
+    "examsPortal": "https://biosciencemastery.vercel.app/",
+    "gatBCourse": "https://biosciencemastery.vercel.app/",
+    "dbtJrfDestination": "https://biosciencemastery.vercel.app/",
+    "gateBtDestination": "https://biosciencemastery.vercel.app/",
+    "jamDestination": "https://biosciencemastery.vercel.app/",
+    "cuetDestination": "https://biosciencemastery.vercel.app/",
+    "netDestination": "https://biosciencemastery.vercel.app/",
+    "activeFlags": {
+      "navbarLink": true,
+      "homepageBanner": true,
+      "examButtons": true,
+      "subjectPracticeLinks": true
+    }
+  },
+  "newsItems": [
+    {
+      "id": "news-dcgi-biosimilar-01",
+      "title": "CDSCO SEC Reviews Recombinant Ranibizumab Biosimilar Filing (Secondary Review)",
+      "slug": "cdsco-approves-indigenous-ranibizumab-biosimilar",
+      "category": "Regulatory & DCGI/FDA",
+      "summary": "The Central Drugs Standard Control Organisation (CDSCO) Subject Expert Committee considered evaluation data for ranibizumab biosimilar submissions aimed at reducing therapeutic costs for retinal neovascularization.",
+      "content": [
+        "Evaluation was based on Phase III comparative pharmacokinetic and clinical equivalence to reference ranibizumab.",
+        "Manufactured using recombinant yeast (Pichia pastoris) expression systems with downstream tangential flow ultrafiltration."
+      ],
+      "sourceOutlet": "CDSCO Subject Expert Committee Recommendations / General Industry Press",
+      "sourceUrl": "https://cdsco.gov.in",
+      "publishedDate": "2026-03-27",
+      "isVerified": false,
+      "isPublished": false,
+      "keyTakeaways": [
+        "Biosimilar evaluation using Pichia pastoris expression system",
+        "Aims at expanding accessibility for age-related macular degeneration biologics"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "news-bioeconomy-report-02",
+      "title": "India BioEconomy Review: Bio-Industrial Manufacturing & Biopharma Overview",
+      "slug": "india-bioeconomy-report-2026-milestone",
+      "category": "Industry & Biopharma",
+      "summary": "Biotechnology Industry Research Assistance Council (BIRAC) sectoral overviews highlight national expansion in biomanufacturing, recombinant therapeutics, and industrial biotechnology clusters.",
+      "content": [
+        "Sectoral reviews presented at national bio-summits outline substantial growth across biopharmaceuticals, green biomanufacturing, and bio-agriculture.",
+        "Supported by the BioE3 (Biotechnology for Economy, Environment and Employment) national initiative promoting sustainable synthetic biology hubs."
+      ],
+      "sourceOutlet": "BIRAC / Department of Biotechnology (General Portal)",
+      "sourceUrl": "https://birac.nic.in",
+      "publishedDate": "2026-03-24",
+      "isVerified": false,
+      "isPublished": false,
+      "keyTakeaways": [
+        "BioE3 framework supporting biomanufacturing and synthetic biology infrastructure",
+        "Biopharma continues to represent the largest segment of biotechnology output"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "news-crispr-somatic-03",
+      "title": "ICMR / DBT Somatic Cell Gene Therapy Clinical Guidelines Framework",
+      "slug": "icmr-somatic-cell-gene-therapy-guidelines-update",
+      "category": "Regulatory & DCGI/FDA",
+      "summary": "National regulatory guidelines delineate protocols governing in vivo and ex vivo somatic genome editing trials, while maintaining strict prohibitions on germline modifications.",
+      "content": [
+        "Guidelines specify requirements for rigorous NGS off-target detection, insertional mutagenesis risk screening, and vector safety profiling.",
+        "Reiterates mandatory institutional oversight via Institutional Committee for Stem Cell Research (IC-SCR) and national bioethics committees."
+      ],
+      "sourceOutlet": "ICMR Guidelines Section (General Portal)",
+      "sourceUrl": "https://main.icmr.nic.in",
+      "publishedDate": "2026-03-18",
+      "isVerified": false,
+      "isPublished": false,
+      "keyTakeaways": [
+        "Stringent pre-clinical NGS validation required for somatic cell gene therapy",
+        "Absolute prohibition on human germline genetic modification reaffirmed"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "news-genome-edited-mustard-04",
+      "title": "ICAR Genome-Edited Low-Glucosinolate Mustard Research Developments",
+      "slug": "genome-edited-brassica-field-trials-update",
+      "category": "Agri-Biotech",
+      "summary": "Agricultural researchers report targeted mutagenesis of glucosinolate transporter (GTR) genes in mustard to reduce seed glucosinolate levels while preserving vegetative defense.",
+      "content": [
+        "Wild Brassica juncea produces high seed glucosinolates, which impart pungency and restrict livestock meal usage.",
+        "Targeted knockout of GTR transporter alleles via non-transgenic genome editing redirects defensive glucosinolates to foliage."
+      ],
+      "sourceOutlet": "ICAR-NIPB Research Portal (General Institutional Reference)",
+      "sourceUrl": "https://nipb.icar.gov.in",
+      "publishedDate": "2026-03-12",
+      "isVerified": false,
+      "isPublished": false,
+      "keyTakeaways": [
+        "Targeted GTR transporter modification lowers seed meal anti-nutritional compounds",
+        "Complies with national non-transgenic SDN-1/SDN-2 biosafety guidelines"
+      ],
+      "status": "draft"
+    }
+  ],
+  "securityPolicy": {
+    "sessionTimeoutHours": 24,
+    "maxFailedAttempts": 5,
+    "lockoutDurationMinutes": 15
   },
   "aiConfig": {
     "operatingMode": "research_only",
@@ -1146,19 +1862,19 @@
     "providerSettings": {
       "gemini": {
         "enabled": true,
-        "model": "gemini-3.8-flash",
+        "model": "gemini-3.1-flash-lite",
         "priorityOrder": 1,
         "statusNote": "Primary cloud AI (Google GenAI Free Tier)"
       },
       "groq": {
         "enabled": true,
-        "model": "llama-3.3-70b-versatile",
+        "model": "llama-3.1-8b-instant",
         "priorityOrder": 2,
         "statusNote": "Secondary fast inference provider"
       },
       "openrouter": {
         "enabled": true,
-        "model": "meta-llama/llama-3.3-70b-instruct:free",
+        "model": "openrouter/free",
         "priorityOrder": 3,
         "statusNote": "Third provider, strictly free models only"
       },
@@ -1178,7 +1894,7 @@
     "monthlyBudgetINR": 0,
     "monthlyUsageRequests": 0,
     "monthlyTokensUsed": 0,
-    "lastUsageResetMonth": "2026-11",
+    "lastUsageResetMonth": "2026-12",
     "tavilyEnabled": false,
     "ollamaBaseUrl": "http://localhost:11434",
     "autoScheduleEnabled": true,
@@ -1188,8 +1904,543 @@
   "aiResearchQueue": [],
   "aiExamProposals": [],
   "aiContentProposals": [],
-  "aiWeeklyDispatches": [],
+  "aiWeeklyDispatches": [
+    {
+      "id": "dispatch-1796485114001",
+      "weekNumber": 50,
+      "year": 2026,
+      "title": "BioScience Weekly Dispatch — Issue #50 (2026)",
+      "status": "draft",
+      "summaryText": "Weekly curated digest of verified biotechnology vacancies, fellowships, summer internships, and national examination schedules.",
+      "highlights": {
+        "jobs": [],
+        "internships": [],
+        "fellowships": [],
+        "exams": [
+          {
+            "code": "GAT-B",
+            "title": "Graduate Aptitude Test - Biotechnology",
+            "update": "2026 cycle concluded (Exam held 17 May 2026). Official 2027 session bulletin expected early 2027.",
+            "url": "https://dbt.nta.ac.in"
+          },
+          {
+            "code": "DBT-JRF",
+            "title": "Biotechnology Eligibility Test (BET) / DBT-JRF",
+            "update": "Annual examination cycle. 2027 notification scheduled for announcement by NTA/DBT.",
+            "url": "https://dbt.nta.ac.in"
+          },
+          {
+            "code": "GATE-BT",
+            "title": "Graduate Aptitude Test in Engineering - Biotechnology",
+            "update": "Annual national examination held in February.",
+            "url": "https://gate2026.iitg.ac.in"
+          },
+          {
+            "code": "IIT-JAM",
+            "title": "Joint Admission Test for Masters - Biotechnology (BT)",
+            "update": "Annual exam conducted in February across Indian centers.",
+            "url": "https://jam.iitb.ac.in"
+          }
+        ],
+        "news": []
+      },
+      "fullDraftHtml": "<div style=\"font-family: 'Times New Roman', Times, serif; color: #1e293b; max-width: 650px; margin: 0 auto; line-height: 1.6;\">\n  <div style=\"border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 20px;\">\n    <h1 style=\"margin: 0; font-size: 24px; color: #0f172a;\">BioScience Weekly Dispatch — Issue #50 (2026)</h1>\n    <p style=\"margin: 4px 0 0; font-size: 13px; color: #64748b;\">BioScience Hub Official Academic Intelligence &amp; Opportunity Digest</p>\n  </div>\n\n  <p style=\"font-size: 14px; margin-bottom: 20px;\">Weekly curated digest of verified biotechnology vacancies, fellowships, summer internships, and national examination schedules.</p>\n\n  <h2 style=\"font-size: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; color: #0f172a;\">1. Verified Research &amp; Job Vacancies</h2>\n  <ul>\n    \n  </ul>\n\n  <h2 style=\"font-size: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; color: #0f172a;\">2. Fellowships &amp; Internships</h2>\n  <ul>\n    \n  </ul>\n\n  <h2 style=\"font-size: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; color: #0f172a;\">3. National Competitive Examinations Update</h2>\n  <ul>\n    <li><strong>GAT-B (Graduate Aptitude Test - Biotechnology)</strong>: 2026 cycle concluded (Exam held 17 May 2026). Official 2027 session bulletin expected early 2027.</li><li><strong>DBT-JRF (Biotechnology Eligibility Test (BET) / DBT-JRF)</strong>: Annual examination cycle. 2027 notification scheduled for announcement by NTA/DBT.</li><li><strong>GATE-BT (Graduate Aptitude Test in Engineering - Biotechnology)</strong>: Annual national examination held in February.</li><li><strong>IIT-JAM (Joint Admission Test for Masters - Biotechnology (BT))</strong>: Annual exam conducted in February across Indian centers.</li>\n  </ul>\n\n  \n\n  <div style=\"margin-top: 30px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 11px; color: #64748b;\">\n    Grounded strictly in official gazettes and agency bulletins (DBT, DST, CSIR, NTA). Distributed via BioScience Hub.\n  </div>\n</div>",
+      "createdAt": "2026-12-05T15:38:34.001Z",
+      "updatedAt": "2026-12-05T15:38:34.001Z"
+    }
+  ],
   "aiActivityLogs": [
+    {
+      "id": "ai-log-1796485114020-igou",
+      "timestamp": "2026-12-05T15:38:34.020Z",
+      "providerUsed": "exam_monitor",
+      "action": "EXAM_MONITOR_CHECK",
+      "taskType": "EXAM_DIFF",
+      "sourcesChecked": [
+        "https://pgcuet.samarth.ac.in"
+      ],
+      "recordsFound": 0,
+      "status": "success",
+      "details": {
+        "examCode": "CUET-PG",
+        "proposalsCount": 0,
+        "durationMs": 0
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114020-bptt",
+      "timestamp": "2026-12-05T15:38:34.020Z",
+      "providerUsed": "system",
+      "action": "ALL_PROVIDERS_UNAVAILABLE",
+      "taskType": "EXECUTION_FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "error": "No AI providers currently eligible or configured. Check API keys (GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY) or start Ollama.",
+        "cooldowns": [
+          {
+            "provider": "ollama_gemma",
+            "cooldownRemainingSec": 45
+          },
+          {
+            "provider": "ollama_qwen",
+            "cooldownRemainingSec": 45
+          }
+        ]
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114020-v4o4",
+      "timestamp": "2026-12-05T15:38:34.020Z",
+      "providerUsed": "exam_monitor",
+      "action": "EXAM_MONITOR_CHECK",
+      "taskType": "EXAM_DIFF",
+      "sourcesChecked": [
+        "https://dbt.nta.ac.in"
+      ],
+      "recordsFound": 0,
+      "status": "success",
+      "details": {
+        "examCode": "DBT-JRF",
+        "proposalsCount": 0,
+        "durationMs": 0
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114020-jmm5",
+      "timestamp": "2026-12-05T15:38:34.020Z",
+      "providerUsed": "system",
+      "action": "ALL_PROVIDERS_UNAVAILABLE",
+      "taskType": "EXECUTION_FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "error": "No AI providers currently eligible or configured. Check API keys (GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY) or start Ollama.",
+        "cooldowns": [
+          {
+            "provider": "ollama_gemma",
+            "cooldownRemainingSec": 45
+          },
+          {
+            "provider": "ollama_qwen",
+            "cooldownRemainingSec": 45
+          }
+        ]
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114020-hztg",
+      "timestamp": "2026-12-05T15:38:34.020Z",
+      "providerUsed": "exam_monitor",
+      "action": "EXAM_MONITOR_CHECK",
+      "taskType": "EXAM_DIFF",
+      "sourcesChecked": [
+        "https://jam.iitb.ac.in"
+      ],
+      "recordsFound": 0,
+      "status": "success",
+      "details": {
+        "examCode": "IIT-JAM",
+        "proposalsCount": 0,
+        "durationMs": 0
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114020-48tk",
+      "timestamp": "2026-12-05T15:38:34.020Z",
+      "providerUsed": "system",
+      "action": "ALL_PROVIDERS_UNAVAILABLE",
+      "taskType": "EXECUTION_FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "error": "No AI providers currently eligible or configured. Check API keys (GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY) or start Ollama.",
+        "cooldowns": [
+          {
+            "provider": "ollama_gemma",
+            "cooldownRemainingSec": 45
+          },
+          {
+            "provider": "ollama_qwen",
+            "cooldownRemainingSec": 45
+          }
+        ]
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114020-f1dg",
+      "timestamp": "2026-12-05T15:38:34.020Z",
+      "providerUsed": "exam_monitor",
+      "action": "EXAM_MONITOR_CHECK",
+      "taskType": "EXAM_DIFF",
+      "sourcesChecked": [
+        "https://gate2026.iitg.ac.in"
+      ],
+      "recordsFound": 0,
+      "status": "success",
+      "details": {
+        "examCode": "GATE-BT",
+        "proposalsCount": 0,
+        "durationMs": 1
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114019-1tu4",
+      "timestamp": "2026-12-05T15:38:34.019Z",
+      "providerUsed": "system",
+      "action": "ALL_PROVIDERS_UNAVAILABLE",
+      "taskType": "EXECUTION_FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "error": "No AI providers currently eligible or configured. Check API keys (GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY) or start Ollama.",
+        "cooldowns": [
+          {
+            "provider": "ollama_gemma",
+            "cooldownRemainingSec": 45
+          },
+          {
+            "provider": "ollama_qwen",
+            "cooldownRemainingSec": 45
+          }
+        ]
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114019-klr1",
+      "timestamp": "2026-12-05T15:38:34.019Z",
+      "providerUsed": "exam_monitor",
+      "action": "EXAM_MONITOR_CHECK",
+      "taskType": "EXAM_DIFF",
+      "sourcesChecked": [
+        "https://csirnet.nta.ac.in"
+      ],
+      "recordsFound": 0,
+      "status": "success",
+      "details": {
+        "examCode": "CSIR-NET",
+        "proposalsCount": 0,
+        "durationMs": 0
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114019-mnbk",
+      "timestamp": "2026-12-05T15:38:34.019Z",
+      "providerUsed": "system",
+      "action": "ALL_PROVIDERS_UNAVAILABLE",
+      "taskType": "EXECUTION_FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "error": "No AI providers currently eligible or configured. Check API keys (GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY) or start Ollama.",
+        "cooldowns": [
+          {
+            "provider": "ollama_gemma",
+            "cooldownRemainingSec": 45
+          },
+          {
+            "provider": "ollama_qwen",
+            "cooldownRemainingSec": 45
+          }
+        ]
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114019-mid5",
+      "timestamp": "2026-12-05T15:38:34.019Z",
+      "providerUsed": "exam_monitor",
+      "action": "EXAM_MONITOR_CHECK",
+      "taskType": "EXAM_DIFF",
+      "sourcesChecked": [
+        "https://dbt.nta.ac.in"
+      ],
+      "recordsFound": 0,
+      "status": "success",
+      "details": {
+        "examCode": "GAT-B",
+        "proposalsCount": 0,
+        "durationMs": 0
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114019-dx99",
+      "timestamp": "2026-12-05T15:38:34.019Z",
+      "providerUsed": "system",
+      "action": "ALL_PROVIDERS_UNAVAILABLE",
+      "taskType": "EXECUTION_FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "error": "No AI providers currently eligible or configured. Check API keys (GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY) or start Ollama.",
+        "cooldowns": [
+          {
+            "provider": "ollama_gemma",
+            "cooldownRemainingSec": 45
+          },
+          {
+            "provider": "ollama_qwen",
+            "cooldownRemainingSec": 45
+          }
+        ]
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114018-3496",
+      "timestamp": "2026-12-05T15:38:34.018Z",
+      "providerUsed": "unknown",
+      "action": "RESEARCH_CYCLE_COMPLETED",
+      "taskType": "DISCOVERY",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "success",
+      "details": {
+        "queryTopic": "biotechnology internship official notification deadline eligibility stipend",
+        "newRecordsAdded": 0,
+        "mode": "research_only"
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114018-i85a",
+      "timestamp": "2026-12-05T15:38:34.018Z",
+      "providerUsed": "system",
+      "action": "ALL_PROVIDERS_UNAVAILABLE",
+      "taskType": "EXECUTION_FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "error": "No AI providers currently eligible or configured. Check API keys (GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY) or start Ollama.",
+        "cooldowns": [
+          {
+            "provider": "ollama_gemma",
+            "cooldownRemainingSec": 45
+          },
+          {
+            "provider": "ollama_qwen",
+            "cooldownRemainingSec": 45
+          }
+        ]
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114017-28hd",
+      "timestamp": "2026-12-05T15:38:34.017Z",
+      "providerUsed": "system",
+      "action": "ALL_PROVIDERS_UNAVAILABLE",
+      "taskType": "EXECUTION_FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "error": "No AI providers currently eligible or configured. Check API keys (GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY) or start Ollama.",
+        "cooldowns": [
+          {
+            "provider": "ollama_gemma",
+            "cooldownRemainingSec": 45
+          },
+          {
+            "provider": "ollama_qwen",
+            "cooldownRemainingSec": 45
+          }
+        ]
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114017-modz",
+      "timestamp": "2026-12-05T15:38:34.017Z",
+      "providerUsed": "system",
+      "action": "RESEARCH_CYCLE_STARTED",
+      "taskType": "DISCOVERY",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "success",
+      "details": {
+        "queryTopic": "biotechnology internship official notification deadline eligibility stipend",
+        "category": "internship",
+        "operatingMode": "research_only"
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114017-njy1",
+      "timestamp": "2026-12-05T15:38:34.017Z",
+      "providerUsed": "unknown",
+      "action": "RESEARCH_CYCLE_COMPLETED",
+      "taskType": "DISCOVERY",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "success",
+      "details": {
+        "queryTopic": "biotechnology job official notification deadline eligibility stipend",
+        "newRecordsAdded": 0,
+        "mode": "research_only"
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114016-orxd",
+      "timestamp": "2026-12-05T15:38:34.016Z",
+      "providerUsed": "system",
+      "action": "ALL_PROVIDERS_UNAVAILABLE",
+      "taskType": "EXECUTION_FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "error": "No AI providers currently eligible or configured. Check API keys (GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY) or start Ollama.",
+        "cooldowns": [
+          {
+            "provider": "ollama_gemma",
+            "cooldownRemainingSec": 45
+          },
+          {
+            "provider": "ollama_qwen",
+            "cooldownRemainingSec": 45
+          }
+        ]
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114009-jrxq",
+      "timestamp": "2026-12-05T15:38:34.009Z",
+      "providerUsed": "system",
+      "action": "ALL_PROVIDERS_EXHAUSTED",
+      "taskType": "FAILOVER_HALT",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "failed",
+      "details": {
+        "errors": [
+          {
+            "provider": "ollama_gemma",
+            "error": "Ollama execution failed: fetch failed"
+          },
+          {
+            "provider": "ollama_qwen",
+            "error": "Ollama execution failed: fetch failed"
+          }
+        ]
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114009-kjlp",
+      "timestamp": "2026-12-05T15:38:34.009Z",
+      "providerUsed": "ollama_qwen",
+      "action": "PROVIDER_FAILOVER_TRIGGERED",
+      "taskType": "FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "providerFailed": "ollama_qwen",
+        "reason": "Ollama execution failed: fetch failed",
+        "isRateLimit": false,
+        "isAuthError": false,
+        "cooldownSeconds": 45,
+        "consecutiveErrors": 1
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114006-lv6s",
+      "timestamp": "2026-12-05T15:38:34.006Z",
+      "providerUsed": "ollama_gemma",
+      "action": "PROVIDER_FAILOVER_TRIGGERED",
+      "taskType": "FAILOVER",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "warning",
+      "details": {
+        "providerFailed": "ollama_gemma",
+        "reason": "Ollama execution failed: fetch failed",
+        "isRateLimit": false,
+        "isAuthError": false,
+        "cooldownSeconds": 45,
+        "consecutiveErrors": 1
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114002-5yok",
+      "timestamp": "2026-12-05T15:38:34.002Z",
+      "providerUsed": "system",
+      "action": "RESEARCH_CYCLE_STARTED",
+      "taskType": "DISCOVERY",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "success",
+      "details": {
+        "queryTopic": "biotechnology job official notification deadline eligibility stipend",
+        "category": "job",
+        "operatingMode": "research_only"
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485114001-2bwf",
+      "timestamp": "2026-12-05T15:38:34.001Z",
+      "providerUsed": "system",
+      "action": "WEEKLY_DISPATCH_DRAFT_CREATED",
+      "taskType": "NEWSLETTER_DIGEST",
+      "sourcesChecked": [],
+      "recordsFound": 0,
+      "status": "success",
+      "details": {
+        "draftId": "dispatch-1796485114001",
+        "weekNumber": 50,
+        "year": 2026
+      },
+      "costINR": 0
+    },
+    {
+      "id": "ai-log-1796485113997-mw4o",
+      "timestamp": "2026-12-05T15:38:33.997Z",
+      "providerUsed": "ai_scheduler_catchup",
+      "action": "CONTENT_AUDIT_QUARANTINED_TO_DRAFTS",
+      "taskType": "MAINTENANCE",
+      "sourcesChecked": [
+        "Opportunities",
+        "News",
+        "Examinations",
+        "Banners"
+      ],
+      "recordsFound": 9,
+      "status": "success",
+      "details": {
+        "todayIST": "2026-12-05",
+        "checkedOpportunities": 3,
+        "quarantinedOpportunities": 3,
+        "checkedNews": 0,
+        "quarantinedNews": 0,
+        "fixedExamUrls": 6,
+        "removedPromoBanners": 0,
+        "checkedLinks": 3
+      },
+      "costINR": 0
+    },
     {
       "id": "log-ai-init",
       "timestamp": "2026-11-07T10:27:07.123Z",
@@ -1212,5 +2463,96 @@
       "costINR": 0
     }
   ],
-  "aiTaskCheckpoints": []
+  "aiTaskCheckpoints": [
+    {
+      "id": "cp-daily_cycle",
+      "taskType": "daily_cycle",
+      "lastStep": "COMPLETED",
+      "savedAt": "2026-12-05T15:38:34.024Z",
+      "state": {
+        "date": "2026-12-05",
+        "aiProviderConfigured": true
+      },
+      "status": "completed"
+    },
+    {
+      "id": "cp-today_catchup",
+      "taskType": "today_catchup",
+      "lastStep": "COMPLETED",
+      "savedAt": "2026-12-05T15:38:34.024Z",
+      "state": {
+        "date": "2026-12-05",
+        "aiProviderConfigured": true
+      },
+      "status": "completed"
+    }
+  ],
+  "dismissedDeadlinePopupKeys": [],
+  "banners": [],
+  "assistantConfig": {
+    "enabled": true,
+    "voiceEnabled": true,
+    "assistantName": "BioScience Mastery Virtual Assistant",
+    "welcomeMessageEn": "Hello! I'm the BioScience Mastery Virtual Assistant. You can ask me anything in Hindi, Hinglish or English. How can I help you today?",
+    "welcomeMessageHinglish": "Hello! Main BioScience Mastery ka Virtual Assistant hoon. Aap mujhse Hindi, Hinglish ya English mein kuch bhi pooch sakte hain. Bataiye, main aapki kya help kar sakta hoon?",
+    "voiceWelcomeHinglish": "Hello! Main BioScience Mastery ka Virtual Assistant hoon. Aap mujhse Hindi, Hinglish ya English mein kuch bhi pooch sakte hain. Bataiye, main aapki kya help kar sakta hoon?",
+    "preferredProvider": "auto_failover",
+    "aiModel": "gemini-4-hydrogen",
+    "voiceModel": "gemini-3.8-flash-lite-tts",
+    "transcribeModel": "gemini-3.5-transcribe",
+    "voiceGender": "male",
+    "voiceName": "Charon",
+    "speakingSpeed": 1,
+    "voiceTtsMode": "gemini_tts",
+    "syncWithAdminAiConfig": true,
+    "responseStyle": "balanced",
+    "strictBioScienceFocus": false,
+    "allowGuestAccess": true,
+    "maxMessageLength": 1500,
+    "maxHistoryTurns": 14,
+    "maxVoiceResponseChars": 420,
+    "rateLimitPerMinute": 18,
+    "dailyMessageCap": 120,
+    "maxConcurrentVoiceSessions": 12,
+    "customSystemBehavior": "",
+    "updatedAt": "2026-12-05T15:03:55.301Z"
+  },
+  "assistantConversations": [],
+  "assistantStats": {
+    "totalChatSessions": 0,
+    "totalMessages": 0,
+    "totalVoiceSessions": 0,
+    "totalTtsRequests": 0,
+    "totalTranscribeRequests": 0,
+    "rateLimitedCount": 0,
+    "lastActivityAt": null
+  },
+  "weeklyEditions": [],
+  "weeklyEditionJobs": [],
+  "weeklyEditionSettings": {
+    "autoGenerateEnabled": true,
+    "autoPublishEnabled": false,
+    "adminReviewRequired": true,
+    "scheduleDay": "Tuesday",
+    "windowStartIst": "06:00",
+    "windowEndIst": "07:00",
+    "timezone": "Asia/Kolkata",
+    "maxRetries": 3,
+    "researchWindowDays": 7,
+    "minSourcesPerSection": 1,
+    "preferredProvider": "auto_failover",
+    "enabledSections": {
+      "01_big_discovery": true,
+      "02_research_spotlight": true,
+      "03_breakthrough_explained": true,
+      "04_industry_watch": true,
+      "05_student_corner": true,
+      "06_tool_of_the_week": true,
+      "07_weekly_challenge": true
+    },
+    "updatedAt": "2026-12-05T15:03:55.301Z",
+    "updatedBy": "system"
+  },
+  "weeklyEditionBookmarks": [],
+  "weeklyEditionNotifications": []
 }

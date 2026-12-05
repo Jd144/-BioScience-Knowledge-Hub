@@ -5,10 +5,10 @@ import { useSiteConfig } from '../../context/SiteConfigContext.tsx';
 import { CORE_SUBJECTS } from '../../data/subjectsData.ts';
 import type { Subject } from '../../types/index.ts';
 import { safeFetchJson } from '../../utils/safeApi.ts';
-import { getSubjectDisplayUnits, getActualSubjectCounts } from '../../utils/subjectCounts.ts';
+import { getSubjectDisplayUnits, getActualSubjectCounts, getSubjectStudyMeta } from '../../utils/subjectCounts.ts';
 import { formatPlural } from '../../utils/opportunityStatus.ts';
 import { MathFormula } from '../../components/common/MathFormula.tsx';
-import { ArrowLeft, ArrowRight, CheckCircle2, GraduationCap, FileText, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, GraduationCap, FileText, ExternalLink, Clock, Award } from 'lucide-react';
 
 interface PublicArticleSummary {
   id: string;
@@ -92,6 +92,7 @@ export const SubjectDetailPage: React.FC = () => {
   // Build authoritative display units and synced counts
   const displayUnits = getSubjectDisplayUnits(subject as Subject & { units?: any[] }, language);
   const { unitsCount, topicsCount } = getActualSubjectCounts(subject as Subject & { units?: any[] });
+  const studyMeta = getSubjectStudyMeta(subject as Subject & { units?: any[] });
 
   const objectives = subject.learningObjectives?.[language === 'hinglish' ? 'hinglish' : 'en'] || [];
   const masteryExamsUrl = ecosystem.examsPortal;
@@ -108,8 +109,8 @@ export const SubjectDetailPage: React.FC = () => {
       </div>
 
       {/* Header Banner */}
-      <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200">
-        <div className="flex items-center gap-2 text-xs font-mono text-cyan-700 font-bold mb-2">
+      <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-3">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-cyan-700 font-bold">
           <span>SUBJECT {String(subject.orderIndex || 1).padStart(2, '0')}</span>
           <span>·</span>
           <span>{formatPlural(unitsCount, 'UNIT').toUpperCase()}</span>
@@ -119,9 +120,25 @@ export const SubjectDetailPage: React.FC = () => {
         <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
           {language === 'hinglish' ? subject.name.hinglish : subject.name.en}
         </h1>
-        <p className="text-sm text-slate-600 mt-3 leading-relaxed max-w-4xl">
+        <p className="text-sm text-slate-600 leading-relaxed max-w-4xl">
           {language === 'hinglish' ? subject.overview?.hinglish || subject.overview?.en : subject.overview?.en}
         </p>
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+            <Clock className="w-3.5 h-3.5 text-slate-500" />
+            Est. ~{studyMeta.totalReadTimeMin} min total ({studyMeta.avgReadTimeMin} min/topic)
+          </span>
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
+              studyMeta.examWeightage === 'High'
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                : 'bg-blue-50 text-blue-800 border-blue-200'
+            }`}
+          >
+            <Award className="w-3.5 h-3.5" />
+            CSIR-NET / GATE Weightage: {studyMeta.examWeightage}
+          </span>
+        </div>
       </div>
 
       {/* Learning Objectives Grid */}
@@ -151,7 +168,7 @@ export const SubjectDetailPage: React.FC = () => {
             {subject.keyFormulas.map((form: any, i: number) => (
               <div key={i} className="p-4 bg-slate-800/80 rounded-lg border border-slate-700">
                 <div className="text-xs font-semibold text-slate-200">{form.name}</div>
-                <div className="text-cyan-300 text-sm my-2 p-2.5 bg-slate-950/60 rounded overflow-x-auto">
+                <div className="text-cyan-300 text-sm my-2 py-3 px-3.5 bg-slate-950/60 rounded overflow-x-auto overflow-y-hidden">
                   <MathFormula formula={form.formula} />
                 </div>
                 <div className="text-[11px] text-slate-400">
@@ -186,17 +203,37 @@ export const SubjectDetailPage: React.FC = () => {
               {unit.topics.length === 0 ? (
                 <p className="text-xs text-slate-400 italic">Topics for this unit are being curated.</p>
               ) : (
-                <ul className="divide-y divide-slate-100">
+                <ul className="space-y-2.5">
                   {unit.topics.map((t: any, idx: number) => (
-                    <li key={t.slug || idx} className="py-2.5 flex items-center justify-between text-xs group">
-                      <span className="text-slate-700 group-hover:text-cyan-700 transition-colors">
-                        {t.title}
-                      </span>
+                    <li key={t.slug || idx}>
                       <Link
                         to={`/subjects/${subject.slug}/${t.slug}`}
-                        className="text-cyan-700 font-medium group-hover:underline flex items-center gap-1 shrink-0 ml-2"
+                        className="p-3 rounded-xl border border-slate-100 hover:border-cyan-200 bg-slate-50/70 hover:bg-cyan-50/40 hover:-translate-y-0.5 hover:shadow-xs transition-all flex items-center justify-between gap-3 group"
                       >
-                        Read <ArrowRight className="w-3 h-3" />
+                        <div className="space-y-1 min-w-0">
+                          <div className="text-xs font-semibold text-slate-800 group-hover:text-cyan-800 transition-colors leading-snug">
+                            {t.title}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200 font-medium">
+                              <Clock className="w-2.5 h-2.5 text-slate-400" />
+                              {t.readTimeMin || 14} min read
+                            </span>
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold border ${
+                                t.examWeightage === 'High'
+                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                  : 'bg-blue-50 text-blue-800 border-blue-200'
+                              }`}
+                            >
+                              CSIR-NET / GATE: {t.examWeightage || 'High'}
+                            </span>
+                          </div>
+                        </div>
+                        <span className="text-xs text-cyan-700 font-semibold flex items-center gap-1 shrink-0 group-hover:translate-x-0.5 transition-transform">
+                          <span>Read</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
                       </Link>
                     </li>
                   ))}

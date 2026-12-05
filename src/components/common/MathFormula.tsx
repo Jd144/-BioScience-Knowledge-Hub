@@ -64,6 +64,16 @@ const KNOWN_FORMULA_MAP: Record<string, string> = {
     String.raw`C\;(\mu\mathrm{g/mL}) = A_{260} \times \text{Extinction Factor}\;(50_{\mathrm{dsDNA}},\,40_{\mathrm{RNA}}) \times \text{Dilution Factor}`,
   'c = A / (ε × l)  [A = Absorbance, ε = Molar Extinction Coeff, l = 1 cm pathlength]':
     String.raw`c = \frac{A}{\varepsilon \cdot l} \quad (l = 1\;\mathrm{cm})`,
+  'f_CDK1 = (k_act * Cdc25) / (k_act * Cdc25 + k_inh * Wee1)':
+    String.raw`f_{\mathrm{CDK1}} = \frac{k_{\mathrm{act}}\,[\mathrm{Cdc25}]}{k_{\mathrm{act}}\,[\mathrm{Cdc25}] + k_{\mathrm{inh}}\,[\mathrm{Wee1}]}`,
+  'd[CycB]/dt = k_syn - k_deg * [APC/C^Cdc20] * [CycB]':
+    String.raw`\frac{\mathrm{d}[\mathrm{CycB}]}{\mathrm{d}t} = k_{\mathrm{syn}} - k_{\mathrm{deg}}\,[\mathrm{APC/C}^{\mathrm{Cdc20}}]\,[\mathrm{CycB}]`,
+  'J = -P * ([C]_in - [C]_out)':
+    String.raw`J = -P\left([\mathrm{C}]_{\mathrm{in}} - [\mathrm{C}]_{\mathrm{out}}\right)`,
+  'ΔG_app = ΔG_lip + ΔG_sec':
+    String.raw`\Delta G_{\mathrm{app}} = \Delta G_{\mathrm{lip}} + \Delta G_{\mathrm{sec}}`,
+  'θ = [L] / (Kd + [L])':
+    String.raw`\theta = \frac{[L]}{K_d + [L]}`,
 };
 
 function convertFormulaToLatex(raw: string): string {
@@ -81,6 +91,7 @@ function convertFormulaToLatex(raw: string): string {
     .replace(/ΔH/g, String.raw`\Delta H`)
     .replace(/ΔS/g, String.raw`\Delta S`)
     .replace(/ΔΨ/g, String.raw`\Delta \Psi`)
+    .replace(/θ/g, String.raw`\theta `)
     .replace(/λ|lambda/g, String.raw`\lambda`)
     .replace(/μ|mu/g, String.raw`\mu`)
     .replace(/ε/g, String.raw`\varepsilon`)
@@ -93,6 +104,7 @@ function convertFormulaToLatex(raw: string): string {
     .replace(/\bv0\b/g, 'v_0')
     .replace(/\bVmax\b/g, 'V_{\\max}')
     .replace(/\bKm\b/g, 'K_m')
+    .replace(/\bKd\b/g, 'K_d')
     .replace(/\bpKa\b/g, '\\mathrm{p}K_a')
     .replace(/\bpH\b/g, '\\mathrm{pH}')
     .replace(/\bC1\b/g, 'C_1')
@@ -121,7 +133,7 @@ export const MathFormula: React.FC<MathFormulaProps> = ({
 
   return (
     <span
-      className={`katex-formula inline-block max-w-full overflow-x-auto align-middle ${className}`}
+      className={`katex-formula inline-block max-w-full align-middle leading-normal py-1 ${className}`}
       aria-label={formula}
       dangerouslySetInnerHTML={{ __html: html }}
     />

@@ -74,7 +74,15 @@ publicRouter.get('/opportunities', (req: Request, res: Response) => {
   const store = db.getData();
   const now = new Date();
 
-  let list = (store.opportunities || []).filter((o) => o.publicationStatus === 'published');
+  let list = (store.opportunities || []).filter((o) => {
+    if (o.publicationStatus !== 'published') return false;
+    const verificationStatusStr = String(o.verificationStatus || '').trim().toUpperCase();
+    const isOfficiallyVerified =
+      verificationStatusStr === 'VERIFIED' || verificationStatusStr === 'VERIFIED_OFFICIAL';
+    if (!isOfficiallyVerified) return false;
+    if (isServerDeadlinePast(o.deadline, now)) return false;
+    return true;
+  });
 
   if (type && typeof type === 'string' && type !== 'all') {
     list = list.filter((o) => o.type === type);
@@ -344,7 +352,7 @@ publicRouter.get('/news', (_req: Request, res: Response) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   const store = db.getData();
   const list = (store.newsItems || [])
-    .filter((n) => (n.status ? n.status === 'published' : n.isPublished !== false))
+    .filter((n) => (n.status ? n.status === 'published' : n.isPublished !== false) && n.isVerified !== false)
     .map((n) => ({
       ...n,
       sourceName: n.sourceName || n.sourceOutlet || 'BioScience Hub Editorial',

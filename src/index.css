@@ -7,13 +7,20 @@
     --font-serif: "Times New Roman", Times, serif;
   }
 
-  *:not(.katex):not(.katex *), ::before, ::after {
+  *:not(.katex):not(.katex *),
+  *:not(.katex):not(.katex *)::before,
+  *:not(.katex):not(.katex *)::after {
     font-family: "Times New Roman", Times, serif !important;
     box-sizing: border-box;
   }
 
   .katex, .katex * {
     box-sizing: border-box;
+  }
+
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
   html {

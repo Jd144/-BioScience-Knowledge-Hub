@@ -9,8 +9,8 @@ export class ExaminationMonitorEngine {
   }[] = [
     { code: 'GAT-B', name: 'Graduate Aptitude Test - Biotechnology', portalUrl: 'https://dbt.nta.ac.in' },
     { code: 'DBT-JRF', name: 'Biotechnology Eligibility Test (BET) / DBT-JRF', portalUrl: 'https://dbt.nta.ac.in' },
-    { code: 'GATE-BT', name: 'GATE - Biotechnology', portalUrl: 'https://gate2026.iitr.ac.in' },
-    { code: 'IIT-JAM', name: 'IIT JAM - Biotechnology', portalUrl: 'https://jam2026.iitd.ac.in' },
+    { code: 'GATE-BT', name: 'GATE - Biotechnology', portalUrl: 'https://gate2026.iitg.ac.in' },
+    { code: 'IIT-JAM', name: 'IIT JAM - Biotechnology', portalUrl: 'https://jam.iitb.ac.in' },
     { code: 'CUET-PG', name: 'CUET-PG - Life Sciences', portalUrl: 'https://pgcuet.samarth.ac.in' },
     { code: 'CSIR-NET', name: 'Joint CSIR-UGC NET - Life Sciences', portalUrl: 'https://csirnet.nta.ac.in' },
   ];

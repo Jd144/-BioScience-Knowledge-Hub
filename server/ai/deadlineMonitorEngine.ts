@@ -1,12 +1,5 @@
 import { db, WebsitePopup } from '../db.js';
 import { aiEngine } from './aiEngine.js';
-import { BIOTECH_JOBS } from '../../src/data/jobsData.ts';
-import { INTERNSHIP_OPPORTUNITIES } from '../../src/data/internshipsData.ts';
-import { SCHOLARSHIPS_ADMISSIONS } from '../../src/data/scholarshipsAdmissionsData.ts';
-import {
-  RESEARCH_PROPOSAL_SCHEMES,
-  SCIENTIFIC_EVENTS_WORKSHOPS,
-} from '../../src/data/researchCommunityData.ts';
 import { COMPETITIVE_EXAMINATIONS } from '../../src/data/examsData.ts';
 
 export type DeadlineFieldCategory =
@@ -329,7 +322,7 @@ export class DeadlineMonitorEngine {
 
     // 1. Live Database Opportunities (Jobs, Internships, Scholarships, Admissions, Conferences, Workshops, Awards, Research)
     for (const opp of store.opportunities || []) {
-      if (opp.publicationStatus !== 'published') continue;
+      if (opp.publicationStatus !== 'published' || opp.verificationStatus !== 'verified') continue;
       const iso = parseDeadlineToIso(opp.deadline);
       if (!iso) continue;
       const map = resolveFieldMapping(opp.type);
@@ -392,118 +385,6 @@ export class DeadlineMonitorEngine {
         sectionUrl: examRoute,
         ctaLabel: `View ${ex.code} Portal`,
         badgeColor: '#4f46e5',
-      });
-    }
-
-    // 4. Static Jobs Catalog
-    for (const job of BIOTECH_JOBS) {
-      if (job.archivedStatus || job.applicationStatus === 'EXPIRED') continue;
-      const iso = parseDeadlineToIso(job.applicationDeadline);
-      if (!iso) continue;
-      const map = resolveFieldMapping('job');
-      pushItem({
-        sourceEntityKey: `opp:${job.id}`,
-        sourceKind: 'opportunity',
-        fieldCategory: map.fieldCategory,
-        targetRoutes: map.targetRoutes,
-        title: job.title,
-        organization: job.organization,
-        deadlineDate: iso,
-        officialUrl: isSafeLink(job.officialApplicationUrl || job.officialNotificationUrl)
-          ? (job.officialApplicationUrl || job.officialNotificationUrl)
-          : '/jobs',
-        sectionUrl: `/jobs/${job.slug}`,
-        ctaLabel: map.ctaLabel,
-        badgeColor: map.badgeColor,
-      });
-    }
-
-    // 5. Static Internships Catalog
-    for (const intern of INTERNSHIP_OPPORTUNITIES) {
-      if (intern.archivedStatus || intern.applicationStatus === 'EXPIRED') continue;
-      const iso = parseDeadlineToIso(intern.applicationDeadline || intern.deadline);
-      if (!iso) continue;
-      const map = resolveFieldMapping('internship');
-      const internUrl = intern.officialApplicationUrl || intern.officialNotificationUrl || intern.officialLink;
-      pushItem({
-        sourceEntityKey: `opp:${intern.id}`,
-        sourceKind: 'opportunity',
-        fieldCategory: map.fieldCategory,
-        targetRoutes: map.targetRoutes,
-        title: intern.title,
-        organization: intern.institution,
-        deadlineDate: iso,
-        officialUrl: internUrl && isSafeLink(internUrl) ? internUrl : '/internships',
-        sectionUrl: `/internships/${intern.slug}`,
-        ctaLabel: map.ctaLabel,
-        badgeColor: map.badgeColor,
-      });
-    }
-
-    // 6. Static Scholarships & Admissions Catalog
-    for (const sa of SCHOLARSHIPS_ADMISSIONS) {
-      if (sa.archivedStatus || sa.applicationStatus === 'EXPIRED' || sa.applicationStatus === 'CLOSED') continue;
-      const iso = parseDeadlineToIso(sa.applicationDeadline || sa.deadline);
-      if (!iso) continue;
-      const isAdmission = sa.entityType.toLowerCase().includes('admission');
-      const map = resolveFieldMapping(isAdmission ? 'admission' : 'scholarship');
-      const saUrl = sa.officialApplicationUrl || sa.officialNotificationUrl || sa.officialLink;
-      pushItem({
-        sourceEntityKey: `sa:${sa.id}`,
-        sourceKind: 'scholarship_admission',
-        fieldCategory: map.fieldCategory,
-        targetRoutes: map.targetRoutes,
-        title: sa.title,
-        organization: sa.issuingBody,
-        deadlineDate: iso,
-        officialUrl: saUrl && isSafeLink(saUrl) ? saUrl : map.sectionUrl,
-        sectionUrl: map.sectionUrl,
-        ctaLabel: map.ctaLabel,
-        badgeColor: map.badgeColor,
-      });
-    }
-
-    // 7. Static Conferences, Hands-on Workshops & Scientific Awards
-    for (const ev of SCIENTIFIC_EVENTS_WORKSHOPS) {
-      const iso = parseDeadlineToIso(ev.registrationDeadline);
-      if (!iso) continue;
-      const isWorkshop = ev.eventType.toLowerCase().includes('workshop');
-      const isAward = ev.eventType.toLowerCase().includes('award');
-      const oppType = isWorkshop ? 'workshop' : isAward ? 'award' : 'conference';
-      const map = resolveFieldMapping(oppType);
-      pushItem({
-        sourceEntityKey: `event:${ev.id}`,
-        sourceKind: 'event',
-        fieldCategory: map.fieldCategory,
-        targetRoutes: map.targetRoutes,
-        title: ev.title,
-        organization: ev.organizer,
-        deadlineDate: iso,
-        officialUrl: isSafeLink(ev.officialLink) ? ev.officialLink : map.sectionUrl,
-        sectionUrl: map.sectionUrl,
-        ctaLabel: isAward ? 'View Award Call' : isWorkshop ? 'Workshop Registration' : 'Conference Portal',
-        badgeColor: map.badgeColor,
-      });
-    }
-
-    // 8. Static Research Proposal Grants
-    for (const scheme of RESEARCH_PROPOSAL_SCHEMES) {
-      if (!scheme.isActive) continue;
-      const iso = parseDeadlineToIso(scheme.submissionDeadline);
-      if (!iso) continue;
-      const map = resolveFieldMapping('research');
-      pushItem({
-        sourceEntityKey: `research:${scheme.id}`,
-        sourceKind: 'research_scheme',
-        fieldCategory: map.fieldCategory,
-        targetRoutes: map.targetRoutes,
-        title: scheme.schemeName,
-        organization: scheme.fundingAgency,
-        deadlineDate: iso,
-        officialUrl: isSafeLink(scheme.officialCallUrl) ? scheme.officialCallUrl : map.sectionUrl,
-        sectionUrl: map.sectionUrl,
-        ctaLabel: map.ctaLabel,
-        badgeColor: map.badgeColor,
       });
     }
 

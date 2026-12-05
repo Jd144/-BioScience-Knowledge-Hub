@@ -4,9 +4,9 @@ import { useLanguage } from '../../context/LanguageContext.tsx';
 import { CORE_SUBJECTS } from '../../data/subjectsData.ts';
 import type { Subject } from '../../types/index.ts';
 import { safeFetchJson } from '../../utils/safeApi.ts';
-import { getActualSubjectCounts } from '../../utils/subjectCounts.ts';
+import { getActualSubjectCounts, getSubjectStudyMeta } from '../../utils/subjectCounts.ts';
 import { formatPlural } from '../../utils/opportunityStatus.ts';
-import { Search, ArrowRight } from 'lucide-react';
+import { Search, ArrowRight, Clock, Award } from 'lucide-react';
 
 export const SubjectsPage: React.FC = () => {
   const { language, t } = useLanguage();
@@ -76,10 +76,12 @@ export const SubjectsPage: React.FC = () => {
           const objectives = sub.learningObjectives?.[language === 'hinglish' ? 'hinglish' : 'en'] || [];
           const refsCount = Array.isArray(sub.references) ? sub.references.length : 0;
           const { unitsCount, topicsCount } = getActualSubjectCounts(sub as Subject & { units?: any[] });
+          const studyMeta = getSubjectStudyMeta(sub as Subject & { units?: any[] });
+
           return (
             <div
               key={sub.id}
-              className="bg-white rounded-xl border border-slate-200 p-6 flex flex-col justify-between hover:shadow-sm transition-shadow"
+              className="bg-white rounded-xl border border-slate-200 p-6 flex flex-col justify-between hover:border-slate-300 hover:shadow-md hover:-translate-y-0.5 transition-all"
             >
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -92,11 +94,31 @@ export const SubjectsPage: React.FC = () => {
                 </div>
 
                 <h2 className="text-base font-bold text-slate-900">
-                  {language === 'hinglish' ? sub.name.hinglish : sub.name.en}
+                  <Link to={`/subjects/${sub.slug}`} className="hover:text-cyan-700 transition-colors">
+                    {language === 'hinglish' ? sub.name.hinglish : sub.name.en}
+                  </Link>
                 </h2>
                 <p className="text-xs text-slate-600 mt-2 leading-relaxed line-clamp-3">
                   {language === 'hinglish' ? sub.description.hinglish : sub.description.en}
                 </p>
+
+                {/* Read Time & Exam Weightage Badges */}
+                <div className="flex flex-wrap items-center gap-2 mt-3">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                    <Clock className="w-3 h-3 text-slate-500" />
+                    ~{studyMeta.avgReadTimeMin} min/topic
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                      studyMeta.examWeightage === 'High'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : 'bg-blue-50 text-blue-800 border-blue-200'
+                    }`}
+                  >
+                    <Award className="w-3 h-3" />
+                    CSIR-NET / GATE: {studyMeta.examWeightage}
+                  </span>
+                </div>
 
                 {objectives.length > 0 && (
                   <div className="mt-4 pt-3 border-t border-slate-100">

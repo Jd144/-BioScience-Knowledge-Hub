@@ -164,7 +164,7 @@ export const AdminSeoSettingsPage: React.FC = () => {
                 type="email"
                 value={settings.officialEmail || ''}
                 onChange={(e) => setSettings({ ...settings, officialEmail: e.target.value })}
-                placeholder="contact@biosciencehub.edu.in"
+                placeholder="admin@your-domain.org"
                 className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white"
               />
             </div>

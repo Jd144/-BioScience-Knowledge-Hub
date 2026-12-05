@@ -75,17 +75,16 @@ export const Navbar: React.FC = () => {
 
   React.useEffect(() => {
     let active = true;
-    safeFetchJson<{ enabled?: boolean; status?: { chatAvailable?: boolean } }>(
+    safeFetchJson<{ enabled?: boolean }>(
       '/api/assistant/config',
       { cache: 'no-store' }
     )
       .then((res) => {
         if (!active) return;
-        const ready = Boolean(res.ok && res.data?.enabled && res.data?.status?.chatAvailable);
-        setAssistantAvailable(ready);
+        setAssistantAvailable(res.ok ? res.data?.enabled !== false : true);
       })
       .catch(() => {
-        if (active) setAssistantAvailable(false);
+        if (active) setAssistantAvailable(true);
       });
     return () => {
       active = false;
@@ -104,8 +103,8 @@ export const Navbar: React.FC = () => {
     isActive('/admissions') ||
     isActive('/research-proposals');
 
-  const whatsappUrl = seo.socialLinks?.whatsappChannel || 'https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j';
-  const linkedinUrl = seo.socialLinks?.linkedinPage || 'https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/';
+  const whatsappUrl = seo.socialLinks?.whatsappChannel || '';
+  const linkedinUrl = seo.socialLinks?.linkedinPage || '';
   const masteryPortalUrl = ecosystem.examsPortal || 'https://biosciencemastery.vercel.app/';
   const masteryEnabled = ecosystem.activeFlags?.examsPortal !== false;
   const siteBrandName = seo.siteName || 'BioScience Hub';

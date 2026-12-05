@@ -23946,7 +23946,7 @@ function createDefaultAssistantStats() {
 }
 function createDefaultWeeklyEditionSettings() {
   return {
-    autoGenerateEnabled: false,
+    autoGenerateEnabled: true,
     autoPublishEnabled: false,
     adminReviewRequired: true,
     scheduleDay: "Tuesday",
@@ -23971,61 +23971,631 @@ function createDefaultWeeklyEditionSettings() {
   };
 }
 function createDefaultBanners() {
-  const now = (/* @__PURE__ */ new Date()).toISOString();
+  return [];
+}
+function createSeedCatalogOpportunities() {
+  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
   return [
     {
-      id: "bnr-footer-smartlink",
-      name: "Footer Compact Sponsored Bar",
-      placement: "above_footer",
-      enabled: true,
-      isPrimary: true,
-      sizePreset: "small",
-      customDimensions: {
-        widthValue: 100,
-        widthUnit: "%",
-        heightPx: 42,
-        maxWidthValue: 1280,
-        maxWidthUnit: "px",
-        paddingX: 14,
-        paddingY: 6,
-        marginY: 0
-      },
-      sponsoredLabel: "Sponsored",
-      bannerText: "",
-      buttonText: "Explore",
-      destinationUrl: "https://asiafilm.org/4/ba7f69bdd74423079a9c771b684fead9",
-      bgColor: "",
-      textColor: "",
-      imageUrl: "",
-      createdAt: now,
-      updatedAt: now
+      id: "job-biocon-qa-02",
+      type: "job",
+      title: "Quality Assurance Executive \u2013 Biologics & Biosimilars",
+      organization: "Biocon Biologics Ltd.",
+      description: "Review of recombinant protein manufacturing deviation reports, change controls, CAPA management, and validation protocols for monoclonal antibody fill-finish lines.",
+      eligibility: "B.Tech / M.Sc. in Biotechnology or Biochemistry with knowledge of cGMP, US-FDA 21 CFR Part 211, and batch manufacturing records (BMR).",
+      qualification: "B.Tech / M.Sc. in Biotechnology, Biochemistry, or Industrial Microbiology",
+      location: "Bengaluru, Karnataka",
+      stipendOrSalary: "Industry standard package (contact corporate recruiter)",
+      openingDate: "2026-10-01",
+      deadline: "Rolling",
+      officialNotificationUrl: "https://www.biocon.com/careers/",
+      applicationUrl: "https://www.biocon.com/careers/",
+      sourceUrl: "https://www.biocon.com/careers/",
+      verificationStatus: "unverified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
     },
     {
-      id: "bnr-dashboard-smartlink",
-      name: "Dashboard Top Sponsored Strip",
-      placement: "dashboard_top",
-      enabled: true,
-      isPrimary: true,
-      sizePreset: "small",
-      customDimensions: {
-        widthValue: 100,
-        widthUnit: "%",
-        heightPx: 44,
-        maxWidthValue: 1280,
-        maxWidthUnit: "px",
-        paddingX: 12,
-        paddingY: 6,
-        marginY: 8
-      },
-      sponsoredLabel: "Sponsored",
-      bannerText: "Recommended Resource",
-      buttonText: "Discover",
-      destinationUrl: "https://asiafilm.org/4/ba7f69bdd74423079a9c771b684fead9",
-      bgColor: "",
-      textColor: "",
-      imageUrl: "",
-      createdAt: now,
-      updatedAt: now
+      id: "job-syngene-ra-01",
+      type: "job",
+      title: "Research Associate \u2013 Upstream Cell Culture & Microbial Fermentation",
+      organization: "Syngene International Ltd.",
+      description: "Execution of fed-batch fermentation runs, dissolved oxygen/pH monitoring, metabolic byproduct quantification, and seed train expansion.",
+      eligibility: "M.Sc./M.Tech with laboratory experience in mammalian (CHO) suspension cell culture or microbial fermentation (E. coli, Pichia) in benchtop bioreactors (3L to 10L).",
+      qualification: "M.Sc. / M.Tech in Biotechnology, Biochemical Engineering, or Industrial Microbiology",
+      location: "Bengaluru, Karnataka",
+      stipendOrSalary: "Industry standard package (contact corporate recruiter)",
+      openingDate: "2026-10-10",
+      deadline: "Rolling",
+      officialNotificationUrl: "https://www.syngeneintl.com/careers/",
+      applicationUrl: "https://www.syngeneintl.com/careers/",
+      sourceUrl: "https://www.syngeneintl.com/careers/",
+      verificationStatus: "unverified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "job-igib-jrf-03",
+      type: "job",
+      title: "Project Staff / JRF \u2013 Genomics Research (Rolling Repository)",
+      organization: "CSIR - Institute of Genomics and Integrative Biology (IGIB), Delhi",
+      description: "General empanelment portal for project JRFs in targeted sequencing, variant interpretation, and experimental biology.",
+      eligibility: "M.Sc. in Biotechnology, Genetics, or Biochemistry with valid CSIR-UGC NET, GAT-B, DBT-BET, or GATE score.",
+      qualification: "M.Sc. in Life Sciences / Biotechnology / Genetics / Bioinformatics with national eligibility",
+      location: "New Delhi, Delhi",
+      stipendOrSalary: "\u20B937,000 + 24% HRA per month (As per CSIR guidelines for JRF)",
+      openingDate: "2026-10-15",
+      deadline: "Rolling",
+      officialNotificationUrl: "https://www.igib.res.in/career/project-staff",
+      applicationUrl: "https://www.igib.res.in/career/project-staff",
+      sourceUrl: "https://www.igib.res.in",
+      verificationStatus: "unverified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "job-actrec-winter-04",
+      type: "job",
+      title: "Scientific Assistant / Project Associate \u2013 Bioinformatics Pipeline",
+      organization: "Tata Memorial Centre - ACTREC, Navi Mumbai",
+      description: "Automated processing of whole-genome and RNA-seq data from pediatric oncology trials.",
+      eligibility: "Post-graduate degree in Bioinformatics or B.Tech with demonstrated competency in Nextflow, Python, Linux scripting, and somatic mutation calling pipelines.",
+      qualification: "M.Sc. / B.Tech in Bioinformatics, Computational Biology, or Biotechnology",
+      location: "Navi Mumbai, Maharashtra",
+      stipendOrSalary: "\u20B925,000 - \u20B935,000 per month (Consolidated)",
+      openingDate: "2026-10-12",
+      deadline: "Rolling",
+      officialNotificationUrl: "https://actrec.gov.in/careers",
+      applicationUrl: "https://actrec.gov.in/careers",
+      sourceUrl: "https://actrec.gov.in/careers",
+      verificationStatus: "unverified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "job-nii-jrf-01",
+      type: "job",
+      title: "Junior Research Fellow (JRF) \u2013 Cancer Genomics & Cell Signaling",
+      organization: "National Institute of Immunology (NII), New Delhi",
+      description: "Investigation of receptor tyrosine kinase mutations in chemoresistant lung carcinomas using CRISPR-Cas9 knockout models.",
+      eligibility: "M.Sc. in Biotechnology / Biochemistry / Life Sciences with CSIR-UGC NET / GAT-B / DBT-BET / GATE qualification.",
+      qualification: "M.Sc. in Biotechnology / Biochemistry / Life Sciences with national test score",
+      location: "New Delhi, Delhi",
+      stipendOrSalary: "\u20B937,000 + 24% HRA per month (As per DST/DBT OM)",
+      openingDate: "2026-03-25",
+      deadline: "2026-04-15",
+      officialNotificationUrl: "https://www.nii.res.in/careers",
+      applicationUrl: "https://www.nii.res.in/careers",
+      sourceUrl: "https://www.nii.res.in/careers",
+      verificationStatus: "unverified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "job-ils-proj-assoc-03",
+      type: "job",
+      title: "Project Associate-I \u2013 Plant-Microbe Symbiosis & Metagenomics",
+      organization: "Institute of Life Sciences (DBT-ILS), Bhubaneswar",
+      description: "Field soil sampling, 16S/ITS rRNA amplicon sequencing library preparation, and QIIME2 bioinformatics analysis.",
+      eligibility: "M.Sc. in Biotechnology, Botany, or Microbiology. Preference for candidates with hands-on NGS metagenomic profiling and root microbiome culture.",
+      qualification: "M.Sc. in Biotechnology, Botany, or Microbiology",
+      location: "Bhubaneswar, Odisha",
+      stipendOrSalary: "\u20B931,000 + 16% HRA (with CSIR/DBT/GATE) or \u20B925,000 + HRA",
+      openingDate: "2026-03-30",
+      deadline: "2026-04-22",
+      officialNotificationUrl: "https://www.ils.res.in/advertisements",
+      applicationUrl: "https://www.ils.res.in/advertisements",
+      sourceUrl: "https://www.ils.res.in/advertisements",
+      verificationStatus: "unverified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "job-serum-qc-04",
+      type: "job",
+      title: "Quality Control Officer \u2013 Recombinant Vaccines Batch Release",
+      organization: "Serum Institute of India Pvt. Ltd.",
+      description: "Routine analytical testing of bulk drug substance and finished vials for recombinant polysaccharide-protein conjugate vaccines under WHO-GMP compliance.",
+      eligibility: "M.Sc. in Biotechnology, Virology, or Microbiology. Expertise in endotoxin testing (LAL assay), SDS-PAGE, ELISA, and antigen potency assays.",
+      qualification: "M.Sc. in Biotechnology, Virology, or Microbiology",
+      location: "Pune, Maharashtra",
+      stipendOrSalary: "\u20B95.0 - \u20B97.2 Lakhs Per Annum",
+      openingDate: "2026-03-27",
+      deadline: "2026-04-30",
+      officialNotificationUrl: "https://www.seruminstitute.com/careers",
+      applicationUrl: "https://www.seruminstitute.com/careers",
+      sourceUrl: "https://www.seruminstitute.com/careers",
+      verificationStatus: "unverified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "job-cdri-tech-06",
+      type: "job",
+      title: "Technical Assistant \u2013 High-Resolution Mass Spectrometry (HRMS)",
+      organization: "CSIR - Central Drug Research Institute (CDRI), Lucknow",
+      description: "Operation, sample preparation, and maintenance of Orbitrap and Q-TOF mass spectrometers for metabolomics profiling and peptide mapping.",
+      eligibility: "1st Class B.Sc. with Science or B.Tech/M.Sc. in Biotechnology/Analytical Chemistry with 1-year experience in LC-MS/MS or HPLC operation.",
+      qualification: "1st Class B.Sc. with Science or B.Tech/M.Sc. in Biotechnology/Analytical Chemistry",
+      location: "Lucknow, Uttar Pradesh",
+      stipendOrSalary: "Pay Level 6 (\u20B935,400 - \u20B91,12,400 as per 7th CPC)",
+      openingDate: "2025-11-25",
+      deadline: "2025-12-26",
+      officialNotificationUrl: "https://www.cdri.res.in/recruitment",
+      applicationUrl: "https://www.cdri.res.in/recruitment",
+      sourceUrl: "https://www.cdri.res.in/recruitment",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "job-drreddy-res-08",
+      type: "job",
+      title: "Scientist I \u2013 Cell Line Development & Expression Systems",
+      organization: "Dr. Reddy's Laboratories - Biologics Division",
+      description: "High-throughput single-cell cloning using FACS / Solentim Cell Metric, methotrexate (MTX) amplification, and clone stability assessment over 60 generations.",
+      eligibility: "Ph.D. or M.Sc. + 4 years experience in Biotechnology / Molecular Biology.",
+      qualification: "Ph.D. or M.Sc. + 4 years experience in Biotechnology / Molecular Biology",
+      location: "Hyderabad, Telangana",
+      stipendOrSalary: "\u20B99.0 - \u20B913.5 Lakhs Per Annum",
+      openingDate: "2026-03-26",
+      deadline: "2026-05-05",
+      officialNotificationUrl: "https://careers.drreddys.com",
+      applicationUrl: "https://careers.drreddys.com",
+      sourceUrl: "https://careers.drreddys.com",
+      verificationStatus: "unverified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "intern-biocon-academy",
+      type: "internship",
+      title: "Biocon Academy Industry Immersion Training & Fellowship",
+      organization: "Biocon Academy in collaboration with Keck Graduate Institute (USA)",
+      description: "Rigorous industrial curriculum encompassing upstream fermentation, downstream purification, regulatory compliance, quality control, and biomanufacturing scale-up.",
+      eligibility: "Graduates/postgraduates in B.Tech/B.E./M.Sc. Biotechnology, Microbiology, Biochemistry with minimum 60% aggregate marks.",
+      qualification: "B.Tech / B.E. / M.Sc. in Biotechnology, Microbiology, or Biochemistry",
+      location: "Bengaluru, Karnataka",
+      stipendOrSalary: "Up to 75% Biocon Merit Scholarship on tuition fees",
+      openingDate: "2026-09-15",
+      deadline: "2026-11-25",
+      officialNotificationUrl: "https://www.bioconacademy.com/programs",
+      applicationUrl: "https://www.bioconacademy.com/programs",
+      sourceUrl: "https://www.bioconacademy.com",
+      verificationStatus: "unverified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "intern-csir-srtp",
+      type: "internship",
+      title: "CSIR Summer Research Training Programme (CSIR-SRTP)",
+      organization: "Council of Scientific & Industrial Research (CSIR India)",
+      description: "Historical reference entry \u2014 official 2026 notification not yet released by CSIR-HRDG.",
+      eligibility: "Students pursuing M.Sc., B.Tech, M.Tech in Biotechnology, Microbiology, or Bioinformatics.",
+      qualification: "M.Sc., B.Tech, M.Tech students across Life Sciences",
+      location: "Participating CSIR laboratories",
+      stipendOrSalary: "Institutional mentorship and certification",
+      openingDate: "Not Notified",
+      deadline: "Not Notified",
+      officialNotificationUrl: "https://www.csir.res.in",
+      applicationUrl: "https://www.csir.res.in",
+      sourceUrl: "https://www.csir.res.in",
+      verificationStatus: "unverified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "intern-iitb-srfp",
+      type: "internship",
+      title: "IIT Bombay Summer Research Internship Award (BSBE Department)",
+      organization: "Department of Biosciences and Bioengineering, IIT Bombay",
+      description: "Hands-on immersion in computational biophysics, biomaterials for tissue engineering, microfluidics lab-on-a-chip, or protein crystallography.",
+      eligibility: "Pre-final year undergraduate (B.Tech 3rd year / Integrated M.Sc. 4th year) with top 10% class rank.",
+      qualification: "Pre-final year B.Tech / Integrated M.Sc. in Biotechnology or Bioengineering",
+      location: "Mumbai, Maharashtra",
+      stipendOrSalary: "\u20B915,000 total stipend + on-campus hostel accommodation",
+      openingDate: "2026-02-15",
+      deadline: "2026-03-31",
+      officialNotificationUrl: "https://www.bio.iitb.ac.in",
+      applicationUrl: "https://www.bio.iitb.ac.in",
+      sourceUrl: "https://www.bio.iitb.ac.in",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "intern-tifr-vsrp",
+      type: "internship",
+      title: "TIFR Visiting Students' Research Programme (VSRP 2026 in Biology)",
+      organization: "Tata Institute of Fundamental Research (TIFR), Mumbai & NCBS Bengaluru",
+      description: "Exploration of fundamental biological mechanisms: neurobiology, cytoskeletal mechanics, single-molecule fluorescence, and developmental genetics.",
+      eligibility: "Pre-final year M.Sc. / B.Tech / Integrated M.Sc. students in Life Sciences.",
+      qualification: "Pre-final year M.Sc. / B.Tech / Integrated M.Sc. in Life Sciences",
+      location: "Mumbai, Maharashtra & Bengaluru, Karnataka",
+      stipendOrSalary: "\u20B97,000 per month + accommodation and travel reimbursement",
+      openingDate: "2026-01-10",
+      deadline: "2026-02-28",
+      officialNotificationUrl: "https://www.tifr.res.in/~vsrp/",
+      applicationUrl: "https://www.tifr.res.in/~vsrp/",
+      sourceUrl: "https://www.tifr.res.in/~vsrp/",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "intern-iisc-fellowship",
+      type: "internship",
+      title: "IISc Summer Fellowship for SC/ST and Merit Students in Life Sciences",
+      organization: "Division of Biological Sciences, Indian Institute of Science (IISc), Bengaluru",
+      description: "Mentored research at IISc laboratories including MBU, Biochemistry, and Centre for Ecological Sciences.",
+      eligibility: "Students studying 1st year M.Sc. or 3rd year B.Tech in Biotechnology, Microbiology, or Biochemistry.",
+      qualification: "1st year M.Sc. or 3rd year B.Tech in Biotechnology or Biochemistry",
+      location: "Bengaluru, Karnataka",
+      stipendOrSalary: "\u20B95,000 stipend + sleeper class train fare and free hostel stay",
+      openingDate: "2026-03-15",
+      deadline: "2026-04-20",
+      officialNotificationUrl: "https://iisc.ac.in/events/summer-fellowship-programme-for-sc-st-students/",
+      applicationUrl: "https://iisc.ac.in/events/summer-fellowship-programme-for-sc-st-students/",
+      sourceUrl: "https://iisc.ac.in",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "adm-jgeebils-tifr",
+      type: "admission",
+      title: "JGEEBILS (Joint Graduate Entrance Examination for Biology & Interdisciplinary Life Sciences 2027)",
+      organization: "Tata Institute of Fundamental Research (TIFR, NCBS Bengaluru, DBS Mumbai) & Partner IISERs",
+      description: "National shared entrance examination coordinated by NCBS/TIFR for Ph.D. and Integrated Ph.D. programs.",
+      eligibility: "B.Sc. / B.Tech / M.Sc. in basic sciences or engineering.",
+      qualification: "B.Sc. / B.Tech / B.Pharm / M.Sc. in Basic Science, Technology, or Medicine",
+      location: "Bengaluru, Mumbai, Hyderabad, Pune, Mohali",
+      stipendOrSalary: "\u20B937,000/month (pre-candidacy) / \u20B942,000/month (post-candidacy)",
+      openingDate: "Not Notified",
+      deadline: "Tentative (Official 2027 Bulletin Awaited)",
+      officialNotificationUrl: "https://www.ncbs.res.in/academic/admissions-JGEEBILS",
+      applicationUrl: "https://www.ncbs.res.in/academic/admissions-JGEEBILS",
+      sourceUrl: "https://www.ncbs.res.in",
+      verificationStatus: "unverified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "sch-dst-inspire",
+      type: "scholarship",
+      title: "DST-INSPIRE Faculty & Ph.D. Fellowship in Life Sciences (Call 2026)",
+      organization: "Department of Science and Technology (DST), Ministry of Science & Technology",
+      description: "National program facilitating top university rank holders directly pursuing doctoral degrees.",
+      eligibility: "First Rank Holders in Post-Graduate examinations in Basic & Applied Sciences or INSPIRE Scholars with 65% marks.",
+      qualification: "1st Rank University Post-Graduate or Bachelor in Science/Engineering",
+      location: "Recognized Indian Universities and National Laboratories",
+      stipendOrSalary: "\u20B937,000/month + HRA + \u20B920,000 annual contingency grant",
+      openingDate: "2026-08-15",
+      deadline: "2026-10-15",
+      officialNotificationUrl: "https://online-inspire.gov.in",
+      applicationUrl: "https://online-inspire.gov.in",
+      sourceUrl: "https://online-inspire.gov.in",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "sch-icmr-jrf",
+      type: "scholarship",
+      title: "ICMR Junior Research Fellowship (ICMR-JRF in Biomedical Sciences 2026)",
+      organization: "Indian Council of Medical Research (ICMR) & PGIMER Chandigarh",
+      description: "National examination allocating 120 fellowships in Biomedical Sciences for doctoral research.",
+      eligibility: "M.Sc./M.A. in Life Sciences, Biotechnology, Genetics, or Biochemistry with minimum 55% marks.",
+      qualification: "M.Sc./M.A. in Life Sciences, Biotechnology, Genetics, or Biochemistry",
+      location: "Medical colleges, ICMR institutes, and national biomedical centers",
+      stipendOrSalary: "\u20B937,000/month (JRF) + HRA + \u20B920,000 annual contingency grant",
+      openingDate: "2026-05-15",
+      deadline: "2026-06-20",
+      officialNotificationUrl: "https://main.icmr.nic.in/content/junior-research-fellowships-jrf",
+      applicationUrl: "https://main.icmr.nic.in/content/junior-research-fellowships-jrf",
+      sourceUrl: "https://main.icmr.nic.in",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "adm-iisc-phd",
+      type: "admission",
+      title: "IISc Bengaluru Ph.D. & Integrated Ph.D. Admissions in Biological Sciences (2026 Cycle)",
+      organization: "Division of Biological Sciences, Indian Institute of Science (IISc), Bengaluru",
+      description: "Doctoral and Integrated Ph.D. admissions across MRDG, MBU, Biochemistry, MCB, and CES.",
+      eligibility: "Valid GATE (BT/XL/EY), CSIR-UGC NET JRF, DBT-BET JRF, or IIT-JAM (BT/BL).",
+      qualification: "Bachelor or Master degree in Biological Sciences / Biotechnology",
+      location: "IISc Campus, Bengaluru, Karnataka",
+      stipendOrSalary: "\u20B937,000/month JRF / \u20B942,000/month SRF",
+      openingDate: "2026-02-01",
+      deadline: "2026-03-24",
+      officialNotificationUrl: "https://admissions.iisc.ac.in",
+      applicationUrl: "https://admissions.iisc.ac.in",
+      sourceUrl: "https://iisc.ac.in",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "adm-jnu-msc-phd",
+      type: "admission",
+      title: "JNU School of Biotechnology (SBT) M.Sc. & Ph.D. Programme (Academic Year 2026)",
+      organization: "School of Biotechnology (SBT), Jawaharlal Nehru University (JNU), New Delhi",
+      description: "Biotechnology admissions at JNU through NTA GAT-B and doctoral fellowships.",
+      eligibility: "Bachelor\u2019s degree under 10+2+3 pattern with minimum 55% aggregate marks.",
+      qualification: "Bachelor degree under 10+2+3 pattern in biological or physical sciences",
+      location: "New Delhi, Delhi",
+      stipendOrSalary: "\u20B912,000/month DBT stipend (M.Sc.) / JRF for Ph.D.",
+      openingDate: "2026-03-01",
+      deadline: "2026-04-30",
+      officialNotificationUrl: "https://www.jnu.ac.in/sbt",
+      applicationUrl: "https://www.jnu.ac.in/sbt",
+      sourceUrl: "https://www.jnu.ac.in",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "grant-birac-big",
+      type: "research",
+      title: "Biotechnology Ignition Grant (BIG Scheme - 25th Call)",
+      organization: "BIRAC",
+      description: "Fosters innovative ideas with commercialization potential into proof-of-concept across Healthcare, Industrial Biotech, Agriculture, and Clean Energy.",
+      eligibility: "Minimum B.Tech / M.Sc. / Ph.D. or Indian biotech startup (<5 years old).",
+      qualification: "B.Tech / M.Sc. / Ph.D. or early-stage startup founder",
+      location: "Pan-India (BIRAC Bio-Incubators)",
+      stipendOrSalary: "Up to \u20B950 Lakhs (Grant-in-Aid)",
+      openingDate: "2026-03-01",
+      deadline: "2026-04-15",
+      officialNotificationUrl: "https://birac.nic.in/big.php",
+      applicationUrl: "https://birac.nic.in/big.php",
+      sourceUrl: "https://birac.nic.in/big.php",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "grant-serb-crg",
+      type: "research",
+      title: "Core Research Grant (CRG) \u2013 Life Sciences & Bioengineering",
+      organization: "SERB",
+      description: "Supports investigator-centric research in fundamental life processes, synthetic biology, molecular genetics, and biophysical mechanisms.",
+      eligibility: "Applicant must hold a Ph.D. and a regular academic/research position in India.",
+      qualification: "Ph.D. with regular academic or R&D appointment",
+      location: "Recognized Indian Universities & R&D Institutes",
+      stipendOrSalary: "\u20B930 Lakhs to \u20B975 Lakhs (Over 3 years)",
+      openingDate: "2026-04-01",
+      deadline: "2026-05-31",
+      officialNotificationUrl: "https://serbonline.in",
+      applicationUrl: "https://serbonline.in",
+      sourceUrl: "https://serbonline.in",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "grant-wellcome-dbt",
+      type: "research",
+      title: "DBT/Wellcome Trust India Alliance Early Career Fellowships",
+      organization: "Wellcome-DBT",
+      description: "Prestigious fellowship designed for promising postdoctoral scientists wishing to establish their independent research program in India.",
+      eligibility: "Ph.D. in Life Sciences, MD, or equivalent completed within past 4 years with host institution sponsorship.",
+      qualification: "Postdoctoral researcher (1-4 years post-Ph.D.)",
+      location: "Pan-India host institutions",
+      stipendOrSalary: "\u20B91.5 - \u20B92.0 Crores over 5 years (salary + research expenses)",
+      openingDate: "2026-05-01",
+      deadline: "2026-07-15",
+      officialNotificationUrl: "https://www.indiaalliance.org/fellowships",
+      applicationUrl: "https://www.indiaalliance.org/fellowships",
+      sourceUrl: "https://www.indiaalliance.org/fellowships",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "grant-dbt-twins",
+      type: "research",
+      title: "DBT Biotechnology-based Programmes for Societal Development & Agri-Biotech",
+      organization: "DBT",
+      description: "Application of bio-fertilizers, microbial consortia, disease-free tissue culture plantlets, and aquaculture technologies.",
+      eligibility: "Collaborative proposals involving academic PI and grassroots field demonstration teams.",
+      qualification: "Scientists, universities, and registered bio-incubators",
+      location: "Pan-India",
+      stipendOrSalary: "\u20B925 Lakhs to \u20B960 Lakhs",
+      openingDate: "2026-05-01",
+      deadline: "2026-06-30",
+      officialNotificationUrl: "https://dbtindia.gov.in",
+      applicationUrl: "https://dbtindia.gov.in",
+      sourceUrl: "https://dbtindia.gov.in",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "event-ngbt-2026",
+      type: "conference",
+      title: "International Conference on Next Generation Genomics and Bioinformatics (NGBT)",
+      organization: "SciGenom Research Foundation (SGRF) & Premier Genomics Partners",
+      description: "Premier genomics gathering featuring single-cell RNA sequencing, spatial transcriptomics, pangenomics, and clinical multi-omics (October 12 - 15, 2026).",
+      eligibility: "Researchers, faculty, postdoctoral fellows, and graduate students in genomics and bioinformatics.",
+      qualification: "Open to life science students and researchers",
+      location: "Bengaluru, Karnataka (Hybrid)",
+      stipendOrSalary: "Academic registration",
+      openingDate: "2026-06-01",
+      deadline: "2026-08-31",
+      officialNotificationUrl: "https://sgrf.org/ngbt/",
+      applicationUrl: "https://sgrf.org/ngbt/",
+      sourceUrl: "https://sgrf.org/ngbt/",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "event-instem-crispr",
+      type: "workshop",
+      title: "National Hands-on Training Workshop on CRISPR-Cas9 Gene Editing & Mammalian Culture",
+      organization: "Institute for Stem Cell Science and Regenerative Medicine (inStem), Bengaluru",
+      description: "Intensive laboratory workshop covering sgRNA design, RNP electroporation, T7E1 mismatch cleavage assay, and single-cell cloning (May 18 - 23, 2026).",
+      eligibility: "Ph.D. scholars, postdoctoral researchers, and junior faculty in biological sciences.",
+      qualification: "M.Sc. / Ph.D. scholars and early-career researchers",
+      location: "Bengaluru, Karnataka (In-Person)",
+      stipendOrSalary: "Training workshop",
+      openingDate: "2026-03-01",
+      deadline: "2026-04-20",
+      officialNotificationUrl: "https://instem.res.in/events",
+      applicationUrl: "https://instem.res.in/events",
+      sourceUrl: "https://instem.res.in/events",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "event-ict-fermentation",
+      type: "workshop",
+      title: "Advanced Masterclass on Pilot-Scale Bioreactor Operation & Downstream Purification",
+      organization: "DBT-ICT Centre for Energy Biosciences, Mumbai",
+      description: "Hands-on training on 10L/50L stirred-tank fermenters, automated gas mixing, kLa mass transfer measurement, and FPLC purification (June 08 - 12, 2026).",
+      eligibility: "Bioprocess engineering students, M.Tech/Ph.D. researchers, and industry professionals.",
+      qualification: "B.Tech / M.Tech / M.Sc. in Biotechnology or Bioprocess Engineering",
+      location: "Mumbai, Maharashtra (In-Person)",
+      stipendOrSalary: "Training masterclass",
+      openingDate: "2026-03-15",
+      deadline: "2026-05-10",
+      officialNotificationUrl: "https://www.ictmumbai.edu.in",
+      applicationUrl: "https://www.ictmumbai.edu.in",
+      sourceUrl: "https://www.ictmumbai.edu.in",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    },
+    {
+      id: "event-bioscience-award",
+      type: "award",
+      title: "National Bioscience Award for Career Development 2026",
+      organization: "Department of Biotechnology (DBT), Ministry of Science and Technology",
+      description: "Prestigious national recognition honoring young Indian bioscience researchers under 45 years of age for outstanding basic and applied biological research.",
+      eligibility: "Indian citizens under 45 years engaged in basic or applied research in biological sciences in India.",
+      qualification: "Ph.D. / MD researchers under 45 years",
+      location: "New Delhi, Delhi",
+      stipendOrSalary: "Cash prize + 3-year research grant support",
+      openingDate: "2026-05-01",
+      deadline: "2026-07-31",
+      officialNotificationUrl: "https://dbtindia.gov.in/awards",
+      applicationUrl: "https://dbtindia.gov.in/awards",
+      sourceUrl: "https://dbtindia.gov.in/awards",
+      verificationStatus: "verified",
+      publicationStatus: "draft",
+      lastVerifiedDate: "2026-12-05",
+      nextReviewDate: "2027-01-05",
+      verifiedBy: "system_audit",
+      createdAt: nowIso,
+      updatedAt: nowIso
     }
   ];
 }
@@ -24089,26 +24659,8 @@ function createDefaultStore() {
         details: { message: "BioScience Hub central database initialized." }
       }
     ],
-    contactSubmissions: [
-      {
-        id: "cnt-01",
-        name: "Prof. Ananya Sharma",
-        email: "ananya.s@biotech-univ.ac.in",
-        subject: "Curriculum mapping for Molecular Genetics unit",
-        message: "The transcriptional regulation diagrams are extraordinarily clear. We have recommended BioScience Hub to our M.Sc. Biotechnology first semester cohort.",
-        submittedAt: new Date(Date.now() - 24 * 60 * 60 * 1e3).toISOString(),
-        status: "read"
-      }
-    ],
-    newsletterSubscribers: [
-      {
-        id: "sub-01",
-        email: "scholar.biotech@research.org",
-        subscribedAt: new Date(Date.now() - 48 * 60 * 60 * 1e3).toISOString(),
-        status: "active",
-        preferredCategories: ["Competitive Exams", "Research Fellowships", "Lab Protocols"]
-      }
-    ],
+    contactSubmissions: [],
+    newsletterSubscribers: [],
     mediaFiles: [],
     articles: [
       {
@@ -24147,7 +24699,7 @@ function createDefaultStore() {
         applicationUrl: "https://rcb.res.in/index.php?param=apply",
         sourceUrl: "https://rcb.res.in",
         verificationStatus: "verified",
-        publicationStatus: "published",
+        publicationStatus: "draft",
         lastVerifiedDate: "2026-11-01",
         nextReviewDate: "2026-11-20",
         verifiedBy: "charanjaydeep712@gmail.com",
@@ -24165,12 +24717,12 @@ function createDefaultStore() {
         location: "Pan-India participating research institutes",
         stipendOrSalary: "Monthly fellowship \u20B912,000 + round-trip travel allowance",
         openingDate: "2026-10-01",
-        deadline: "2026-11-15",
+        deadline: "2026-11-30",
         officialNotificationUrl: "https://webjapps.ias.ac.in/",
         applicationUrl: "https://webjapps.ias.ac.in/",
-        sourceUrl: "https://webjapps.ias.ac.in/",
+        sourceUrl: "https://www.ias.ac.in/fellowships.html",
         verificationStatus: "verified",
-        publicationStatus: "published",
+        publicationStatus: "draft",
         lastVerifiedDate: "2026-11-01",
         nextReviewDate: "2026-11-12",
         verifiedBy: "charanjaydeep712@gmail.com",
@@ -24189,18 +24741,18 @@ function createDefaultStore() {
         stipendOrSalary: "\u20B937,000/month JRF + contingency grant (Category I)",
         openingDate: "2026-02-15",
         deadline: "2026-03-20",
-        // past date to verify auto-expiry detection
         officialNotificationUrl: "https://dbt.nta.ac.in",
         applicationUrl: "https://dbt.nta.ac.in",
         sourceUrl: "https://dbt.nta.ac.in",
         verificationStatus: "verified",
-        publicationStatus: "published",
+        publicationStatus: "draft",
         lastVerifiedDate: "2026-10-25",
         nextReviewDate: "2026-12-01",
         verifiedBy: "charanjaydeep712@gmail.com",
         createdAt: (/* @__PURE__ */ new Date()).toISOString(),
         updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-      }
+      },
+      ...createSeedCatalogOpportunities()
     ],
     examinations: [
       {
@@ -24214,7 +24766,7 @@ function createDefaultStore() {
         durationMinutes: 180,
         markingScheme: "Section A: +1, -0.5. Section B: +3, -1.",
         importantDatesText: "2026 cycle concluded (Exam held 17 May 2026). Official 2027 session bulletin expected early 2027.",
-        verificationDate: "2026-11-01",
+        verificationDate: "2026-12-05",
         masteryDestinationUrl: "https://biosciencemastery.vercel.app/",
         masteryActive: true,
         statusNote: "Admissions for 2026 participating institutions concluded. Official 2027 notification awaited.",
@@ -24231,7 +24783,7 @@ function createDefaultStore() {
         durationMinutes: 180,
         markingScheme: "+3 marks for correct, -1 mark for incorrect.",
         importantDatesText: "Annual examination cycle. 2027 notification scheduled for announcement by NTA/DBT.",
-        verificationDate: "2026-11-01",
+        verificationDate: "2026-12-05",
         masteryDestinationUrl: "https://biosciencemastery.vercel.app/",
         masteryActive: true,
         statusNote: "Category-I (top 275) awarded DBT-JRF fellowship. Category-II eligible for project employment.",
@@ -24240,15 +24792,15 @@ function createDefaultStore() {
       {
         code: "GATE-BT",
         fullName: "Graduate Aptitude Test in Engineering - Biotechnology",
-        conductingAgency: "Indian Institutes of Technology (IITs) / IISc",
-        officialPortalUrl: "https://gate2026.iitr.ac.in",
+        conductingAgency: "Indian Institutes of Technology (IITs) / IISc (GATE 2026: IIT Guwahati)",
+        officialPortalUrl: "https://gate2026.iitg.ac.in",
         syllabusSummary: "General Aptitude, Engineering Mathematics, Microbiology, Biochemistry, Molecular Biology & Genetics, Bioprocess Engineering, Plant & Animal Biotech, Recombinant DNA, Computational Biology.",
         eligibilitySummary: "Candidates in 3rd/final year or completed Bachelor degree in Engineering / Technology or M.Sc. in Science subjects.",
         examPattern: "CBT, 180 Minutes, 65 questions (10 General Aptitude + 55 Subject specific). Combination of MCQs, MSQs, and NATs.",
         durationMinutes: 180,
         markingScheme: "1-mark and 2-mark questions. MCQs have negative marking (1/3rd or 2/3rd). MSQs and NATs have ZERO negative marking.",
         importantDatesText: "Annual national examination held in February.",
-        verificationDate: "2026-11-01",
+        verificationDate: "2026-12-05",
         masteryDestinationUrl: "https://biosciencemastery.vercel.app/",
         masteryActive: true,
         statusNote: "Score card valid for 3 years for M.Tech admissions and PSU recruitment.",
@@ -24257,15 +24809,15 @@ function createDefaultStore() {
       {
         code: "IIT-JAM",
         fullName: "Joint Admission Test for Masters - Biotechnology (BT)",
-        conductingAgency: "Organizing IIT (annual rotation)",
-        officialPortalUrl: "https://jam2026.iitd.ac.in",
+        conductingAgency: "Organizing IIT (JAM 2026: IIT Bombay / JAM 2027: IIT Kharagpur)",
+        officialPortalUrl: "https://jam.iitb.ac.in",
         syllabusSummary: "Biology (44%), Chemistry (20%), Mathematics (18%), Physics (18%) at 10+2 and undergraduate level.",
         eligibilitySummary: "Undergraduate degree with no minimum aggregate mark requirement (only pass required per revised IIT JAM norms).",
         examPattern: "CBT, 180 Minutes, 60 questions divided into Section A (MCQs), Section B (MSQs), Section C (NATs).",
         durationMinutes: 180,
         markingScheme: "Section A: Negative marking. Section B & C: No negative marking.",
         importantDatesText: "Annual exam conducted in February across Indian centers.",
-        verificationDate: "2026-11-01",
+        verificationDate: "2026-12-05",
         masteryDestinationUrl: "https://biosciencemastery.vercel.app/",
         masteryActive: true,
         statusNote: "Admission into M.Sc., Joint M.Sc.-Ph.D. at IITs and Integrated Ph.D. at IISc.",
@@ -24282,7 +24834,7 @@ function createDefaultStore() {
         durationMinutes: 105,
         markingScheme: "+4 for correct, -1 for incorrect.",
         importantDatesText: "Conducted annually in March for central and participating state universities.",
-        verificationDate: "2026-11-01",
+        verificationDate: "2026-12-05",
         masteryDestinationUrl: "https://biosciencemastery.vercel.app/",
         masteryActive: true,
         statusNote: "Single entrance gateway for JNU, BHU, DU, Hyd University M.Sc. Life Sciences / Biotechnology programs.",
@@ -24299,7 +24851,7 @@ function createDefaultStore() {
         durationMinutes: 180,
         markingScheme: "Part A & B: +2, -0.5. Part C: +4, -1.",
         importantDatesText: "Conducted twice annually (June and December cycles).",
-        verificationDate: "2026-11-01",
+        verificationDate: "2026-12-05",
         masteryDestinationUrl: "https://biosciencemastery.vercel.app/",
         masteryActive: true,
         statusNote: "Qualifies candidates for CSIR/UGC Junior Research Fellowship and Assistant Professor eligibility across India.",
@@ -24313,15 +24865,16 @@ function createDefaultStore() {
       ogDescription: "Verified academic literature, biotechnology career vacancies, lab instrumentation, and 6 national competitive examination portals.",
       siteName: "BioScience Hub",
       tagline: "Learn Biotechnology, Master Concepts, Prepare for Research",
-      officialEmail: "contact@biosciencehub.org",
+      officialEmail: "",
       socialLinks: {
-        whatsappChannel: "https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j",
-        linkedin: "https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/"
+        whatsappChannel: "",
+        linkedin: "",
+        linkedinPage: ""
       },
       announcementBanner: {
-        enabled: true,
-        text: "Ecosystem Announcement: BioScience Hub is seamlessly integrated with BioScience Mastery for targeted national entrance examination preparation.",
-        linkUrl: "https://biosciencemastery.vercel.app/"
+        enabled: false,
+        text: "",
+        linkUrl: ""
       },
       footerNotice: "Public education portal. Grounded in official gazettes, NTA/DBT bulletins, and peer-reviewed reference texts (Lehninger, Alberts, Lodish, Brock)."
     },
@@ -24356,7 +24909,8 @@ function createDefaultStore() {
         sourceUrl: "https://cdsco.gov.in",
         publishedDate: "2026-03-27",
         isVerified: false,
-        isPublished: true,
+        isPublished: false,
+        status: "draft",
         keyTakeaways: [
           "Biosimilar evaluation using Pichia pastoris expression system",
           "Aims at expanding accessibility for age-related macular degeneration biologics"
@@ -24376,7 +24930,8 @@ function createDefaultStore() {
         sourceUrl: "https://birac.nic.in",
         publishedDate: "2026-03-24",
         isVerified: false,
-        isPublished: true,
+        isPublished: false,
+        status: "draft",
         keyTakeaways: [
           "BioE3 framework supporting biomanufacturing and synthetic biology infrastructure",
           "Biopharma continues to represent the largest segment of biotechnology output"
@@ -24396,7 +24951,8 @@ function createDefaultStore() {
         sourceUrl: "https://main.icmr.nic.in",
         publishedDate: "2026-03-18",
         isVerified: false,
-        isPublished: true,
+        isPublished: false,
+        status: "draft",
         keyTakeaways: [
           "Stringent pre-clinical NGS validation required for somatic cell gene therapy",
           "Absolute prohibition on human germline genetic modification reaffirmed"
@@ -24416,7 +24972,8 @@ function createDefaultStore() {
         sourceUrl: "https://nipb.icar.gov.in",
         publishedDate: "2026-03-12",
         isVerified: false,
-        isPublished: true,
+        isPublished: false,
+        status: "draft",
         keyTakeaways: [
           "Targeted GTR transporter modification lowers seed meal anti-nutritional compounds",
           "Complies with national non-transgenic SDN-1/SDN-2 biosafety guidelines"
@@ -24935,6 +25492,63 @@ var Database = class {
           weeklyEditionBookmarks: Array.isArray(parsed.weeklyEditionBookmarks) ? parsed.weeklyEditionBookmarks : [],
           weeklyEditionNotifications: Array.isArray(parsed.weeklyEditionNotifications) ? parsed.weeklyEditionNotifications : []
         };
+        merged.contactSubmissions = (merged.contactSubmissions || []).filter(
+          (c) => !(c.id === "cnt-01" && c.email === "ananya.s@biotech-univ.ac.in")
+        );
+        merged.newsletterSubscribers = (merged.newsletterSubscribers || []).filter(
+          (s) => !(s.id === "sub-01" && s.email === "scholar.biotech@research.org")
+        );
+        merged.banners = (merged.banners || []).filter(
+          (b) => !String(b.destinationUrl || "").toLowerCase().includes("asiafilm.org")
+        );
+        const loadedEmail = String(merged.seoSettings?.officialEmail || "").trim().toLowerCase();
+        if (loadedEmail === "contact@biosciencehub.org" || loadedEmail === "contact@biosciencehub.edu.in") {
+          merged.seoSettings.officialEmail = "";
+        }
+        const loadedWa = String(merged.seoSettings?.socialLinks?.whatsappChannel || "").trim();
+        if (loadedWa === "https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j") {
+          merged.seoSettings.socialLinks.whatsappChannel = "";
+        }
+        const loadedLi = String(merged.seoSettings?.socialLinks?.linkedin || "").trim();
+        const loadedLiPage = String(merged.seoSettings?.socialLinks?.linkedinPage || "").trim();
+        if (loadedLi === "https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/") {
+          merged.seoSettings.socialLinks.linkedin = "";
+        }
+        if (loadedLiPage === "https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/") {
+          merged.seoSettings.socialLinks.linkedinPage = "";
+        }
+        const loadedBannerUrl = String(merged.seoSettings?.announcementBanner?.linkUrl || "").trim();
+        if (loadedBannerUrl.includes("bioscience-mastery-p-vdf1.bolt.host")) {
+          merged.seoSettings.announcementBanner = { enabled: false, text: "", linkUrl: "" };
+        }
+        merged.examinations = (merged.examinations || []).map((ex) => {
+          if (ex.code === "GATE-BT" && (!ex.officialPortalUrl || ex.officialPortalUrl.includes("iitr.ac.in"))) {
+            return { ...ex, officialPortalUrl: "https://gate2026.iitg.ac.in" };
+          }
+          if (ex.code === "IIT-JAM" && (!ex.officialPortalUrl || ex.officialPortalUrl.includes("iitd.ac.in"))) {
+            return { ...ex, officialPortalUrl: "https://jam.iitb.ac.in" };
+          }
+          return ex;
+        });
+        const existingOppIds = new Set((merged.opportunities || []).map((o) => o.id));
+        const catalogSeeds = createSeedCatalogOpportunities();
+        for (const seedOpp of catalogSeeds) {
+          if (!existingOppIds.has(seedOpp.id)) {
+            merged.opportunities.push(seedOpp);
+          }
+        }
+        merged.newsItems = (merged.newsItems || []).map((n) => {
+          if (n.isVerified === false) {
+            return { ...n, isPublished: false, status: "draft" };
+          }
+          return n;
+        });
+        if (merged.weeklyEditionSettings && parsed.weeklyEditionSettings?.autoGenerateEnabled === false) {
+          merged.weeklyEditionSettings.autoGenerateEnabled = true;
+        }
+        if (merged.aiConfig) {
+          merged.aiConfig.autoScheduleEnabled = true;
+        }
         const ps = merged.aiConfig?.providerSettings;
         if (ps) {
           if (ps.gemini && (!ps.gemini.model || ps.gemini.model === "gemini-3.8-flash")) {
@@ -26021,6 +26635,7 @@ import { GoogleGenAI } from "@google/genai";
 var GeminiProvider = class {
   constructor() {
     this.client = null;
+    this.lastApiKey = void 0;
     this.defaultModel = "gemini-3.1-flash-lite";
     this.fallbackModels = ["gemini-3.1-flash-lite", "gemini-4-hydrogen"];
     this.searchGroundingCooldownUntil = 0;
@@ -26032,6 +26647,7 @@ var GeminiProvider = class {
   }
   initClient() {
     const key = this.getApiKey();
+    this.lastApiKey = key;
     if (key) {
       try {
         this.client = new GoogleGenAI({
@@ -26083,7 +26699,7 @@ var GeminiProvider = class {
     }
     const start = Date.now();
     let lastErr = null;
-    if (!this.client) this.initClient();
+    if (!this.client || this.getApiKey() !== this.lastApiKey) this.initClient();
     if (!this.client) {
       return {
         provider: "gemini",
@@ -26131,7 +26747,7 @@ var GeminiProvider = class {
     if (!this.isConfigured()) {
       throw new Error("GEMINI_API_KEY not configured in environment variables.");
     }
-    if (!this.client) this.initClient();
+    if (!this.client || this.getApiKey() !== this.lastApiKey) this.initClient();
     if (!this.client) throw new Error("Google GenAI client unavailable.");
     const start = Date.now();
     const useGrounding = enableSearchGrounding && Date.now() >= this.searchGroundingCooldownUntil;
@@ -26883,757 +27499,6 @@ var AiEngine = class {
 };
 var aiEngine = new AiEngine();
 
-// src/data/jobsData.ts
-var BIOTECH_JOBS = [
-  // ---------------------------------------------------------------------------
-  // CURRENT ROLLING / CORPORATE OPPORTUNITIES (Classified as UNVERIFIED without official gazette numbers)
-  // ---------------------------------------------------------------------------
-  {
-    id: "job-biocon-qa-02",
-    title: "Quality Assurance Executive \u2013 Biologics & Biosimilars",
-    slug: "biocon-biologics-qa-executive",
-    organization: "Biocon Biologics Ltd.",
-    category: "QC/QA",
-    qualification: "B.Tech / M.Sc. in Biotechnology, Biochemistry, or Industrial Microbiology",
-    experienceLevel: "1-3 Years",
-    location: "Bengaluru, Karnataka",
-    eligibility: "B.Tech / M.Sc. in Biotechnology or Biochemistry with knowledge of cGMP, US-FDA 21 CFR Part 211, and batch manufacturing records (BMR).",
-    salaryOrStipend: "Industry standard package (contact corporate recruiter)",
-    applicationOpeningDate: "2026-10-01",
-    applicationDeadline: "Rolling",
-    officialNotificationUrl: "https://www.biocon.com/careers/",
-    officialApplicationUrl: "https://www.biocon.com/careers/",
-    sourceUrl: "https://www.biocon.com/careers/",
-    sourceCitation: "Biocon Biologics Corporate Careers Portal (General Rolling Talent Pool)",
-    sourcePublicationDate: "2026-10-01",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "OPEN",
-    verificationStatus: "UNVERIFIED",
-    archivedStatus: false,
-    jobDescription: "Review of recombinant protein manufacturing deviation reports, change controls, CAPA management, and validation protocols for monoclonal antibody fill-finish lines. (Note: Corporate listing without official gazette reference number; unverified).",
-    // Aliases
-    officialLink: "https://www.biocon.com/careers/",
-    publishedDate: "2026-10-01",
-    isVerified: false,
-    isActive: true
-  },
-  {
-    id: "job-syngene-ra-01",
-    title: "Research Associate \u2013 Upstream Cell Culture & Microbial Fermentation",
-    slug: "syngene-upstream-cell-culture-ra",
-    organization: "Syngene International Ltd.",
-    category: "Industry",
-    qualification: "M.Sc. / M.Tech in Biotechnology, Biochemical Engineering, or Industrial Microbiology",
-    experienceLevel: "1-3 Years",
-    location: "Bengaluru, Karnataka",
-    eligibility: "M.Sc./M.Tech with laboratory experience in mammalian (CHO) suspension cell culture or microbial fermentation (E. coli, Pichia) in benchtop bioreactors (3L to 10L).",
-    salaryOrStipend: "Industry standard package (contact corporate recruiter)",
-    applicationOpeningDate: "2026-10-10",
-    applicationDeadline: "Rolling",
-    officialNotificationUrl: "https://www.syngeneintl.com/careers/",
-    officialApplicationUrl: "https://www.syngeneintl.com/careers/",
-    sourceUrl: "https://www.syngeneintl.com/careers/",
-    sourceCitation: "Syngene International Careers Portal (General Rolling Openings)",
-    sourcePublicationDate: "2026-10-10",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "OPEN",
-    verificationStatus: "UNVERIFIED",
-    archivedStatus: false,
-    jobDescription: "Execution of fed-batch fermentation runs, dissolved oxygen/pH monitoring, metabolic byproduct quantification, and seed train expansion. (Note: Corporate rolling opening; unverified).",
-    // Aliases
-    officialLink: "https://www.syngeneintl.com/careers/",
-    publishedDate: "2026-10-10",
-    isVerified: false,
-    isActive: true
-  },
-  {
-    id: "job-igib-jrf-03",
-    title: "Project Staff / JRF \u2013 Genomics Research (Rolling Repository)",
-    slug: "csir-igib-project-jrf-genomics",
-    organization: "CSIR - Institute of Genomics and Integrative Biology (IGIB), Delhi",
-    category: "JRF/SRF",
-    qualification: "M.Sc. in Life Sciences / Biotechnology / Genetics / Bioinformatics with national eligibility",
-    experienceLevel: "Entry Level / Freshers",
-    location: "New Delhi, Delhi",
-    eligibility: "M.Sc. in Biotechnology, Genetics, or Biochemistry with valid CSIR-UGC NET, GAT-B, DBT-BET, or GATE score.",
-    salaryOrStipend: "\u20B937,000 + 24% HRA per month (As per CSIR guidelines for JRF)",
-    applicationOpeningDate: "2026-10-15",
-    applicationDeadline: "Rolling",
-    officialNotificationUrl: "https://www.igib.res.in/career/project-staff",
-    officialApplicationUrl: "https://www.igib.res.in/career/project-staff",
-    sourceUrl: "https://www.igib.res.in",
-    sourceCitation: "CSIR-IGIB Project Staff Empanelment Portal",
-    sourcePublicationDate: "2026-10-15",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "OPEN",
-    verificationStatus: "UNVERIFIED",
-    archivedStatus: false,
-    jobDescription: "General empanelment portal for project JRFs in targeted sequencing, variant interpretation, and experimental biology. Specific vacancies are notified as project grants receive DBT/CSIR sanctions.",
-    // Aliases
-    officialLink: "https://www.igib.res.in/career/project-staff",
-    publishedDate: "2026-10-15",
-    isVerified: false,
-    isActive: true
-  },
-  {
-    id: "job-actrec-winter-04",
-    title: "Scientific Assistant / Project Associate \u2013 Bioinformatics Pipeline",
-    slug: "tmc-actrec-bioinformatics-project-associate",
-    organization: "Tata Memorial Centre - ACTREC, Navi Mumbai",
-    category: "Bioinformatics",
-    qualification: "M.Sc. / B.Tech in Bioinformatics, Computational Biology, or Biotechnology",
-    experienceLevel: "Entry Level / Freshers",
-    location: "Navi Mumbai, Maharashtra",
-    eligibility: "Post-graduate degree in Bioinformatics or B.Tech with demonstrated competency in Nextflow, Python, Linux scripting, and somatic mutation calling pipelines.",
-    salaryOrStipend: "\u20B925,000 - \u20B935,000 per month (Consolidated)",
-    applicationOpeningDate: "2026-10-12",
-    applicationDeadline: "Rolling",
-    officialNotificationUrl: "https://actrec.gov.in/careers",
-    officialApplicationUrl: "https://actrec.gov.in/careers",
-    sourceUrl: "https://actrec.gov.in/careers",
-    sourceCitation: "ACTREC Institutional Careers Portal (General Candidate Pool)",
-    sourcePublicationDate: "2026-10-12",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "OPEN",
-    verificationStatus: "UNVERIFIED",
-    archivedStatus: false,
-    jobDescription: "Automated processing of whole-genome and RNA-seq data from pediatric oncology trials. (Note: Listed without active Gazette notification number; unverified).",
-    // Aliases
-    officialLink: "https://actrec.gov.in/careers",
-    publishedDate: "2026-10-12",
-    isVerified: false,
-    isActive: true
-  },
-  // ---------------------------------------------------------------------------
-  // EXPIRED & ARCHIVED OPPORTUNITIES (Audited and Moved from Active Listing)
-  // ---------------------------------------------------------------------------
-  {
-    id: "job-nii-jrf-01",
-    title: "Junior Research Fellow (JRF) \u2013 Cancer Genomics & Cell Signaling",
-    slug: "nii-delhi-jrf-cancer-genomics",
-    organization: "National Institute of Immunology (NII), New Delhi",
-    category: "JRF/SRF",
-    qualification: "M.Sc. in Biotechnology / Biochemistry / Life Sciences with national test score",
-    experienceLevel: "Entry Level / Freshers",
-    location: "New Delhi, Delhi",
-    eligibility: "M.Sc. in Biotechnology / Biochemistry / Life Sciences with CSIR-UGC NET / GAT-B / DBT-BET / GATE qualification.",
-    salaryOrStipend: "\u20B937,000 + 24% HRA per month (As per DST/DBT OM)",
-    applicationOpeningDate: "2026-03-25",
-    applicationDeadline: "2026-04-15",
-    officialNotificationUrl: "http://www.nii.res.in/careers",
-    officialApplicationUrl: "http://www.nii.res.in/careers",
-    sourceUrl: "http://www.nii.res.in/careers",
-    sourceCitation: "NII New Delhi Project Staff Notice (Concluded 15 April 2026)",
-    sourcePublicationDate: "2026-03-25",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "EXPIRED",
-    verificationStatus: "UNVERIFIED",
-    archivedStatus: true,
-    jobDescription: "Investigation of receptor tyrosine kinase mutations in chemoresistant lung carcinomas using CRISPR-Cas9 knockout models. (Call completed on 15 April 2026; archived).",
-    // Aliases
-    officialLink: "http://www.nii.res.in/careers",
-    publishedDate: "2026-03-25",
-    isVerified: false,
-    isActive: false
-  },
-  {
-    id: "job-ils-proj-assoc-03",
-    title: "Project Associate-I \u2013 Plant-Microbe Symbiosis & Metagenomics",
-    slug: "dbt-ils-project-associate-metagenomics",
-    organization: "Institute of Life Sciences (DBT-ILS), Bhubaneswar",
-    category: "Government",
-    qualification: "M.Sc. in Biotechnology, Botany, or Microbiology",
-    experienceLevel: "Entry Level / Freshers",
-    location: "Bhubaneswar, Odisha",
-    eligibility: "M.Sc. in Biotechnology, Botany, or Microbiology. Preference for candidates with hands-on NGS metagenomic profiling and root microbiome culture.",
-    salaryOrStipend: "\u20B931,000 + 16% HRA (with CSIR/DBT/GATE) or \u20B925,000 + HRA",
-    applicationOpeningDate: "2026-03-30",
-    applicationDeadline: "2026-04-22",
-    officialNotificationUrl: "https://www.ils.res.in/advertisements",
-    officialApplicationUrl: "https://www.ils.res.in/advertisements",
-    sourceUrl: "https://www.ils.res.in/advertisements",
-    sourceCitation: "DBT-ILS Project Notice (Concluded 22 April 2026)",
-    sourcePublicationDate: "2026-03-30",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "EXPIRED",
-    verificationStatus: "UNVERIFIED",
-    archivedStatus: true,
-    jobDescription: "Field soil sampling, 16S/ITS rRNA amplicon sequencing library preparation, and QIIME2 bioinformatics analysis. (Call completed on 22 April 2026; archived).",
-    // Aliases
-    officialLink: "https://www.ils.res.in/advertisements",
-    publishedDate: "2026-03-30",
-    isVerified: false,
-    isActive: false
-  },
-  {
-    id: "job-serum-qc-04",
-    title: "Quality Control Officer \u2013 Recombinant Vaccines Batch Release",
-    slug: "serum-institute-qc-officer-vaccines",
-    organization: "Serum Institute of India Pvt. Ltd.",
-    category: "Industry",
-    qualification: "M.Sc. in Biotechnology, Virology, or Microbiology",
-    experienceLevel: "1-3 Years",
-    location: "Pune, Maharashtra",
-    eligibility: "M.Sc. in Biotechnology, Virology, or Microbiology. Expertise in endotoxin testing (LAL assay), SDS-PAGE, ELISA, and antigen potency assays.",
-    salaryOrStipend: "\u20B95.0 - \u20B97.2 Lakhs Per Annum",
-    applicationOpeningDate: "2026-03-27",
-    applicationDeadline: "2026-04-30",
-    officialNotificationUrl: "https://www.seruminstitute.com/careers",
-    officialApplicationUrl: "https://www.seruminstitute.com/careers",
-    sourceUrl: "https://www.seruminstitute.com/careers",
-    sourceCitation: "Serum Institute India HR Careers (Concluded April 2026)",
-    sourcePublicationDate: "2026-03-27",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "EXPIRED",
-    verificationStatus: "UNVERIFIED",
-    archivedStatus: true,
-    jobDescription: "Routine analytical testing of bulk drug substance and finished vials for recombinant polysaccharide-protein conjugate vaccines under WHO-GMP compliance. (Concluded 30 April 2026).",
-    // Aliases
-    officialLink: "https://www.seruminstitute.com/careers",
-    publishedDate: "2026-03-27",
-    isVerified: false,
-    isActive: false
-  },
-  {
-    id: "job-cdri-tech-06",
-    title: "Technical Assistant \u2013 High-Resolution Mass Spectrometry (HRMS)",
-    slug: "csir-cdri-technical-assistant-mass-spec",
-    organization: "CSIR - Central Drug Research Institute (CDRI), Lucknow",
-    category: "Government",
-    qualification: "1st Class B.Sc. with Science or B.Tech/M.Sc. in Biotechnology/Analytical Chemistry",
-    experienceLevel: "1-3 Years",
-    location: "Lucknow, Uttar Pradesh",
-    eligibility: "1st Class B.Sc. with Science or B.Tech/M.Sc. in Biotechnology/Analytical Chemistry with 1-year experience in LC-MS/MS or HPLC operation.",
-    salaryOrStipend: "Pay Level 6 (\u20B935,400 - \u20B91,12,400 as per 7th CPC)",
-    applicationOpeningDate: "2025-11-25",
-    applicationDeadline: "2025-12-26",
-    officialNotificationUrl: "https://www.cdri.res.in/recruitment",
-    officialApplicationUrl: "https://www.cdri.res.in/recruitment",
-    sourceUrl: "https://www.cdri.res.in/recruitment",
-    sourceCitation: "CSIR-CDRI Technical Assistant Recruitment Advt No. CDRI/10/2025 (Application Period: 25 Nov \u2013 26 Dec 2025)",
-    sourcePublicationDate: "2025-11-25",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "CLOSED",
-    verificationStatus: "VERIFIED_OFFICIAL",
-    archivedStatus: true,
-    jobDescription: "Operation, sample preparation, and maintenance of Orbitrap and Q-TOF mass spectrometers for metabolomics profiling and peptide mapping. (Audited: Advt No. CDRI/10/2025; application period was 25 Nov to 26 Dec 2025; recruitment concluded and archived).",
-    // Aliases
-    officialLink: "https://www.cdri.res.in/recruitment",
-    publishedDate: "2025-11-25",
-    isVerified: true,
-    isActive: false
-  },
-  {
-    id: "job-drreddy-res-08",
-    title: "Scientist I \u2013 Cell Line Development & Expression Systems",
-    slug: "dr-reddys-scientist-cell-line-development",
-    organization: "Dr. Reddy's Laboratories - Biologics Division",
-    category: "Industry",
-    qualification: "Ph.D. or M.Sc. + 4 years experience in Biotechnology / Molecular Biology",
-    experienceLevel: "3-5 Years",
-    location: "Hyderabad, Telangana",
-    eligibility: "Ph.D. or M.Sc. + 4 years experience in Biotechnology / Molecular Biology. In-depth knowledge of CHO DG44 / CHO-K1 suspension culture, stable pool generation, and monoclonality verification.",
-    salaryOrStipend: "\u20B99.0 - \u20B913.5 Lakhs Per Annum",
-    applicationOpeningDate: "2026-03-26",
-    applicationDeadline: "2026-05-05",
-    officialNotificationUrl: "https://careers.drreddys.com",
-    officialApplicationUrl: "https://careers.drreddys.com",
-    sourceUrl: "https://careers.drreddys.com",
-    sourceCitation: "Dr. Reddy's Biologics R&D Careers Notice (Concluded May 2026)",
-    sourcePublicationDate: "2026-03-26",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "EXPIRED",
-    verificationStatus: "UNVERIFIED",
-    archivedStatus: true,
-    jobDescription: "High-throughput single-cell cloning using FACS / Solentim Cell Metric, methotrexate (MTX) amplification, and clone stability assessment over 60 generations. (Concluded 5 May 2026; archived).",
-    // Aliases
-    officialLink: "https://careers.drreddys.com",
-    publishedDate: "2026-03-26",
-    isVerified: false,
-    isActive: false
-  }
-];
-
-// src/data/internshipsData.ts
-var INTERNSHIP_OPPORTUNITIES = [
-  // ---------------------------------------------------------------------------
-  // ACTIVE / UPCOMING OPPORTUNITIES (Autumn 2026 for 2027 Placements)
-  // ---------------------------------------------------------------------------
-  {
-    id: "intern-iasc-srfp",
-    title: "Science Academies' Summer Research Fellowship Programme (SRFP 2027)",
-    slug: "iasc-insa-nasi-summer-research-fellowship",
-    institution: "Indian Academy of Sciences (IASc Bengaluru), INSA (New Delhi) & NASI (Prayagraj)",
-    internshipType: "Government National",
-    qualification: "Enrolled undergraduate or postgraduate student in Life Sciences/Biotechnology",
-    location: "Host institutions across India (IISc, IITs, IISERs, NCBS, TIFR, CSIR labs)",
-    duration: "Two months (can be undertaken at any time during the calendar year 2027, preferably during the summer vacation period)",
-    stipendAmount: "Monthly fellowship grant + round-trip train fare and subsidized hostel accommodation",
-    eligibility: "B.Sc. (2nd/3rd year), B.Tech (2nd/3rd year), M.Sc. (1st year), or Integrated M.Sc. students in Biotechnology, Biochemistry, Microbiology, or Life Sciences with minimum 65% aggregate marks from Class X onwards.",
-    applicationOpeningDate: "2026-10-01",
-    applicationDeadline: "2026-11-30",
-    officialNotificationUrl: "https://webjapps.ias.ac.in/",
-    officialApplicationUrl: "https://webjapps.ias.ac.in/",
-    sourceUrl: "https://www.ias.ac.in/fellowships.html",
-    sourceCitation: "Joint Science Academies Summer Research Fellowship Official Annual Announcement (IASc, Bengaluru / INSA, New Delhi / NASI, Prayagraj)",
-    sourcePublicationDate: "2026-10-01",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "OPEN",
-    verificationStatus: "VERIFIED_OFFICIAL",
-    archivedStatus: false,
-    overview: "Premier national program pairing undergraduate and postgraduate scholars with senior Academy Fellows across prestigious institutes for an intensive two-month mentored laboratory research project. Can be undertaken anytime during 2027 (summer preferred).",
-    // Aliases
-    deadline: "2026-11-30",
-    officialLink: "https://webjapps.ias.ac.in/",
-    isVerified: true,
-    isActive: true
-  },
-  {
-    id: "intern-biocon-academy",
-    title: "Biocon Academy Industry Immersion Training & Fellowship",
-    slug: "biocon-academy-applied-industrial-biotech",
-    institution: "Biocon Academy in collaboration with Keck Graduate Institute (USA)",
-    internshipType: "Biotech Industry",
-    qualification: "B.Tech / B.E. / M.Sc. in Biotechnology, Microbiology, or Biochemistry",
-    location: "Bengaluru, Karnataka",
-    duration: "16 weeks intensive industry curriculum",
-    stipendAmount: "Up to 75% Biocon Merit Scholarship on tuition fees + guaranteed interview access",
-    eligibility: "Graduates/postgraduates in B.Tech/B.E./M.Sc. Biotechnology, Microbiology, Biochemistry with minimum 60% aggregate marks.",
-    applicationOpeningDate: "2026-09-15",
-    applicationDeadline: "2026-11-25",
-    officialNotificationUrl: "https://www.bioconacademy.com/programs",
-    officialApplicationUrl: "https://www.bioconacademy.com/programs",
-    sourceUrl: "https://www.bioconacademy.com",
-    sourceCitation: "Biocon Academy Certificate Program in Applied Industrial Microbiology and Biopharma Winter Batch 2026-27",
-    sourcePublicationDate: "2026-09-15",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "OPEN",
-    verificationStatus: "UNVERIFIED",
-    archivedStatus: false,
-    overview: "Rigorous industrial curriculum encompassing upstream fermentation, downstream purification, regulatory compliance, quality control, and biomanufacturing scale-up.",
-    // Aliases
-    deadline: "2026-11-25",
-    officialLink: "https://www.bioconacademy.com/programs",
-    isVerified: false,
-    isActive: true
-  },
-  // ---------------------------------------------------------------------------
-  // UNVERIFIED / UNCONFIRMED PROGRAMMES
-  // ---------------------------------------------------------------------------
-  {
-    id: "intern-csir-srtp",
-    title: "CSIR Summer Research Training Programme (CSIR-SRTP) \u2014 Status Review",
-    slug: "csir-summer-research-training-programme",
-    institution: "Council of Scientific & Industrial Research (CSIR India)",
-    internshipType: "Government National",
-    qualification: "M.Sc., B.Tech, M.Tech students across Life Sciences",
-    location: "Participating CSIR laboratories (CDRI, CCMB, IGIB, CFTRI, IHBT)",
-    duration: "6 to 8 weeks (historical timeline)",
-    stipendAmount: "Institutional mentorship, lab consumable access, and certification",
-    eligibility: "Students pursuing M.Sc., B.Tech, M.Tech in Biotechnology, Microbiology, or Bioinformatics across national institutions.",
-    applicationOpeningDate: "Not Notified",
-    applicationDeadline: "Not Notified",
-    officialNotificationUrl: "https://www.csir.res.in",
-    officialApplicationUrl: "https://www.csir.res.in",
-    sourceUrl: "https://www.csir.res.in",
-    sourceCitation: "CSIR-HRDG / CSIR Training Cell (No official notification released for 2026 cycle)",
-    sourcePublicationDate: "2026-11-01",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "UNVERIFIED",
-    verificationStatus: "UNVERIFIED",
-    archivedStatus: true,
-    overview: "IMPORTANT: An official national notification for CSIR-SRTP was not established or released by CSIR-HRDG for 2026. Program details are maintained solely as historical academic reference.",
-    // Aliases
-    deadline: "Unverified / Discontinued",
-    officialLink: "https://www.csir.res.in",
-    isVerified: false,
-    isActive: false
-  },
-  // ---------------------------------------------------------------------------
-  // EXPIRED & ARCHIVED SUMMER FELLOWSHIPS (Completed 2026 Cycles)
-  // ---------------------------------------------------------------------------
-  {
-    id: "intern-iitb-srfp",
-    title: "IIT Bombay Summer Research Internship Award (BSBE Department)",
-    slug: "iit-bombay-bsbe-summer-internship",
-    institution: "Department of Biosciences and Bioengineering, IIT Bombay",
-    internshipType: "IIT/IISc/IISER",
-    qualification: "Pre-final year B.Tech / Integrated M.Sc. in Biotechnology or Bioengineering",
-    location: "Mumbai, Maharashtra",
-    duration: "8 weeks (May 15 \u2013 July 15)",
-    stipendAmount: "\u20B915,000 total stipend + on-campus hostel accommodation",
-    eligibility: "Pre-final year undergraduate (B.Tech 3rd year / Integrated M.Sc. 4th year) with top 10% class rank in Bioengineering or Biotechnology.",
-    applicationOpeningDate: "2026-02-15",
-    applicationDeadline: "2026-03-31",
-    officialNotificationUrl: "https://www.bio.iitb.ac.in",
-    officialApplicationUrl: "https://www.bio.iitb.ac.in",
-    sourceUrl: "https://www.bio.iitb.ac.in",
-    sourceCitation: "IIT Bombay BSBE Summer Internship Official Circular 2026 (Completed 31 March 2026)",
-    sourcePublicationDate: "2026-02-15",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "EXPIRED",
-    verificationStatus: "VERIFIED_OFFICIAL",
-    archivedStatus: true,
-    overview: "Hands-on immersion in computational biophysics, biomaterials for tissue engineering, microfluidics lab-on-a-chip, or protein crystallography under IIT Bombay faculty. (2026 cycle concluded on 31 March 2026; 2027 cycle notification awaited).",
-    // Aliases
-    deadline: "2026-03-31",
-    officialLink: "https://www.bio.iitb.ac.in",
-    isVerified: true,
-    isActive: false
-  },
-  {
-    id: "intern-tifr-vsrp",
-    title: "TIFR Visiting Students' Research Programme (VSRP 2026 in Biology)",
-    slug: "tifr-mumbai-vsrp-biology",
-    institution: "Tata Institute of Fundamental Research (TIFR), Mumbai & NCBS Bengaluru",
-    internshipType: "University Research",
-    qualification: "Pre-final year M.Sc. / B.Tech / Integrated M.Sc. in Life Sciences",
-    location: "Mumbai, Maharashtra & Bengaluru, Karnataka",
-    duration: "7 weeks (May \u2013 July)",
-    stipendAmount: "\u20B97,000 per month + free accommodation and travel reimbursement",
-    eligibility: "Pre-final year M.Sc. / B.Tech / Integrated M.Sc. students in Life Sciences, Biotechnology, Physics, or Chemistry with genuine research passion.",
-    applicationOpeningDate: "2026-01-10",
-    applicationDeadline: "2026-02-28",
-    officialNotificationUrl: "https://www.tifr.res.in/~vsrp/",
-    officialApplicationUrl: "https://www.tifr.res.in/~vsrp/",
-    sourceUrl: "https://www.tifr.res.in/~vsrp/",
-    sourceCitation: "TIFR Academic Office Bulletin VSRP-2026 (Completed 28 February 2026)",
-    sourcePublicationDate: "2026-01-10",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "EXPIRED",
-    verificationStatus: "VERIFIED_OFFICIAL",
-    archivedStatus: true,
-    overview: "Exploration of fundamental biological mechanisms: neurobiology of sensory systems, cytoskeletal mechanics, single-molecule fluorescence, and developmental genetics using Drosophila and C. elegans. (2026 cycle closed 28 February 2026).",
-    // Aliases
-    deadline: "2026-02-28",
-    officialLink: "https://www.tifr.res.in/~vsrp/",
-    isVerified: true,
-    isActive: false
-  },
-  {
-    id: "intern-iisc-fellowship",
-    title: "IISc Summer Fellowship for SC/ST and Merit Students in Life Sciences",
-    slug: "iisc-bangalore-summer-fellowship-biology",
-    institution: "Division of Biological Sciences, Indian Institute of Science (IISc), Bengaluru",
-    internshipType: "IIT/IISc/IISER",
-    qualification: "1st year M.Sc. or 3rd year B.Tech in Biotechnology or Biochemistry",
-    location: "Bengaluru, Karnataka",
-    duration: "1 month (June)",
-    stipendAmount: "\u20B95,000 stipend + sleeper class train fare and free IISc hostel stay",
-    eligibility: "Students studying 1st year M.Sc. or 3rd year B.Tech in Biotechnology, Microbiology, or Biochemistry with exceptional academic records.",
-    applicationOpeningDate: "2026-03-15",
-    applicationDeadline: "2026-04-20",
-    officialNotificationUrl: "https://iisc.ac.in/events/summer-fellowship-programme-for-sc-st-students/",
-    officialApplicationUrl: "https://iisc.ac.in/events/summer-fellowship-programme-for-sc-st-students/",
-    sourceUrl: "https://iisc.ac.in",
-    sourceCitation: "IISc Academic Section Official Notification 2026 (Completed 20 April 2026)",
-    sourcePublicationDate: "2026-03-15",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "EXPIRED",
-    verificationStatus: "VERIFIED_OFFICIAL",
-    archivedStatus: true,
-    overview: "Mentored research at IISc laboratories including Molecular Biophysics Unit (MBU), Department of Biochemistry, and Centre for Ecological Sciences. (2026 cycle closed 20 April 2026).",
-    // Aliases
-    deadline: "2026-04-20",
-    officialLink: "https://iisc.ac.in/events/summer-fellowship-programme-for-sc-st-students/",
-    isVerified: true,
-    isActive: false
-  }
-];
-
-// src/data/scholarshipsAdmissionsData.ts
-var SCHOLARSHIPS_ADMISSIONS = [
-  // ---------------------------------------------------------------------------
-  // UPCOMING ADMISSIONS / SCHOLARSHIPS (Unverified until final official gazette release)
-  // ---------------------------------------------------------------------------
-  {
-    id: "adm-jgeebils-tifr",
-    title: "JGEEBILS (Joint Graduate Entrance Examination for Biology & Interdisciplinary Life Sciences 2027)",
-    slug: "jgeebils-ncbs-tifr-phd-integrated-phd",
-    entityType: "Ph.D. Admission",
-    issuingBody: "Tata Institute of Fundamental Research (TIFR, NCBS Bengaluru, DBS Mumbai, TCIS Hyderabad) & Partner IISERs",
-    fundingAmount: "Full institutional fellowship: \u20B937,000/month (pre-candidacy) upgradable to \u20B942,000/month (post-candidacy) + on-campus accommodation",
-    qualification: "B.Sc. / B.Tech / B.Pharm / M.Sc. in any branch of Basic Science, Technology, or Medicine",
-    location: "Bengaluru, Mumbai, Hyderabad, Pune, Mohali",
-    eligibility: "B.Sc. (minimum 3 or 4-year) / B.Tech / M.Sc. in basic sciences or engineering with valid foundational aptitude. Specific eligibility criteria vary by participating institutions (NCBS, DBS, inStem, ACTREC, IISERs).",
-    applicationOpeningDate: "Tentative / Awaited",
-    applicationDeadline: "Tentative (Official 2027 Bulletin Awaited)",
-    officialNotificationUrl: "https://www.ncbs.res.in/academic/admissions-JGEEBILS",
-    officialApplicationUrl: "https://www.ncbs.res.in/academic/admissions-JGEEBILS",
-    sourceUrl: "https://www.ncbs.res.in",
-    sourceCitation: "TIFR Graduate Admissions Directorate JGEEBILS Portal (2027 official notification awaited; previous deadline citations unverified)",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "UPCOMING",
-    verificationStatus: "UNVERIFIED",
-    archivedStatus: false,
-    details: "National shared entrance examination coordinated by NCBS/TIFR. Qualifiers are called for independent interviews at NCBS, TIFR Mumbai, inStem, IISER Pune, IISER Mohali, ACTREC Mumbai, NBRC Manesar, and RGCB Thiruvananthapuram for Ph.D. and Integrated Ph.D. programs. (Note: 2027 deadline is awaiting final TIFR GS-2027 gazette release; unverified).",
-    // Aliases
-    deadline: "Tentative / Awaited",
-    officialLink: "https://www.ncbs.res.in/academic/admissions-JGEEBILS",
-    isVerified: false,
-    isActive: true
-  },
-  // ---------------------------------------------------------------------------
-  // EXPIRED & ARCHIVED CALLS (2026 Cycle Completed)
-  // ---------------------------------------------------------------------------
-  {
-    id: "sch-dbt-jrf-bet",
-    title: "DBT-JRF Fellowship (Biotechnology Eligibility Test - BET 2026)",
-    slug: "dbt-jrf-bet-fellowship",
-    entityType: "Scholarship",
-    issuingBody: "Department of Biotechnology (DBT), Govt. of India / Regional Centre for Biotechnology (RCB) & NTA",
-    fundingAmount: "\u20B937,000/month (JRF) for 2 years, upgradable to \u20B942,000/month (SRF) for 3 years + \u20B930,000 annual contingency grant + HRA",
-    qualification: "M.Sc./M.Tech/M.V.Sc. or B.E./B.Tech/B.S. (4-year course) in Biotechnology or Life Sciences",
-    location: "All recognized Indian universities, IITs, and national research institutes",
-    eligibility: "Master\u2019s degree in Biotechnology or Life Sciences with minimum 60% marks (55% for SC/ST/differently-abled). Candidates with 4-year undergraduate degrees (B.E./B.Tech/B.S. 4-year) are eligible with 60% marks, but must secure doctoral admission within the award validity period. Age limit: 28 years as on last date of application (relaxable up to 5 years for SC/ST/differently-abled/women, 3 years for OBC-NCL).",
-    applicationOpeningDate: "2026-03-19",
-    applicationDeadline: "2026-04-09",
-    officialNotificationUrl: "https://dbt.nta.ac.in",
-    officialApplicationUrl: "https://dbt.nta.ac.in",
-    sourceUrl: "https://rcb.res.in/BET/",
-    sourceCitation: "Department of Biotechnology Official Information Bulletin BET-2026 (Exam held 17 May 2026, Concluded)",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "EXPIRED",
-    verificationStatus: "VERIFIED_OFFICIAL",
-    archivedStatus: true,
-    details: "Category-I qualifiers (top 275 merit ranks) receive independent DBT fellowships for Ph.D. registration in any recognized Indian institution. Category-II qualifiers (next 100 ranks) are eligible for project appointments in DBT-funded research without independent fellowship. The 2026 cycle concluded (Exam held 17 May 2026); next cycle (BET 2027) will open in early 2027.",
-    // Aliases
-    deadline: "2026-04-09",
-    officialLink: "https://dbt.nta.ac.in",
-    isVerified: true,
-    isActive: false
-  },
-  {
-    id: "sch-dst-inspire",
-    title: "DST-INSPIRE Faculty & Ph.D. Fellowship in Life Sciences (Call 2026)",
-    slug: "dst-inspire-fellowship-life-sciences",
-    entityType: "Scholarship",
-    issuingBody: "Department of Science and Technology (DST), Ministry of Science & Technology",
-    fundingAmount: "\u20B937,000/month + HRA + \u20B920,000 annual research contingency grant for 5 years",
-    qualification: "1st Rank University Post-Graduate or Bachelor in Science/Engineering (INSPIRE Scholar)",
-    location: "Recognized Indian Universities and National Laboratories",
-    eligibility: "First Rank Holders in Post-Graduate examinations in Basic & Applied Sciences at University level or INSPIRE Scholars with 65% aggregate marks.",
-    applicationOpeningDate: "2026-08-15",
-    applicationDeadline: "2026-10-15",
-    officialNotificationUrl: "https://online-inspire.gov.in",
-    officialApplicationUrl: "https://online-inspire.gov.in",
-    sourceUrl: "https://online-inspire.gov.in",
-    sourceCitation: "Department of Science and Technology INSPIRE Component Announcement 2026 (Completed 15 October 2026)",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "CLOSED",
-    verificationStatus: "VERIFIED_OFFICIAL",
-    archivedStatus: true,
-    details: "National program facilitating top university rank holders directly pursuing doctoral degrees without separate competitive exams. (2026 application cycle closed on 15 October 2026; archived).",
-    // Aliases
-    deadline: "2026-10-15",
-    officialLink: "https://online-inspire.gov.in",
-    isVerified: true,
-    isActive: false
-  },
-  {
-    id: "sch-icmr-jrf",
-    title: "ICMR Junior Research Fellowship (ICMR-JRF in Biomedical Sciences 2026)",
-    slug: "icmr-jrf-biomedical-biotechnology",
-    entityType: "Scholarship",
-    issuingBody: "Indian Council of Medical Research (ICMR) & PGIMER Chandigarh",
-    fundingAmount: "\u20B937,000/month (JRF) + HRA + \u20B920,000 annual contingency grant",
-    qualification: "M.Sc./M.A. in Life Sciences, Biotechnology, Genetics, or Biochemistry",
-    location: "Medical colleges, ICMR institutes, and national biomedical centers",
-    eligibility: "M.Sc./M.A. in Life Sciences, Biotechnology, Genetics, or Biochemistry with minimum 55% marks (General/OBC) or 50% (SC/ST/differently-abled). Age limit: 28 years.",
-    applicationOpeningDate: "2026-05-15",
-    applicationDeadline: "2026-06-20",
-    officialNotificationUrl: "https://main.icmr.nic.in/content/junior-research-fellowships-jrf",
-    officialApplicationUrl: "https://main.icmr.nic.in/content/junior-research-fellowships-jrf",
-    sourceUrl: "https://main.icmr.nic.in",
-    sourceCitation: "ICMR Information Bulletin JRF-2026 (Concluded 20 June 2026)",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "EXPIRED",
-    verificationStatus: "VERIFIED_OFFICIAL",
-    archivedStatus: true,
-    details: "National examination allocating 120 fellowships in Biomedical Sciences for doctoral research in medical health sciences. (2026 cycle completed 20 June 2026; archived).",
-    // Aliases
-    deadline: "2026-06-20",
-    officialLink: "https://main.icmr.nic.in/content/junior-research-fellowships-jrf",
-    isVerified: true,
-    isActive: false
-  },
-  {
-    id: "adm-iisc-phd",
-    title: "IISc Bengaluru Ph.D. & Integrated Ph.D. Admissions in Biological Sciences (2026 Cycle)",
-    slug: "iisc-bengaluru-biological-sciences-phd-admissions",
-    entityType: "Ph.D. Admission",
-    issuingBody: "Division of Biological Sciences, Indian Institute of Science (IISc), Bengaluru",
-    fundingAmount: "Full institutional fellowship (\u20B937,000/month JRF / \u20B942,000/month SRF)",
-    qualification: "Bachelor or Master degree in Biological Sciences / Biotechnology with national qualification",
-    location: "IISc Campus, Bengaluru, Karnataka",
-    eligibility: "Valid GATE (BT/XL/EY) score, CSIR-UGC NET JRF, or DBT-BET JRF. For Integrated Ph.D.: IIT-JAM in Biotechnology (BT) or Biological Sciences (BL).",
-    applicationOpeningDate: "2026-02-01",
-    applicationDeadline: "2026-03-24",
-    officialNotificationUrl: "https://admissions.iisc.ac.in",
-    officialApplicationUrl: "https://admissions.iisc.ac.in",
-    sourceUrl: "https://iisc.ac.in",
-    sourceCitation: "IISc Academic Admissions Bulletin 2026-27 (Completed 24 March 2026)",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "EXPIRED",
-    verificationStatus: "VERIFIED_OFFICIAL",
-    archivedStatus: true,
-    details: "Encompasses Molecular Reproduction, Development and Genetics (MRDG), Molecular Biophysics Unit (MBU), Biochemistry, Microbiology & Cell Biology (MCB), and Centre for Ecological Sciences (CES). (2026 regular cycle closed 24 March 2026; archived).",
-    // Aliases
-    deadline: "2026-03-24",
-    officialLink: "https://admissions.iisc.ac.in",
-    isVerified: true,
-    isActive: false
-  },
-  {
-    id: "adm-jnu-msc-phd",
-    title: "JNU School of Biotechnology (SBT) M.Sc. & Ph.D. Programme (Academic Year 2026)",
-    slug: "jnu-delhi-school-of-biotechnology-admissions",
-    entityType: "Master Admission",
-    issuingBody: "School of Biotechnology (SBT), Jawaharlal Nehru University (JNU), New Delhi",
-    fundingAmount: "DBT monthly student stipend (\u20B912,000/month for GAT-B M.Sc.) / UGC-CSIR JRF for Ph.D.",
-    qualification: "Bachelor degree under 10+2+3 pattern in biological or physical sciences with 55% marks",
-    location: "New Delhi, Delhi",
-    eligibility: "Bachelor\u2019s degree under 10+2+3 pattern of education in Physical, Biological, Agricultural, Veterinary, Fishery Sciences, or B.Tech Biotechnology with minimum 55% aggregate marks.",
-    applicationOpeningDate: "2026-03-01",
-    applicationDeadline: "2026-04-30",
-    officialNotificationUrl: "https://www.jnu.ac.in/sbt",
-    officialApplicationUrl: "https://www.jnu.ac.in/sbt",
-    sourceUrl: "https://www.jnu.ac.in",
-    sourceCitation: "JNU Admissions Prospectus 2026-27 through NTA GAT-B (Completed 30 April 2026)",
-    lastVerifiedDate: "2026-11-01",
-    applicationStatus: "EXPIRED",
-    verificationStatus: "VERIFIED_OFFICIAL",
-    archivedStatus: true,
-    details: "Biotechnology admissions at JNU offering research in structural bioinformatics, viral immunology, metabolic engineering, and synthetic biology. (2026 admission closed 30 April 2026; archived).",
-    // Aliases
-    deadline: "2026-04-30",
-    officialLink: "https://www.jnu.ac.in/sbt",
-    isVerified: true,
-    isActive: false
-  }
-];
-
-// src/data/researchCommunityData.ts
-var RESEARCH_PROPOSAL_SCHEMES = [
-  {
-    id: "grant-birac-big",
-    schemeName: "Biotechnology Ignition Grant (BIG Scheme - 25th Call)",
-    fundingAgency: "BIRAC",
-    targetAudience: "Biotech entrepreneurs, graduating research scholars, postdoctoral fellows, and startups (<5 years old)",
-    grantBudgetRange: "Up to \u20B950 Lakhs (Grant-in-Aid, 100% non-dilutive)",
-    submissionDeadline: "2026-04-15",
-    guidelinesSummary: "Fosters innovative ideas with commercialization potential into proof-of-concept (POC) across Healthcare, Industrial Biotech, Agriculture, and Clean Energy.",
-    officialCallUrl: "https://birac.nic.in/big.php",
-    eligibilityCriteria: [
-      "Individual applicant must hold a minimum B.Tech / M.Sc. / Ph.D. degree in science/engineering",
-      "Startups must be incorporated in India with >51% Indian shareholding",
-      "Project duration: Up to 18 months with milestone-linked tranches"
-    ],
-    isActive: true
-  },
-  {
-    id: "grant-serb-crg",
-    schemeName: "Core Research Grant (CRG) \u2013 Life Sciences & Bioengineering",
-    fundingAgency: "SERB",
-    targetAudience: "Regular academic faculty, scientists in recognized universities and national R&D institutions",
-    grantBudgetRange: "\u20B930 Lakhs to \u20B975 Lakhs (Over 3 years)",
-    submissionDeadline: "2026-05-31",
-    guidelinesSummary: "Supports investigator-centric research in fundamental life processes, synthetic biology, molecular genetics, and biophysical mechanisms.",
-    officialCallUrl: "https://serbonline.in",
-    eligibilityCriteria: [
-      "Applicant must hold a Ph.D. and a regular academic/research position in India",
-      "Proposal must define novel hypotheses with verifiable experimental milestones",
-      "Includes provision for JRF/SRF project staff, equipment, and consumables"
-    ],
-    isActive: true
-  },
-  {
-    id: "grant-wellcome-dbt",
-    schemeName: "DBT/Wellcome Trust India Alliance Early Career Fellowships",
-    fundingAgency: "Wellcome-DBT",
-    targetAudience: "Postdoctoral researchers with 1-4 years of post-Ph.D. research experience",
-    grantBudgetRange: "Full personal salary + research expenses (~\u20B91.5 - \u20B92.0 Crores for 5 years)",
-    submissionDeadline: "2026-07-15",
-    guidelinesSummary: "Prestigious fellowship designed for promising postdoctoral scientists wishing to establish their independent research program in biomedical and life sciences in India.",
-    officialCallUrl: "https://www.indiaalliance.org/fellowships",
-    eligibilityCriteria: [
-      "Ph.D. in Life Sciences, MD, or equivalent degree completed within past 4 years",
-      "Sponsorship from a host institution in India capable of providing laboratory space",
-      "High-impact international peer-reviewed publications"
-    ],
-    isActive: true
-  },
-  {
-    id: "grant-dbt-twins",
-    schemeName: "DBT Biotechnology-based Programmes for Societal Development & Agri-Biotech",
-    fundingAgency: "DBT",
-    targetAudience: "Scientists, universities, and registered bio-incubators working on localized challenges",
-    grantBudgetRange: "\u20B925 Lakhs to \u20B960 Lakhs",
-    submissionDeadline: "2026-06-30",
-    guidelinesSummary: "Application of bio-fertilizers, microbial consortia, disease-free tissue culture plantlets, and aquaculture technologies for rural prosperity.",
-    officialCallUrl: "https://dbtindia.gov.in",
-    eligibilityCriteria: [
-      "Collaborative proposals involving academic PI and grassroots field demonstration teams",
-      "Quantifiable impact metrics on farm productivity and soil health"
-    ],
-    isActive: true
-  }
-];
-var SCIENTIFIC_EVENTS_WORKSHOPS = [
-  {
-    id: "event-ngbt-2026",
-    title: "International Conference on Next Generation Genomics and Bioinformatics (NGBT)",
-    organizer: "SciGenom Research Foundation (SGRF) & Premier Genomics Partners",
-    eventType: "International Symposium",
-    dates: "October 12 - 15, 2026",
-    mode: "Hybrid",
-    venueCity: "Bengaluru, Karnataka",
-    registrationDeadline: "2026-08-31",
-    officialLink: "https://sgrf.org/ngbt/",
-    description: "Premier genomics gathering featuring plenary sessions on single-cell RNA sequencing, spatial transcriptomics, pangenomics, and clinical multi-omics.",
-    isVerified: true
-  },
-  {
-    id: "event-instem-crispr",
-    title: "National Hands-on Training Workshop on CRISPR-Cas9 Gene Editing & Mammalian Culture",
-    organizer: "Institute for Stem Cell Science and Regenerative Medicine (inStem), Bengaluru",
-    eventType: "Hands-on Workshop",
-    dates: "May 18 - 23, 2026",
-    mode: "Offline / In-Person",
-    venueCity: "Bengaluru, Karnataka",
-    registrationDeadline: "2026-04-20",
-    officialLink: "https://instem.res.in/events",
-    description: "Intensive laboratory workshop covering sgRNA design, ribonucleoprotein (RNP) electroporation, T7E1 mismatch cleavage assay, and single-cell cloning.",
-    isVerified: true
-  },
-  {
-    id: "event-ict-fermentation",
-    title: "Advanced Masterclass on Pilot-Scale Bioreactor Operation & Downstream Purification",
-    organizer: "DBT-ICT Centre for Energy Biosciences, Mumbai",
-    eventType: "Hands-on Workshop",
-    dates: "June 08 - 12, 2026",
-    mode: "Offline / In-Person",
-    venueCity: "Mumbai, Maharashtra",
-    registrationDeadline: "2026-05-10",
-    officialLink: "https://www.ictmumbai.edu.in",
-    description: "Hands-on training on 10L/50L stirred-tank fermenters, automated gas mixing, kLa mass transfer measurement, cell harvesting, and FPLC protein purification.",
-    isVerified: true
-  },
-  {
-    id: "event-bioscience-award",
-    title: "National Bioscience Award for Career Development 2026",
-    organizer: "Department of Biotechnology (DBT), Ministry of Science and Technology",
-    eventType: "Scientific Award",
-    dates: "Award Ceremony: November 2026",
-    mode: "Offline / In-Person",
-    venueCity: "New Delhi, Delhi",
-    registrationDeadline: "2026-07-31",
-    officialLink: "https://dbtindia.gov.in/awards",
-    description: "Prestigious national recognition honoring young Indian bioscience researchers under 45 years of age for outstanding basic and applied biological research, carrying a cash prize and research grant.",
-    isVerified: true
-  }
-];
-
 // src/data/examsData.ts
 var COMPETITIVE_EXAMINATIONS = [
   {
@@ -27644,7 +27509,7 @@ var COMPETITIVE_EXAMINATIONS = [
     },
     conductingBody: "National Testing Agency (NTA) on behalf of Regional Centre for Biotechnology (RCB) / Department of Biotechnology (DBT), Govt. of India",
     officialWebsite: "https://dbt.nta.ac.in",
-    lastVerifiedDate: "2026-11-01",
+    lastVerifiedDate: "2026-12-05",
     bulletinEdition: "Official NTA GAT-B Information Bulletin (Ref: F.No. NTA/GAT-B/2026)",
     officialNotificationStatus: "UPCOMING_2027_PENDING",
     cycleYear: "2026 Cycle Concluded \u2022 2027 Official Notification Awaited",
@@ -27737,7 +27602,7 @@ var COMPETITIVE_EXAMINATIONS = [
     },
     conductingBody: "Department of Biotechnology (DBT), Govt. of India via National Testing Agency (NTA)",
     officialWebsite: "https://dbt.nta.ac.in",
-    lastVerifiedDate: "2026-11-01",
+    lastVerifiedDate: "2026-12-05",
     bulletinEdition: "Official NTA BET Information Bulletin (Ref: BET-2026 Conducted 17 May 2026)",
     officialNotificationStatus: "UPCOMING_2027_PENDING",
     cycleYear: "2026 Cycle Concluded \u2022 2027 Official Notification Awaited",
@@ -27826,7 +27691,7 @@ var COMPETITIVE_EXAMINATIONS = [
     },
     conductingBody: "Administered jointly by IISc and 7 IITs on behalf of National Coordination Board (NCB-GATE), MoE, Govt. of India (Organizing Institute: IIT Guwahati for GATE 2026; rotational coordinating IIT for GATE 2027)",
     officialWebsite: "https://gate2026.iitg.ac.in",
-    lastVerifiedDate: "2026-11-01",
+    lastVerifiedDate: "2026-12-05",
     bulletinEdition: "Official GATE Information Brochure (National Coordination Board - GATE / IIT Guwahati)",
     officialNotificationStatus: "ACTIVE_NOTIFICATION",
     cycleYear: "GATE 2026 (Completed) \u2022 GATE 2027 (Active National Cycle)",
@@ -27919,7 +27784,7 @@ var COMPETITIVE_EXAMINATIONS = [
     },
     conductingBody: "Administered jointly by Indian Institutes of Technology on behalf of Ministry of Education (JAM 2026: IIT Bombay; JAM 2027: IIT Kharagpur)",
     officialWebsite: "https://jam.iitb.ac.in",
-    lastVerifiedDate: "2026-11-01",
+    lastVerifiedDate: "2026-12-05",
     bulletinEdition: "Official IIT JAM Information Brochure (IIT Bombay for JAM 2026 / IIT Kharagpur for JAM 2027)",
     officialNotificationStatus: "ACTIVE_NOTIFICATION",
     cycleYear: "JAM 2026 (Completed 15 Feb 2026) \u2022 JAM 2027 (Active National Cycle)",
@@ -28017,7 +27882,7 @@ var COMPETITIVE_EXAMINATIONS = [
     },
     conductingBody: "National Testing Agency (NTA)",
     officialWebsite: "https://pgcuet.samarth.ac.in",
-    lastVerifiedDate: "2026-11-01",
+    lastVerifiedDate: "2026-12-05",
     bulletinEdition: "Official NTA CUET-PG Information Bulletin (Test Paper Codes: SCQP07 & SCQP17)",
     officialNotificationStatus: "UPCOMING_2027_PENDING",
     cycleYear: "Official NTA Revised Scheme (105 min / 75 Domain Questions)",
@@ -28100,7 +27965,7 @@ var COMPETITIVE_EXAMINATIONS = [
     },
     conductingBody: "National Testing Agency (NTA) on behalf of Council of Scientific and Industrial Research (CSIR) and UGC",
     officialWebsite: "https://csirnet.nta.ac.in",
-    lastVerifiedDate: "2026-11-01",
+    lastVerifiedDate: "2026-12-05",
     bulletinEdition: "Official CSIR-UGC NET Information Bulletin (3-Category Qualification Framework)",
     officialNotificationStatus: "BIANNUAL_CYCLE",
     cycleYear: "Biannual Examination (June Session & December Session)",
@@ -28421,7 +28286,7 @@ var DeadlineMonitorEngine = class {
       });
     };
     for (const opp of store.opportunities || []) {
-      if (opp.publicationStatus !== "published") continue;
+      if (opp.publicationStatus !== "published" || opp.verificationStatus !== "verified") continue;
       const iso = parseDeadlineToIso(opp.deadline);
       if (!iso) continue;
       const map = resolveFieldMapping(opp.type);
@@ -28477,106 +28342,6 @@ var DeadlineMonitorEngine = class {
         sectionUrl: examRoute,
         ctaLabel: `View ${ex.code} Portal`,
         badgeColor: "#4f46e5"
-      });
-    }
-    for (const job of BIOTECH_JOBS) {
-      if (job.archivedStatus || job.applicationStatus === "EXPIRED") continue;
-      const iso = parseDeadlineToIso(job.applicationDeadline);
-      if (!iso) continue;
-      const map = resolveFieldMapping("job");
-      pushItem({
-        sourceEntityKey: `opp:${job.id}`,
-        sourceKind: "opportunity",
-        fieldCategory: map.fieldCategory,
-        targetRoutes: map.targetRoutes,
-        title: job.title,
-        organization: job.organization,
-        deadlineDate: iso,
-        officialUrl: isSafeLink(job.officialApplicationUrl || job.officialNotificationUrl) ? job.officialApplicationUrl || job.officialNotificationUrl : "/jobs",
-        sectionUrl: `/jobs/${job.slug}`,
-        ctaLabel: map.ctaLabel,
-        badgeColor: map.badgeColor
-      });
-    }
-    for (const intern of INTERNSHIP_OPPORTUNITIES) {
-      if (intern.archivedStatus || intern.applicationStatus === "EXPIRED") continue;
-      const iso = parseDeadlineToIso(intern.applicationDeadline || intern.deadline);
-      if (!iso) continue;
-      const map = resolveFieldMapping("internship");
-      const internUrl = intern.officialApplicationUrl || intern.officialNotificationUrl || intern.officialLink;
-      pushItem({
-        sourceEntityKey: `opp:${intern.id}`,
-        sourceKind: "opportunity",
-        fieldCategory: map.fieldCategory,
-        targetRoutes: map.targetRoutes,
-        title: intern.title,
-        organization: intern.institution,
-        deadlineDate: iso,
-        officialUrl: internUrl && isSafeLink(internUrl) ? internUrl : "/internships",
-        sectionUrl: `/internships/${intern.slug}`,
-        ctaLabel: map.ctaLabel,
-        badgeColor: map.badgeColor
-      });
-    }
-    for (const sa of SCHOLARSHIPS_ADMISSIONS) {
-      if (sa.archivedStatus || sa.applicationStatus === "EXPIRED" || sa.applicationStatus === "CLOSED") continue;
-      const iso = parseDeadlineToIso(sa.applicationDeadline || sa.deadline);
-      if (!iso) continue;
-      const isAdmission = sa.entityType.toLowerCase().includes("admission");
-      const map = resolveFieldMapping(isAdmission ? "admission" : "scholarship");
-      const saUrl = sa.officialApplicationUrl || sa.officialNotificationUrl || sa.officialLink;
-      pushItem({
-        sourceEntityKey: `sa:${sa.id}`,
-        sourceKind: "scholarship_admission",
-        fieldCategory: map.fieldCategory,
-        targetRoutes: map.targetRoutes,
-        title: sa.title,
-        organization: sa.issuingBody,
-        deadlineDate: iso,
-        officialUrl: saUrl && isSafeLink(saUrl) ? saUrl : map.sectionUrl,
-        sectionUrl: map.sectionUrl,
-        ctaLabel: map.ctaLabel,
-        badgeColor: map.badgeColor
-      });
-    }
-    for (const ev of SCIENTIFIC_EVENTS_WORKSHOPS) {
-      const iso = parseDeadlineToIso(ev.registrationDeadline);
-      if (!iso) continue;
-      const isWorkshop = ev.eventType.toLowerCase().includes("workshop");
-      const isAward = ev.eventType.toLowerCase().includes("award");
-      const oppType = isWorkshop ? "workshop" : isAward ? "award" : "conference";
-      const map = resolveFieldMapping(oppType);
-      pushItem({
-        sourceEntityKey: `event:${ev.id}`,
-        sourceKind: "event",
-        fieldCategory: map.fieldCategory,
-        targetRoutes: map.targetRoutes,
-        title: ev.title,
-        organization: ev.organizer,
-        deadlineDate: iso,
-        officialUrl: isSafeLink(ev.officialLink) ? ev.officialLink : map.sectionUrl,
-        sectionUrl: map.sectionUrl,
-        ctaLabel: isAward ? "View Award Call" : isWorkshop ? "Workshop Registration" : "Conference Portal",
-        badgeColor: map.badgeColor
-      });
-    }
-    for (const scheme of RESEARCH_PROPOSAL_SCHEMES) {
-      if (!scheme.isActive) continue;
-      const iso = parseDeadlineToIso(scheme.submissionDeadline);
-      if (!iso) continue;
-      const map = resolveFieldMapping("research");
-      pushItem({
-        sourceEntityKey: `research:${scheme.id}`,
-        sourceKind: "research_scheme",
-        fieldCategory: map.fieldCategory,
-        targetRoutes: map.targetRoutes,
-        title: scheme.schemeName,
-        organization: scheme.fundingAgency,
-        deadlineDate: iso,
-        officialUrl: isSafeLink(scheme.officialCallUrl) ? scheme.officialCallUrl : map.sectionUrl,
-        sectionUrl: map.sectionUrl,
-        ctaLabel: map.ctaLabel,
-        badgeColor: map.badgeColor
       });
     }
     collected.sort((a, b) => a.daysRemaining - b.daysRemaining);
@@ -28813,6 +28578,49 @@ var AssistantEngine = class {
         }
       }
     });
+  }
+  // speechMetadata and speechConfig require v1beta (SDK >= 3.0 defaults to v1).
+  createTtsClient() {
+    const apiKey = this.getApiKey();
+    if (!apiKey) return null;
+    return new GoogleGenAI2({
+      apiKey,
+      apiVersion: "v1beta",
+      httpOptions: {
+        headers: {
+          "User-Agent": "aistudio-build"
+        }
+      }
+    });
+  }
+  ensureWavBase64(base64Audio) {
+    const rawBuffer = Buffer.from(base64Audio, "base64");
+    if (rawBuffer.length >= 4 && rawBuffer.subarray(0, 4).toString("ascii") === "RIFF") {
+      return { audioBase64: base64Audio, mimeType: "audio/wav" };
+    }
+    const sampleRate = 24e3;
+    const numChannels = 1;
+    const bitsPerSample = 16;
+    const byteRate = sampleRate * numChannels * bitsPerSample / 8;
+    const blockAlign = numChannels * bitsPerSample / 8;
+    const header = Buffer.alloc(44);
+    header.write("RIFF", 0);
+    header.writeUInt32LE(36 + rawBuffer.length, 4);
+    header.write("WAVE", 8);
+    header.write("fmt ", 12);
+    header.writeUInt32LE(16, 16);
+    header.writeUInt16LE(1, 20);
+    header.writeUInt16LE(numChannels, 22);
+    header.writeUInt32LE(sampleRate, 24);
+    header.writeUInt32LE(byteRate, 28);
+    header.writeUInt16LE(blockAlign, 32);
+    header.writeUInt16LE(bitsPerSample, 34);
+    header.write("data", 36);
+    header.writeUInt32LE(rawBuffer.length, 40);
+    return {
+      audioBase64: Buffer.concat([header, rawBuffer]).toString("base64"),
+      mimeType: "audio/wav"
+    };
   }
   resolveSafeMaleVoice(voiceName) {
     if (voiceName && VALID_MALE_VOICE_IDS.has(voiceName)) {
@@ -29089,8 +28897,11 @@ ${params.userMessage}` : params.userMessage;
         quotaError.status = 429;
         throw quotaError;
       }
-      const unavailableError = new Error("Virtual Assistant is temporarily unavailable. Check Admin AI Control Center configuration.");
-      unavailableError.code = "provider_unavailable";
+      const hasAnyEligible = aiEngine.getEligibleProviders().length > 0;
+      const unavailableError = new Error(
+        hasAnyEligible ? "Virtual Assistant is temporarily unavailable on the AI provider. Please try again shortly." : "Virtual Assistant AI service is not configured with an active API key yet."
+      );
+      unavailableError.code = hasAnyEligible ? "provider_unavailable" : "api_key_missing";
       unavailableError.status = 503;
       throw unavailableError;
     }
@@ -29099,7 +28910,7 @@ ${params.userMessage}` : params.userMessage;
     const store = db.getData();
     const cfg = store.assistantConfig;
     if (cfg.syncWithAdminAiConfig !== false && store.aiConfig.providerSettings?.gemini?.enabled === false) {
-      const err = new Error("Gemini provider is currently disabled in Admin AI Control Center.");
+      const err = new Error("Gemini speech provider is currently disabled.");
       err.code = "provider_disabled";
       err.status = 503;
       throw err;
@@ -29169,12 +28980,12 @@ ${params.userMessage}` : params.userMessage;
     const store = db.getData();
     const cfg = store.assistantConfig;
     if (cfg.syncWithAdminAiConfig !== false && store.aiConfig.providerSettings?.gemini?.enabled === false) {
-      const err = new Error("Gemini provider is currently disabled in Admin AI Control Center.");
+      const err = new Error("Gemini voice synthesis provider is currently disabled.");
       err.code = "provider_disabled";
       err.status = 503;
       throw err;
     }
-    const client = this.createClient();
+    const client = this.createTtsClient();
     if (!client) {
       const err = new Error("GEMINI_API_KEY is not configured for server voice synthesis.");
       err.code = "api_key_missing";
@@ -29224,15 +29035,15 @@ ${params.userMessage}` : params.userMessage;
       const parts = response?.candidates?.[0]?.content?.parts || [];
       const audioPart = parts.find((p) => p?.inlineData?.data);
       const inlineData = audioPart?.inlineData;
-      const audioBase64 = inlineData?.data;
-      const mimeType = inlineData?.mimeType || "audio/wav";
-      if (!audioBase64) {
+      const rawAudioBase64 = inlineData?.data;
+      if (!rawAudioBase64) {
         throw new Error("TTS model did not return audio data.");
       }
+      const wav = this.ensureWavBase64(rawAudioBase64);
       db.incrementAiUsage(Math.ceil(spokenText.length / 4));
       return {
-        audioBase64,
-        mimeType,
+        audioBase64: wav.audioBase64,
+        mimeType: wav.mimeType,
         model,
         voiceName,
         languageStyle,
@@ -30752,7 +30563,7 @@ adminRouter.get("/cms/news", requireAdminAuth, (req, res) => {
   res.json(list);
 });
 adminRouter.post("/cms/news", requireAdminAuth, requireRoles(["superadmin", "editor"]), (req, res) => {
-  const { title, summary, content, category, sourceName, sourceUrl, publishedDate, isFeatured, status } = req.body || {};
+  const { title, summary, content, category, sourceName, sourceUrl, publishedDate, isFeatured, isVerified, status } = req.body || {};
   if (!title || typeof title !== "string" || !title.trim() || !summary || typeof summary !== "string" || !summary.trim()) {
     return res.status(400).json({ error: "News headline title and summary are required." });
   }
@@ -30782,6 +30593,7 @@ adminRouter.post("/cms/news", requireAdminAuth, requireRoles(["superadmin", "edi
     sourceUrl: cleanSourceUrl,
     publishedDate: typeof publishedDate === "string" && publishedDate.trim() ? publishedDate.trim().slice(0, 32) : nowIso.slice(0, 10),
     isFeatured: Boolean(isFeatured),
+    isVerified: isVerified !== false,
     isPublished: resolvedStatus === "published",
     status: resolvedStatus,
     createdBy: req.adminUser.email,
@@ -30803,7 +30615,7 @@ adminRouter.put("/cms/news/:id", requireAdminAuth, requireRoles(["superadmin", "
   if (!item) {
     return res.status(404).json({ error: "News item not found." });
   }
-  const { title, summary, content, category, sourceName, sourceUrl, publishedDate, isFeatured, status } = req.body || {};
+  const { title, summary, content, category, sourceName, sourceUrl, publishedDate, isFeatured, isVerified, status } = req.body || {};
   if (typeof title === "string" && title.trim()) item.title = title.trim().slice(0, 220);
   if (typeof summary === "string" && summary.trim()) item.summary = summary.trim().slice(0, 1200);
   if (typeof content === "string") item.content = content.trim().slice(0, 8e3);
@@ -30814,6 +30626,7 @@ adminRouter.put("/cms/news/:id", requireAdminAuth, requireRoles(["superadmin", "
   }
   if (typeof publishedDate === "string" && publishedDate.trim()) item.publishedDate = publishedDate.trim().slice(0, 32);
   if (typeof isFeatured === "boolean") item.isFeatured = isFeatured;
+  if (typeof isVerified === "boolean") item.isVerified = isVerified;
   if (ALLOWED_NEWS_STATUSES.includes(status)) {
     item.status = status;
     item.isPublished = status === "published";
@@ -31807,8 +31620,10 @@ var WebResearchEngine = class {
       "ncbs.res.in",
       "nta.ac.in",
       "ugc.gov.in",
-      "gate2026.iitr.ac.in",
-      "jam2026.iitd.ac.in",
+      "gate2026.iitg.ac.in",
+      "gate.iisc.ac.in",
+      "jam.iitb.ac.in",
+      "jam.iitkgp.ac.in",
       "pgcuet.samarth.ac.in",
       "webjapps.ias.ac.in",
       "insaindia.res.in"
@@ -32126,12 +31941,12 @@ var ScientificVerificationEngine = class {
       location: record.location || "India",
       stipendOrSalary: record.stipendOrFunding || "As per institutional norms",
       openingDate: record.applicationOpeningDate || nowIso.substring(0, 10),
-      deadline: record.applicationDeadline || "2026-12-31",
+      deadline: record.applicationDeadline || "Not Notified",
       officialNotificationUrl: record.notificationUrlOrPdf || record.originalSourceUrl,
       applicationUrl: record.officialApplicationLink || record.originalSourceUrl,
       sourceUrl: record.originalSourceUrl,
       verificationStatus: record.verificationStatus === "Verified Official" ? "verified" : "pending_review",
-      publicationStatus: "published",
+      publicationStatus: record.verificationStatus === "Verified Official" ? "published" : "draft",
       lastVerifiedDate: nowIso.substring(0, 10),
       nextReviewDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1e3).toISOString().substring(0, 10),
       verifiedBy: actorEmail,
@@ -32157,36 +31972,170 @@ var ScientificVerificationEngine = class {
     return newOpportunity;
   }
   /**
-   * Run background audit on existing published opportunities to flag or archive expired listings
+   * Run background audit on existing published opportunities to move expired listings to Admin Drafts
    */
   async auditExpiredOpportunities() {
     const store = db.getData();
-    const today = (/* @__PURE__ */ new Date()).toISOString().substring(0, 10);
-    const mode = store.aiConfig.operatingMode;
+    const today = getTodayIST();
     let checked = 0;
     let expiredArchived = 0;
     for (const opp of store.opportunities) {
       if (opp.publicationStatus === "published" && opp.deadline) {
         checked++;
-        if (opp.deadline < today) {
-          if (mode === "controlled_autonomous") {
-            opp.publicationStatus = "archived";
-            opp.verificationStatus = "verified";
-            opp.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-            expiredArchived++;
-          }
+        const parsedDeadline = parseDeadlineToIso(opp.deadline);
+        const effectiveIso = parsedDeadline || (/^\d{4}-\d{2}-\d{2}$/.test(opp.deadline) ? opp.deadline : null);
+        if (effectiveIso && effectiveIso < today) {
+          opp.publicationStatus = "draft";
+          opp.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+          expiredArchived++;
         }
       }
     }
     if (expiredArchived > 0) {
-      db.addAiActivityLog("system", "EXPIRED_OPPORTUNITIES_AUTO_ARCHIVED", "MAINTENANCE", [], expiredArchived, "success", {
+      db.addAiActivityLog("system", "EXPIRED_OPPORTUNITIES_QUARANTINED_TO_DRAFT", "MAINTENANCE", [], expiredArchived, "success", {
         checked,
-        expiredArchived,
-        mode
+        expiredMovedToDraft: expiredArchived
       });
       db.save();
     }
     return { checked, expiredArchived };
+  }
+  async isUrlHealthy(rawUrl) {
+    if (!rawUrl || !isSafePublicHttpUrlSyntax(rawUrl)) return false;
+    try {
+      const res = await safeFetchPublicUrl(rawUrl, {
+        method: "HEAD",
+        timeoutMs: 4500,
+        headers: {
+          "User-Agent": "BioScienceHubAuditor/1.0 (+https://bioscienceknowledge-hub.vercel.app)"
+        }
+      });
+      if (res.ok || res.status === 403 || res.status === 405) return true;
+      if (res.status >= 400 && res.status < 500 && res.status !== 404 && res.status !== 410) {
+        return true;
+      }
+      return false;
+    } catch {
+      return true;
+    }
+  }
+  /**
+   * Full site content audit:
+   * - Fixes outdated official examination portal URLs (GATE-BT, IIT-JAM)
+   * - Quarantines expired, unverified, or broken-URL opportunities & news items to Admin Drafts
+   * - Removes third-party promotional banners (e.g. asiafilm.org)
+   */
+  async auditAndQuarantineSiteContent(options) {
+    const store = db.getData();
+    const todayIST = getTodayIST();
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    const actorEmail = options?.actorEmail || "ai_content_auditor";
+    const checkLinks = Boolean(options?.checkLinks);
+    let fixedExamUrls = 0;
+    let checkedOpportunities = 0;
+    let quarantinedOpportunities = 0;
+    let checkedNews = 0;
+    let quarantinedNews = 0;
+    let checkedLinks = 0;
+    for (const exam of store.examinations || []) {
+      let changed = false;
+      if (exam.code === "GATE-BT" && exam.officialPortalUrl !== "https://gate2026.iitg.ac.in") {
+        exam.officialPortalUrl = "https://gate2026.iitg.ac.in";
+        changed = true;
+      }
+      if (exam.code === "IIT-JAM" && exam.officialPortalUrl !== "https://jam.iitb.ac.in") {
+        exam.officialPortalUrl = "https://jam.iitb.ac.in";
+        changed = true;
+      }
+      if (exam.verificationDate !== todayIST) {
+        exam.verificationDate = todayIST;
+        changed = true;
+      }
+      if (changed) {
+        exam.updatedAt = nowIso;
+        fixedExamUrls++;
+      }
+    }
+    for (const opp of store.opportunities || []) {
+      if (opp.publicationStatus !== "published") continue;
+      checkedOpportunities++;
+      const parsedDeadline = parseDeadlineToIso(opp.deadline);
+      const effectiveIso = parsedDeadline || (/^\d{4}-\d{2}-\d{2}$/.test(String(opp.deadline || "")) ? opp.deadline : null);
+      const isExpired = Boolean(effectiveIso && effectiveIso < todayIST);
+      const isUnverified = String(opp.verificationStatus || "").toLowerCase() !== "verified";
+      const primaryUrl = opp.applicationUrl || opp.officialNotificationUrl || opp.sourceUrl;
+      const validSyntax = Boolean(isSafePublicHttpUrlSyntax(primaryUrl));
+      let linkHealthy = validSyntax;
+      if (validSyntax && checkLinks) {
+        checkedLinks++;
+        linkHealthy = await this.isUrlHealthy(primaryUrl);
+      }
+      if (isExpired || isUnverified || !linkHealthy) {
+        opp.publicationStatus = "draft";
+        opp.updatedAt = nowIso;
+        quarantinedOpportunities++;
+      }
+    }
+    for (const item of store.newsItems || []) {
+      const isCurrentlyPublic = item.status ? item.status === "published" : item.isPublished !== false;
+      if (!isCurrentlyPublic) continue;
+      checkedNews++;
+      const unverified = item.isVerified === false;
+      let badUrl = false;
+      if (item.sourceUrl) {
+        const syntaxOk = Boolean(isSafePublicHttpUrlSyntax(item.sourceUrl));
+        if (!syntaxOk) {
+          badUrl = true;
+        } else if (checkLinks) {
+          checkedLinks++;
+          badUrl = !await this.isUrlHealthy(item.sourceUrl);
+        }
+      }
+      if (unverified || badUrl) {
+        item.status = "draft";
+        item.isPublished = false;
+        item.updatedAt = nowIso;
+        quarantinedNews++;
+      }
+    }
+    const beforeBanners = (store.banners || []).length;
+    store.banners = (store.banners || []).filter((b) => {
+      const text = `${b.name || ""} ${b.bannerText || ""} ${b.destinationUrl || ""}`.toLowerCase();
+      return !text.includes("asiafilm.org");
+    });
+    const removedPromoBanners = beforeBanners - (store.banners || []).length;
+    const totalMutations = quarantinedOpportunities + quarantinedNews + fixedExamUrls + removedPromoBanners;
+    if (totalMutations > 0) {
+      db.addAiActivityLog(
+        actorEmail,
+        "CONTENT_AUDIT_QUARANTINED_TO_DRAFTS",
+        "MAINTENANCE",
+        ["Opportunities", "News", "Examinations", "Banners"],
+        totalMutations,
+        "success",
+        {
+          todayIST,
+          checkedOpportunities,
+          quarantinedOpportunities,
+          checkedNews,
+          quarantinedNews,
+          fixedExamUrls,
+          removedPromoBanners,
+          checkedLinks
+        }
+      );
+      db.save();
+    }
+    return {
+      todayIST,
+      checkedOpportunities,
+      quarantinedOpportunities,
+      checkedNews,
+      quarantinedNews,
+      fixedExamUrls,
+      removedPromoBanners,
+      checkedLinks
+    };
   }
 };
 var verificationEngine = new ScientificVerificationEngine();
@@ -32197,8 +32146,8 @@ var ExaminationMonitorEngine = class {
     this.SUPPORTED_EXAMS = [
       { code: "GAT-B", name: "Graduate Aptitude Test - Biotechnology", portalUrl: "https://dbt.nta.ac.in" },
       { code: "DBT-JRF", name: "Biotechnology Eligibility Test (BET) / DBT-JRF", portalUrl: "https://dbt.nta.ac.in" },
-      { code: "GATE-BT", name: "GATE - Biotechnology", portalUrl: "https://gate2026.iitr.ac.in" },
-      { code: "IIT-JAM", name: "IIT JAM - Biotechnology", portalUrl: "https://jam2026.iitd.ac.in" },
+      { code: "GATE-BT", name: "GATE - Biotechnology", portalUrl: "https://gate2026.iitg.ac.in" },
+      { code: "IIT-JAM", name: "IIT JAM - Biotechnology", portalUrl: "https://jam.iitb.ac.in" },
       { code: "CUET-PG", name: "CUET-PG - Life Sciences", portalUrl: "https://pgcuet.samarth.ac.in" },
       { code: "CSIR-NET", name: "Joint CSIR-UGC NET - Life Sciences", portalUrl: "https://csirnet.nta.ac.in" }
     ];
@@ -32348,18 +32297,11 @@ var WeeklyDispatchEngine = class {
       update: e.importantDatesText,
       url: e.officialPortalUrl
     }));
-    const news = [
-      {
-        headline: "DBT-BIRAC Biotechnology Research Initiative Updates",
-        summary: "Department of Biotechnology issues updated guidelines for translational biomedical fellowships.",
-        source: "dbtindia.gov.in"
-      },
-      {
-        headline: "National Entrance Portal Calendar Sync",
-        summary: "Synchronized examination milestones for GAT-B, CSIR-NET, and GATE-BT sessions.",
-        source: "nta.ac.in"
-      }
-    ];
+    const news = (store.newsItems || []).filter((n) => (n.status ? n.status === "published" : n.isPublished !== false) && n.isVerified !== false).slice(0, 5).map((n) => ({
+      headline: n.title,
+      summary: n.summary,
+      source: n.sourceName || n.sourceOutlet || "Official Source"
+    }));
     const title = `BioScience Weekly Dispatch \u2014 Issue #${weekNumber} (${year})`;
     const summaryText = `Weekly curated digest of verified biotechnology vacancies, fellowships, summer internships, and national examination schedules.`;
     const safeHref = (u) => escapeHtml(sanitizeSafeHttpUrl(u) || "#");
@@ -32386,6 +32328,11 @@ var WeeklyDispatchEngine = class {
   <ul>
     ${exams.map((e) => `<li><strong>${escapeHtml(e.code)} (${escapeHtml(e.title)})</strong>: ${escapeHtml(e.update)}</li>`).join("")}
   </ul>
+
+  ${news.length > 0 ? `<h2 style="font-size: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; color: #0f172a;">4. Verified Science &amp; Biotechnology Bulletins</h2>
+  <ul>
+    ${news.map((n) => `<li><strong>${escapeHtml(n.headline)}</strong> (${escapeHtml(n.source)}): ${escapeHtml(n.summary)}</li>`).join("")}
+  </ul>` : ""}
 
   <div style="margin-top: 30px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 11px; color: #64748b;">
     Grounded strictly in official gazettes and agency bulletins (DBT, DST, CSIR, NTA). Distributed via BioScience Hub.
@@ -32424,2512 +32371,6 @@ var WeeklyDispatchEngine = class {
   }
 };
 var weeklyDispatchEngine = new WeeklyDispatchEngine();
-
-// server/ai/schedulerEngine.ts
-var SchedulerEngine = class {
-  constructor() {
-    this.isRunningTask = false;
-    this.intervalTimer = null;
-    this.startupTimer = null;
-    this.startBackgroundTimer();
-  }
-  getStatus() {
-    return {
-      isRunning: this.isRunningTask,
-      checkpoints: db.getData().aiTaskCheckpoints || []
-    };
-  }
-  updateCheckpoint(taskType, step, status, error) {
-    const store = db.getData();
-    let cp = store.aiTaskCheckpoints.find((c) => c.taskType === taskType);
-    if (!cp) {
-      cp = {
-        id: "cp-" + taskType,
-        taskType,
-        lastStep: step,
-        savedAt: (/* @__PURE__ */ new Date()).toISOString(),
-        state: {},
-        status,
-        error
-      };
-      store.aiTaskCheckpoints.unshift(cp);
-    } else {
-      cp.lastStep = step;
-      cp.savedAt = (/* @__PURE__ */ new Date()).toISOString();
-      cp.status = status;
-      cp.error = error;
-    }
-    db.save();
-  }
-  /**
-   * Run full daily research & verification cycle
-   */
-  async runDailyCycle() {
-    if (this.isRunningTask) {
-      throw new Error("Another AI background task is already executing. Please wait.");
-    }
-    this.isRunningTask = true;
-    this.updateCheckpoint("daily_cycle", "STARTED", "running");
-    try {
-      this.updateCheckpoint("daily_cycle", "RESEARCHING_JOBS", "running");
-      const jobs = await webResearchEngine.conductResearchCycle({ category: "job", maxResults: 4 });
-      this.updateCheckpoint("daily_cycle", "RESEARCHING_INTERNSHIPS", "running");
-      const internships = await webResearchEngine.conductResearchCycle({ category: "internship", maxResults: 3 });
-      this.updateCheckpoint("daily_cycle", "MONITORING_EXAMS", "running");
-      let totalExamProposals = 0;
-      try {
-        const gatbProp = await examinationMonitorEngine.monitorExam("GAT-B");
-        const csirProp = await examinationMonitorEngine.monitorExam("CSIR-NET");
-        totalExamProposals = gatbProp.length + csirProp.length;
-      } catch (e) {
-        console.warn("[SchedulerEngine] Exam monitor step warning:", e);
-      }
-      this.updateCheckpoint("daily_cycle", "AUDITING_EXPIRY", "running");
-      const auditResult = await verificationEngine.auditExpiredOpportunities();
-      this.updateCheckpoint("daily_cycle", "SYNCING_DEADLINE_POPUPS", "running");
-      const deadlineSync = await deadlineMonitorEngine.syncDeadlinePopups({
-        windowDays: 30,
-        useAiCopy: true,
-        actorEmail: "ai_scheduler"
-      });
-      this.updateCheckpoint("daily_cycle", "COMPLETED", "completed");
-      this.isRunningTask = false;
-      return {
-        newOpportunities: jobs.length + internships.length,
-        expiredArchived: auditResult.expiredArchived,
-        examProposals: totalExamProposals,
-        deadlinePopupsSynced: deadlineSync.createdOrUpdatedPopups
-      };
-    } catch (err) {
-      this.updateCheckpoint("daily_cycle", "FAILED", "failed", err.message);
-      this.isRunningTask = false;
-      throw err;
-    }
-  }
-  /**
-   * Run weekly digest cycle
-   */
-  async runWeeklyDigestCycle() {
-    if (this.isRunningTask) {
-      throw new Error("Another AI task is executing.");
-    }
-    this.isRunningTask = true;
-    this.updateCheckpoint("weekly_digest", "STARTED", "running");
-    try {
-      const draft = await weeklyDispatchEngine.generateWeeklyDispatchDraft();
-      this.updateCheckpoint("weekly_digest", "COMPLETED", "completed");
-      this.isRunningTask = false;
-      return draft;
-    } catch (err) {
-      this.updateCheckpoint("weekly_digest", "FAILED", "failed", err.message);
-      this.isRunningTask = false;
-      throw err;
-    }
-  }
-  startBackgroundTimer() {
-    if (this.intervalTimer) clearInterval(this.intervalTimer);
-    if (this.startupTimer) clearTimeout(this.startupTimer);
-    const isServerless3 = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
-    if (isServerless3) return;
-    this.startupTimer = setTimeout(() => {
-      deadlineMonitorEngine.syncDeadlinePopups({ windowDays: 30, useAiCopy: false, actorEmail: "ai_startup_sync" }).catch((e) => console.warn("[SchedulerEngine] Startup deadline sync warning:", e?.message));
-    }, 3e3);
-    if (typeof this.startupTimer.unref === "function") {
-      this.startupTimer.unref();
-    }
-    this.intervalTimer = setInterval(() => {
-      const store = db.getData();
-      deadlineMonitorEngine.syncDeadlinePopups({ windowDays: 30, useAiCopy: false, actorEmail: "ai_periodic_sync" }).catch((e) => console.warn("[SchedulerEngine] Periodic deadline sync warning:", e?.message));
-      if (!store.aiConfig.autoScheduleEnabled) return;
-      const now = /* @__PURE__ */ new Date();
-      const today = now.toISOString().substring(0, 10);
-      const lastRun = store.aiTaskCheckpoints.find((c) => c.taskType === "daily_cycle")?.savedAt?.substring(0, 10);
-      if (now.getUTCHours() === (store.aiConfig.dailyCheckHourUtc || 3) && lastRun !== today && !this.isRunningTask) {
-        console.log("[SchedulerEngine] Auto-triggering scheduled daily AI research cycle...");
-        this.runDailyCycle().catch((e) => console.warn("[SchedulerEngine] Scheduled daily cycle error:", e.message));
-      }
-    }, 15 * 60 * 1e3);
-    if (this.intervalTimer && typeof this.intervalTimer.unref === "function") {
-      this.intervalTimer.unref();
-    }
-  }
-};
-var schedulerEngine = new SchedulerEngine();
-
-// server/ai/commandEngine.ts
-import crypto5 from "crypto";
-var VALID_ACTIONS = ["add", "update", "delete", "reverify", "publish"];
-var VALID_TARGETS = [
-  "opportunity",
-  "research_record",
-  "article",
-  "examination",
-  "popup",
-  "seo_banner"
-];
-var ALLOWED_FIELDS = {
-  opportunity: /* @__PURE__ */ new Set([
-    "type",
-    "title",
-    "organization",
-    "description",
-    "eligibility",
-    "qualification",
-    "location",
-    "stipendOrSalary",
-    "openingDate",
-    "deadline",
-    "officialNotificationUrl",
-    "applicationUrl",
-    "sourceUrl",
-    "verificationStatus",
-    "publicationStatus"
-  ]),
-  research_record: /* @__PURE__ */ new Set([
-    "title",
-    "category",
-    "institution",
-    "originalSourceUrl",
-    "notificationUrlOrPdf",
-    "publicationDate",
-    "applicationOpeningDate",
-    "applicationDeadline",
-    "eligibility",
-    "stipendOrFunding",
-    "location",
-    "duration",
-    "officialApplicationLink",
-    "verificationStatus",
-    "evidenceNotes"
-  ]),
-  article: /* @__PURE__ */ new Set([
-    "title",
-    "slug",
-    "subjectSlug",
-    "topicSlug",
-    "summary",
-    "content",
-    "status",
-    "sourceUrl",
-    "author"
-  ]),
-  examination: /* @__PURE__ */ new Set([
-    "fullName",
-    "conductingAgency",
-    "officialPortalUrl",
-    "syllabusSummary",
-    "eligibilitySummary",
-    "examPattern",
-    "durationMinutes",
-    "markingScheme",
-    "importantDatesText",
-    "applicationDeadline",
-    "verificationDate",
-    "masteryDestinationUrl",
-    "masteryActive",
-    "statusNote"
-  ]),
-  popup: /* @__PURE__ */ new Set([
-    "title",
-    "message",
-    "imageUrl",
-    "bgColor",
-    "textColor",
-    "position",
-    "size",
-    "borderRadius",
-    "startDateTime",
-    "expiryDateTime",
-    "displayDuration",
-    "frequency",
-    "enabled",
-    "showCancelButton",
-    "cancelButtonText",
-    "targetRoutes",
-    "excludeHome",
-    "fieldCategory",
-    "deadlineDate"
-  ]),
-  seo_banner: /* @__PURE__ */ new Set([
-    "enabled",
-    "text",
-    "linkUrl",
-    "websiteTitle",
-    "metaDescription",
-    "ogTitle",
-    "ogDescription",
-    "footerNotice"
-  ])
-};
-var URL_FIELDS = /* @__PURE__ */ new Set([
-  "officialNotificationUrl",
-  "applicationUrl",
-  "sourceUrl",
-  "originalSourceUrl",
-  "notificationUrlOrPdf",
-  "officialApplicationLink",
-  "officialPortalUrl",
-  "masteryDestinationUrl",
-  "imageUrl",
-  "linkUrl"
-]);
-function isPublicHttpUrl(raw) {
-  return Boolean(isSafePublicHttpUrlSyntax(raw));
-}
-function sanitizeFields(target, rawData) {
-  if (!rawData || typeof rawData !== "object") return {};
-  const allowed = ALLOWED_FIELDS[target];
-  const clean = {};
-  for (const [key, value] of Object.entries(rawData)) {
-    if (!allowed.has(key)) continue;
-    if (URL_FIELDS.has(key) && typeof value === "string") {
-      const trimmed = value.trim();
-      if (!trimmed) continue;
-      if (isPublicHttpUrl(trimmed)) {
-        clean[key] = trimmed;
-      }
-      continue;
-    }
-    clean[key] = value;
-  }
-  return clean;
-}
-function extractJsonObject(rawText) {
-  const stripped = rawText.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```\s*$/i, "").trim();
-  try {
-    return JSON.parse(stripped);
-  } catch {
-    const start = stripped.indexOf("{");
-    const end = stripped.lastIndexOf("}");
-    if (start !== -1 && end > start) {
-      return JSON.parse(stripped.slice(start, end + 1));
-    }
-    throw new Error("AI response could not be parsed into structured operations.");
-  }
-}
-var AiCommandEngine = class {
-  constructor() {
-    this.undoStack = [];
-  }
-  getUndoHistory() {
-    return this.undoStack.map(({ id, timestamp, prompt, summary }) => ({
-      id,
-      timestamp,
-      prompt,
-      summary
-    }));
-  }
-  pushSnapshot(actorEmail, prompt, summary) {
-    const store = db.getData();
-    const snapshot = {
-      id: `undo-${crypto5.randomBytes(6).toString("hex")}`,
-      timestamp: (/* @__PURE__ */ new Date()).toISOString(),
-      actorEmail,
-      prompt,
-      summary,
-      state: {
-        opportunities: JSON.parse(JSON.stringify(store.opportunities || [])),
-        aiResearchQueue: JSON.parse(JSON.stringify(store.aiResearchQueue || [])),
-        articles: JSON.parse(JSON.stringify(store.articles || [])),
-        examinations: JSON.parse(JSON.stringify(store.examinations || [])),
-        popups: JSON.parse(JSON.stringify(store.popups || [])),
-        seoSettings: JSON.parse(JSON.stringify(store.seoSettings))
-      }
-    };
-    this.undoStack.unshift(snapshot);
-    if (this.undoStack.length > 10) {
-      this.undoStack = this.undoStack.slice(0, 10);
-    }
-    return snapshot.id;
-  }
-  undoLastCommand(actorEmail) {
-    const latest = this.undoStack.shift();
-    if (!latest) {
-      return { restored: false };
-    }
-    const store = db.getData();
-    store.opportunities = latest.state.opportunities;
-    store.aiResearchQueue = latest.state.aiResearchQueue;
-    store.articles = latest.state.articles;
-    store.examinations = latest.state.examinations;
-    store.popups = latest.state.popups;
-    store.seoSettings = latest.state.seoSettings;
-    db.addAuditLog(actorEmail, "superadmin", "AI_COMMAND_UNDO", "AI_COMMAND", {
-      restoredSnapshotId: latest.id,
-      revertedPrompt: latest.prompt
-    });
-    db.addAiActivityLog(actorEmail, "AI_COMMAND_ROLLED_BACK", "AI_COMMAND", [], 0, "warning", {
-      revertedPrompt: latest.prompt,
-      summary: latest.summary
-    });
-    db.save();
-    return { restored: true, summary: latest.summary, prompt: latest.prompt };
-  }
-  /**
-   * Build compact read-only summary of current database records for grounding the AI
-   */
-  buildContextSnapshot() {
-    const store = db.getData();
-    const today = (/* @__PURE__ */ new Date()).toISOString().substring(0, 10);
-    const opportunities = (store.opportunities || []).slice(0, 40).map((o) => ({
-      id: o.id,
-      type: o.type,
-      title: o.title,
-      organization: o.organization,
-      deadline: o.deadline,
-      verificationStatus: o.verificationStatus,
-      publicationStatus: o.publicationStatus
-    }));
-    const researchQueue = (store.aiResearchQueue || []).slice(0, 40).map((r) => ({
-      id: r.id,
-      title: r.title,
-      category: r.category,
-      institution: r.institution,
-      deadline: r.applicationDeadline,
-      verificationStatus: r.verificationStatus,
-      isPublishedToLive: r.isPublishedToLive
-    }));
-    const articles = (store.articles || []).slice(0, 30).map((a) => ({
-      id: a.id,
-      title: a.title,
-      subjectSlug: a.subjectSlug,
-      status: a.status,
-      lastVerifiedDate: a.lastVerifiedDate
-    }));
-    const examinations = (store.examinations || []).map((e) => ({
-      code: e.code,
-      fullName: e.fullName,
-      importantDatesText: e.importantDatesText,
-      verificationDate: e.verificationDate,
-      statusNote: e.statusNote
-    }));
-    const popups = (store.popups || []).slice(0, 20).map((p) => ({
-      id: p.id,
-      title: p.title,
-      enabled: p.enabled,
-      position: p.position
-    }));
-    const banner = store.seoSettings?.announcementBanner;
-    return JSON.stringify({
-      today,
-      opportunities,
-      researchQueue,
-      articles,
-      examinations,
-      popups,
-      announcementBanner: banner
-    });
-  }
-  /**
-   * Parse natural-language prompt (English / Hindi / Hinglish) into safe structured operations
-   */
-  async parsePrompt(prompt) {
-    const contextJson = this.buildContextSnapshot();
-    const systemPrompt = `You are the Admin Data Command Interpreter for BioScience Hub (a Biotechnology & Life Sciences portal).
-The website administrator will give you instructions in English, Hindi, or Hinglish to ADD, UPDATE, DELETE, RE-VERIFY, or PUBLISH website data.
-
-You MUST return STRICT JSON matching this exact schema:
-{
-  "summary": "Short clear summary in user's language (English/Hinglish) describing what will change",
-  "operations": [
-    {
-      "action": "add" | "update" | "delete" | "reverify" | "publish",
-      "target": "opportunity" | "research_record" | "article" | "examination" | "popup" | "seo_banner",
-      "id": "Optional exact existing id or exam code (like 'GAT-B', 'CSIR-NET') from the context",
-      "matchQuery": "Optional search keyword if exact id is uncertain or matching by title/org/institution",
-      "filterCondition": "Optional bulk matcher: 'expired' | 'unverified' | 'draft' | 'all' (only use when admin explicitly asks for bulk/sabhi/all/expired items)",
-      "data": { "only fields relevant to the target" },
-      "reason": "Short explanation of why this operation is requested"
-    }
-  ]
-}
-
-FIELD REFERENCE PER TARGET:
-1. "opportunity": type ('job'|'internship'|'scholarship'|'admission'|'research'|'fellowship'|'conference'|'workshop'|'award'|'event'), title, organization, description, eligibility, qualification, location, stipendOrSalary, openingDate (YYYY-MM-DD), deadline (YYYY-MM-DD), officialNotificationUrl, applicationUrl, sourceUrl, verificationStatus ('verified'|'unverified'|'pending_review'), publicationStatus ('published'|'draft'|'archived').
-2. "research_record": title, category, institution, originalSourceUrl, notificationUrlOrPdf, applicationDeadline (YYYY-MM-DD), eligibility, stipendOrFunding, location, verificationStatus ('Verified Official'|'Official Source Found \u2013 Further Review Needed'|'Unverified'|'Expired'), evidenceNotes.
-3. "article": title, slug, subjectSlug (e.g. 'molecular-biology', 'biochemistry', 'microbiology', 'genetics', 'immunology', 'cell-biology', 'biotechnology', 'bioinformatics'), summary, content, status ('draft'|'under_review'|'approved'|'published'|'archived'), sourceUrl, author.
-4. "examination": id MUST be one of 'GAT-B', 'DBT-JRF', 'GATE-BT', 'IIT-JAM', 'CUET-PG', 'CSIR-NET'. Editable fields: fullName, conductingAgency, officialPortalUrl, syllabusSummary, eligibilitySummary, examPattern, durationMinutes, markingScheme, importantDatesText, applicationDeadline (YYYY-MM-DD), verificationDate (YYYY-MM-DD), masteryDestinationUrl, masteryActive (boolean), statusNote.
-5. "popup": title, message, bgColor (hex e.g. '#0f172a'), textColor (hex e.g. '#ffffff'), position ('center_modal'|'toast_bottom_right'|'top_banner'|'bottom_banner'), size ('small'|'medium'|'large'), displayDuration (number seconds, 0 for manual), frequency ('once_per_session'|'once_per_visitor'|'every_page'), enabled (boolean), showCancelButton (boolean), targetRoutes (array e.g. ['/exams'] or ['/jobs'] or ['/events','/workshops']), excludeHome (boolean), fieldCategory, deadlineDate (YYYY-MM-DD).
-6. "seo_banner": update announcement banner or site meta. Fields: enabled (boolean), text, linkUrl, websiteTitle, metaDescription, footerNotice.
-
-RULES:
-- Map Hinglish phrases accurately: "hata do / delete karo / remove karo" -> "delete"; "add karo / naya dalo / banao" -> "add"; "change karo / update karo / badal do" -> "update"; "wapis verify karo / re-verify / check karo" -> "reverify"; "live karo / publish karo" -> "publish".
-- Always prefer exact IDs or exam codes from CURRENT_DATABASE_CONTEXT when referencing existing items.
-- Do not invent fake government URLs unless provided by user or leave omitted so defaults/existing values remain.
-- If the prompt is unclear or asks for something impossible, return operations: [] and explain clearly in "summary".`;
-    const userPrompt = `CURRENT_DATABASE_CONTEXT:
-${contextJson}
-
-ADMIN_COMMAND:
-${prompt}`;
-    const aiResponse = await aiEngine.executeWithFailover({
-      systemPrompt,
-      userPrompt,
-      responseMimeType: "application/json",
-      temperature: 0.1,
-      maxTokens: 2048
-    });
-    const parsed = extractJsonObject(aiResponse.text);
-    const rawOps = Array.isArray(parsed?.operations) ? parsed.operations : [];
-    const validOps = rawOps.filter(
-      (op) => op && VALID_ACTIONS.includes(op.action) && VALID_TARGETS.includes(op.target)
-    ).map((op) => ({
-      action: op.action,
-      target: op.target,
-      id: typeof op.id === "string" ? op.id.trim() : void 0,
-      matchQuery: typeof op.matchQuery === "string" ? op.matchQuery.trim() : void 0,
-      filterCondition: ["expired", "unverified", "draft", "all"].includes(op.filterCondition) ? op.filterCondition : void 0,
-      data: sanitizeFields(op.target, op.data),
-      reason: typeof op.reason === "string" ? op.reason : "Requested by admin prompt"
-    }));
-    return {
-      summary: typeof parsed?.summary === "string" ? parsed.summary : "Command interpreted.",
-      operations: validOps,
-      provider: aiResponse.provider,
-      model: aiResponse.model
-    };
-  }
-  /**
-   * Execute parsed operations safely against DataStore with undo snapshot and audit logging
-   */
-  async executeOperations(rawOperations, actorEmail, promptText, summaryText) {
-    const operations = (Array.isArray(rawOperations) ? rawOperations : []).filter((op) => op && VALID_ACTIONS.includes(op.action) && VALID_TARGETS.includes(op.target)).map((op) => ({
-      action: op.action,
-      target: op.target,
-      id: typeof op.id === "string" ? op.id.trim() : void 0,
-      matchQuery: typeof op.matchQuery === "string" ? op.matchQuery.trim() : void 0,
-      filterCondition: ["expired", "unverified", "draft", "all"].includes(op.filterCondition) ? op.filterCondition : void 0,
-      data: sanitizeFields(op.target, op.data),
-      reason: typeof op.reason === "string" ? op.reason : "Admin command"
-    }));
-    if (operations.length === 0) {
-      return { undoId: null, appliedCount: 0, changes: [] };
-    }
-    const undoId = this.pushSnapshot(actorEmail, promptText, summaryText);
-    const store = db.getData();
-    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-    const today = nowIso.substring(0, 10);
-    const changes = [];
-    for (const op of operations) {
-      try {
-        if (op.target === "opportunity") {
-          await this.applyOpportunityOp(op, store, nowIso, today, actorEmail, changes);
-        } else if (op.target === "research_record") {
-          await this.applyResearchOp(op, store, nowIso, actorEmail, changes);
-        } else if (op.target === "article") {
-          await this.applyArticleOp(op, store, nowIso, today, actorEmail, changes);
-        } else if (op.target === "examination") {
-          await this.applyExamOp(op, store, nowIso, today, changes);
-        } else if (op.target === "popup") {
-          this.applyPopupOp(op, store, nowIso, changes);
-        } else if (op.target === "seo_banner") {
-          this.applySeoBannerOp(op, store, changes);
-        }
-      } catch (err) {
-        changes.push({
-          action: op.action,
-          target: op.target,
-          status: "failed",
-          message: err?.message || "Operation failed"
-        });
-      }
-    }
-    const appliedCount = changes.filter((c) => c.status === "applied").length;
-    if (appliedCount > 0) {
-      db.addAuditLog(actorEmail, "superadmin", "AI_PROMPT_COMMAND_EXECUTED", "MULTI_ENTITY", {
-        prompt: promptText,
-        appliedCount,
-        undoId
-      });
-      db.addAiActivityLog(actorEmail, "AI_PROMPT_COMMAND_APPLIED", "AI_COMMAND", [], appliedCount, "success", {
-        prompt: promptText,
-        summary: summaryText,
-        changes
-      });
-      db.save();
-      deadlineMonitorEngine.syncDeadlinePopups({ windowDays: 45, useAiCopy: false, actorEmail }).catch(() => {
-      });
-    } else {
-      this.undoStack = this.undoStack.filter((s) => s.id !== undoId);
-    }
-    return {
-      undoId: appliedCount > 0 ? undoId : null,
-      appliedCount,
-      changes
-    };
-  }
-  findOpportunities(op, list, today) {
-    if (op.id) {
-      const exact = list.find((o) => o.id === op.id);
-      if (exact) return [exact];
-    }
-    if (op.filterCondition === "expired") {
-      return list.filter((o) => Boolean(o.deadline && o.deadline < today));
-    }
-    if (op.filterCondition === "unverified") {
-      return list.filter((o) => o.verificationStatus !== "verified");
-    }
-    if (op.filterCondition === "draft") {
-      return list.filter((o) => o.publicationStatus === "draft");
-    }
-    if (op.filterCondition === "all") {
-      return [...list];
-    }
-    if (op.matchQuery) {
-      const q = op.matchQuery.toLowerCase();
-      return list.filter(
-        (o) => o.title.toLowerCase().includes(q) || o.organization.toLowerCase().includes(q) || o.type.toLowerCase().includes(q)
-      );
-    }
-    return [];
-  }
-  async verifyPublicUrlReachable(urlStr) {
-    if (!isPublicHttpUrl(urlStr)) {
-      return { reachable: false, note: "No valid public HTTP/HTTPS notification URL." };
-    }
-    try {
-      const res = await safeFetchPublicUrl(urlStr, { method: "HEAD", timeoutMs: 5e3 });
-      if (res.ok || res.status === 405 || res.status === 403) {
-        return { reachable: true, note: `Source endpoint checked (${new URL(urlStr).hostname}, HTTP ${res.status}).` };
-      }
-      return { reachable: false, note: `Source returned HTTP ${res.status}.` };
-    } catch (e) {
-      return { reachable: false, note: `Source check failed: ${e?.message || "unreachable"}.` };
-    }
-  }
-  async applyOpportunityOp(op, store, nowIso, today, actorEmail, changes) {
-    const data = op.data || {};
-    if (op.action === "add") {
-      const id = `opp-cmd-${Date.now()}-${crypto5.randomBytes(2).toString("hex")}`;
-      const validTypes = [
-        "job",
-        "internship",
-        "scholarship",
-        "admission",
-        "research",
-        "fellowship",
-        "conference",
-        "workshop",
-        "award",
-        "event"
-      ];
-      const oppType = validTypes.includes(data.type) ? data.type : "job";
-      const newOpp = {
-        id,
-        type: oppType,
-        title: String(data.title || "New BioScience Opportunity"),
-        organization: String(data.organization || "BioScience Institution"),
-        description: String(data.description || data.title || "Added via Admin AI Command"),
-        eligibility: String(data.eligibility || "Refer to official notification"),
-        qualification: String(data.qualification || data.eligibility || "Life Sciences / Biotechnology"),
-        location: String(data.location || "India"),
-        stipendOrSalary: data.stipendOrSalary ? String(data.stipendOrSalary) : "As per institutional norms",
-        openingDate: String(data.openingDate || today),
-        deadline: String(data.deadline || "2026-12-31"),
-        officialNotificationUrl: String(data.officialNotificationUrl || "https://dbtindia.gov.in"),
-        applicationUrl: String(data.applicationUrl || data.officialNotificationUrl || "https://dbtindia.gov.in"),
-        sourceUrl: String(data.sourceUrl || data.officialNotificationUrl || "https://dbtindia.gov.in"),
-        verificationStatus: ["verified", "unverified", "pending_review"].includes(data.verificationStatus) ? data.verificationStatus : "verified",
-        publicationStatus: ["published", "draft", "archived"].includes(data.publicationStatus) ? data.publicationStatus : "published",
-        lastVerifiedDate: today,
-        nextReviewDate: new Date(Date.now() + 14 * 864e5).toISOString().substring(0, 10),
-        verifiedBy: actorEmail,
-        createdAt: nowIso,
-        updatedAt: nowIso
-      };
-      store.opportunities.unshift(newOpp);
-      changes.push({
-        action: "add",
-        target: "opportunity",
-        status: "applied",
-        itemId: newOpp.id,
-        itemTitle: newOpp.title,
-        message: `Added ${newOpp.type}: "${newOpp.title}" (${newOpp.organization})`
-      });
-      return;
-    }
-    const matches = this.findOpportunities(op, store.opportunities, today);
-    if (matches.length === 0) {
-      changes.push({
-        action: op.action,
-        target: "opportunity",
-        status: "skipped",
-        message: `No matching opportunity found for ${op.id || op.matchQuery || op.filterCondition || "query"}.`
-      });
-      return;
-    }
-    if (op.action === "delete") {
-      const idsToDelete = new Set(matches.map((m) => m.id));
-      store.opportunities = store.opportunities.filter((o) => !idsToDelete.has(o.id));
-      for (const m of matches) {
-        changes.push({
-          action: "delete",
-          target: "opportunity",
-          status: "applied",
-          itemId: m.id,
-          itemTitle: m.title,
-          message: `Deleted opportunity "${m.title}"`
-        });
-      }
-      return;
-    }
-    if (op.action === "update" || op.action === "publish") {
-      for (const m of matches) {
-        Object.assign(m, data);
-        if (op.action === "publish") {
-          m.publicationStatus = "published";
-        }
-        m.updatedAt = nowIso;
-        changes.push({
-          action: op.action,
-          target: "opportunity",
-          status: "applied",
-          itemId: m.id,
-          itemTitle: m.title,
-          message: `Updated opportunity "${m.title}"`
-        });
-      }
-      return;
-    }
-    if (op.action === "reverify") {
-      for (const m of matches) {
-        const isExpired = Boolean(m.deadline && m.deadline < today);
-        const urlCheck = await this.verifyPublicUrlReachable(m.officialNotificationUrl || m.sourceUrl);
-        if (isExpired) {
-          m.verificationStatus = "unverified";
-          m.publicationStatus = "archived";
-        } else if (urlCheck.reachable) {
-          m.verificationStatus = "verified";
-        } else {
-          m.verificationStatus = "pending_review";
-        }
-        m.lastVerifiedDate = today;
-        m.nextReviewDate = new Date(Date.now() + 14 * 864e5).toISOString().substring(0, 10);
-        m.verifiedBy = `${actorEmail} (AI Re-Verify)`;
-        m.updatedAt = nowIso;
-        changes.push({
-          action: "reverify",
-          target: "opportunity",
-          status: "applied",
-          itemId: m.id,
-          itemTitle: m.title,
-          message: `Re-verified "${m.title}": status=${m.verificationStatus}, ${isExpired ? "Expired & archived" : urlCheck.note}`
-        });
-      }
-    }
-  }
-  findResearchRecords(op, list, today) {
-    if (op.id) {
-      const exact = list.find((r) => r.id === op.id);
-      if (exact) return [exact];
-    }
-    if (op.filterCondition === "expired") {
-      return list.filter(
-        (r) => r.verificationStatus === "Expired" || Boolean(r.applicationDeadline && r.applicationDeadline !== "Unknown" && r.applicationDeadline < today)
-      );
-    }
-    if (op.filterCondition === "unverified") {
-      return list.filter((r) => r.verificationStatus !== "Verified Official");
-    }
-    if (op.filterCondition === "all") {
-      return [...list];
-    }
-    if (op.matchQuery) {
-      const q = op.matchQuery.toLowerCase();
-      return list.filter(
-        (r) => r.title.toLowerCase().includes(q) || r.institution.toLowerCase().includes(q) || r.category.toLowerCase().includes(q)
-      );
-    }
-    return [];
-  }
-  async applyResearchOp(op, store, nowIso, actorEmail, changes) {
-    const today = nowIso.substring(0, 10);
-    const data = op.data || {};
-    if (op.action === "add") {
-      const rec = {
-        id: `res-cmd-${Date.now()}-${crypto5.randomBytes(2).toString("hex")}`,
-        title: String(data.title || "New Research Item"),
-        category: data.category || "research",
-        institution: String(data.institution || "BioScience Institution"),
-        originalSourceUrl: String(data.originalSourceUrl || "https://dbtindia.gov.in"),
-        notificationUrlOrPdf: String(data.notificationUrlOrPdf || data.originalSourceUrl || "https://dbtindia.gov.in"),
-        applicationDeadline: data.applicationDeadline ? String(data.applicationDeadline) : void 0,
-        eligibility: data.eligibility ? String(data.eligibility) : void 0,
-        stipendOrFunding: data.stipendOrFunding ? String(data.stipendOrFunding) : void 0,
-        location: data.location ? String(data.location) : "India",
-        lastCheckedAt: nowIso,
-        lastUpdatedAt: nowIso,
-        verificationStatus: data.verificationStatus || "Official Source Found \u2013 Further Review Needed",
-        evidenceNotes: String(data.evidenceNotes || "Added manually via Admin AI Command Console."),
-        sourceMetadata: { addedBy: actorEmail },
-        discoveredByProvider: "admin_ai_command",
-        isPublishedToLive: false
-      };
-      store.aiResearchQueue.unshift(rec);
-      changes.push({
-        action: "add",
-        target: "research_record",
-        status: "applied",
-        itemId: rec.id,
-        itemTitle: rec.title,
-        message: `Added research record "${rec.title}" (${rec.institution})`
-      });
-      return;
-    }
-    const matches = this.findResearchRecords(op, store.aiResearchQueue, today);
-    if (matches.length === 0) {
-      changes.push({
-        action: op.action,
-        target: "research_record",
-        status: "skipped",
-        message: `No matching research record found for ${op.id || op.matchQuery || op.filterCondition || "query"}.`
-      });
-      return;
-    }
-    if (op.action === "delete") {
-      const ids = new Set(matches.map((m) => m.id));
-      store.aiResearchQueue = store.aiResearchQueue.filter((r) => !ids.has(r.id));
-      for (const m of matches) {
-        changes.push({
-          action: "delete",
-          target: "research_record",
-          status: "applied",
-          itemId: m.id,
-          itemTitle: m.title,
-          message: `Removed "${m.title}" from AI Research Queue`
-        });
-      }
-      return;
-    }
-    if (op.action === "update") {
-      for (const m of matches) {
-        Object.assign(m, data);
-        m.lastUpdatedAt = nowIso;
-        changes.push({
-          action: "update",
-          target: "research_record",
-          status: "applied",
-          itemId: m.id,
-          itemTitle: m.title,
-          message: `Updated research record "${m.title}"`
-        });
-      }
-      return;
-    }
-    if (op.action === "reverify") {
-      for (const m of matches) {
-        const verified = await verificationEngine.verifyRecord(m.id);
-        changes.push({
-          action: "reverify",
-          target: "research_record",
-          status: "applied",
-          itemId: verified.id,
-          itemTitle: verified.title,
-          message: `Re-verified "${verified.title}" -> ${verified.verificationStatus}`
-        });
-      }
-      return;
-    }
-    if (op.action === "publish") {
-      for (const m of matches) {
-        const opp = await verificationEngine.publishToLive(m.id, actorEmail);
-        changes.push({
-          action: "publish",
-          target: "research_record",
-          status: "applied",
-          itemId: opp.id,
-          itemTitle: opp.title,
-          message: `Published "${opp.title}" to live opportunities`
-        });
-      }
-    }
-  }
-  findArticles(op, list) {
-    if (op.id) {
-      const exact = list.find((a) => a.id === op.id || a.slug === op.id);
-      if (exact) return [exact];
-    }
-    if (op.filterCondition === "draft") {
-      return list.filter((a) => a.status === "draft");
-    }
-    if (op.filterCondition === "all") {
-      return [...list];
-    }
-    if (op.matchQuery) {
-      const q = op.matchQuery.toLowerCase();
-      return list.filter(
-        (a) => a.title.toLowerCase().includes(q) || a.subjectSlug.toLowerCase().includes(q) || a.summary.toLowerCase().includes(q)
-      );
-    }
-    return [];
-  }
-  async applyArticleOp(op, store, nowIso, today, actorEmail, changes) {
-    const data = op.data || {};
-    if (op.action === "add") {
-      const title = String(data.title || "New BioScience Article");
-      const slug = String(data.slug || title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || `article-${Date.now()}`;
-      const article = {
-        id: `art-cmd-${Date.now()}`,
-        slug,
-        title,
-        subjectSlug: String(data.subjectSlug || "biotechnology"),
-        topicSlug: data.topicSlug ? String(data.topicSlug) : void 0,
-        summary: String(data.summary || title),
-        content: String(data.content || `<p>${data.summary || title}</p>`),
-        status: ["draft", "under_review", "approved", "published", "archived"].includes(data.status) ? data.status : "published",
-        sourceUrl: data.sourceUrl ? String(data.sourceUrl) : void 0,
-        verifiedBy: actorEmail,
-        lastVerifiedDate: today,
-        nextReviewDate: new Date(Date.now() + 30 * 864e5).toISOString().substring(0, 10),
-        author: String(data.author || "BioScience Editorial"),
-        createdAt: nowIso,
-        updatedAt: nowIso,
-        revisions: []
-      };
-      store.articles.unshift(article);
-      changes.push({
-        action: "add",
-        target: "article",
-        status: "applied",
-        itemId: article.id,
-        itemTitle: article.title,
-        message: `Added article "${article.title}" (${article.status})`
-      });
-      return;
-    }
-    const matches = this.findArticles(op, store.articles);
-    if (matches.length === 0) {
-      changes.push({
-        action: op.action,
-        target: "article",
-        status: "skipped",
-        message: `No matching article found for ${op.id || op.matchQuery || "query"}.`
-      });
-      return;
-    }
-    if (op.action === "delete") {
-      const ids = new Set(matches.map((m) => m.id));
-      store.articles = store.articles.filter((a) => !ids.has(a.id));
-      for (const m of matches) {
-        changes.push({
-          action: "delete",
-          target: "article",
-          status: "applied",
-          itemId: m.id,
-          itemTitle: m.title,
-          message: `Deleted article "${m.title}"`
-        });
-      }
-      return;
-    }
-    if (op.action === "update" || op.action === "publish") {
-      for (const m of matches) {
-        Object.assign(m, data);
-        if (op.action === "publish") {
-          m.status = "published";
-        }
-        m.updatedAt = nowIso;
-        changes.push({
-          action: op.action,
-          target: "article",
-          status: "applied",
-          itemId: m.id,
-          itemTitle: m.title,
-          message: `Updated article "${m.title}"`
-        });
-      }
-      return;
-    }
-    if (op.action === "reverify") {
-      for (const m of matches) {
-        let note = "Editorial content & citation dates checked.";
-        if (m.sourceUrl) {
-          const check = await this.verifyPublicUrlReachable(m.sourceUrl);
-          note = check.note;
-        }
-        m.lastVerifiedDate = today;
-        m.nextReviewDate = new Date(Date.now() + 30 * 864e5).toISOString().substring(0, 10);
-        m.verifiedBy = actorEmail;
-        m.updatedAt = nowIso;
-        changes.push({
-          action: "reverify",
-          target: "article",
-          status: "applied",
-          itemId: m.id,
-          itemTitle: m.title,
-          message: `Re-verified article "${m.title}": ${note}`
-        });
-      }
-    }
-  }
-  async applyExamOp(op, store, nowIso, today, changes) {
-    const query = (op.id || op.matchQuery || "").toUpperCase();
-    const matches = op.filterCondition === "all" ? store.examinations : store.examinations.filter(
-      (e) => e.code.toUpperCase() === query || e.fullName.toUpperCase().includes(query)
-    );
-    if (matches.length === 0) {
-      changes.push({
-        action: op.action,
-        target: "examination",
-        status: "skipped",
-        message: `No matching exam found for ${op.id || op.matchQuery || "query"}.`
-      });
-      return;
-    }
-    if (op.action === "update") {
-      for (const exam of matches) {
-        Object.assign(exam, op.data || {});
-        exam.updatedAt = nowIso;
-        changes.push({
-          action: "update",
-          target: "examination",
-          status: "applied",
-          itemId: exam.code,
-          itemTitle: exam.code,
-          message: `Updated examination ${exam.code}`
-        });
-      }
-      return;
-    }
-    if (op.action === "reverify") {
-      for (const exam of matches) {
-        const proposals = await examinationMonitorEngine.monitorExam(exam.code);
-        exam.verificationDate = today;
-        exam.updatedAt = nowIso;
-        changes.push({
-          action: "reverify",
-          target: "examination",
-          status: "applied",
-          itemId: exam.code,
-          itemTitle: exam.code,
-          message: `Re-verified ${exam.code} against official portal (${proposals.length} change proposal(s) detected)`
-        });
-      }
-      return;
-    }
-    changes.push({
-      action: op.action,
-      target: "examination",
-      status: "skipped",
-      message: `Action "${op.action}" is not supported on core examinations (only update or reverify).`
-    });
-  }
-  applyPopupOp(op, store, nowIso, changes) {
-    const data = op.data || {};
-    if (op.action === "add") {
-      const sanitizedRoutes = Array.isArray(data.targetRoutes) ? data.targetRoutes.map((r) => String(r || "").trim()).filter((r) => r.startsWith("/") && !r.startsWith("//")) : void 0;
-      const popup = {
-        id: `pop-cmd-${Date.now()}`,
-        title: String(data.title || "BioScience Announcement"),
-        message: String(data.message || "Important update for BioScience Hub students."),
-        imageUrl: data.imageUrl ? String(data.imageUrl) : void 0,
-        bgColor: String(data.bgColor || "#0f172a"),
-        textColor: String(data.textColor || "#ffffff"),
-        position: data.position || "center_modal",
-        size: data.size || "medium",
-        borderRadius: data.borderRadius || "rounded-2xl",
-        startDateTime: data.startDateTime ? String(data.startDateTime) : void 0,
-        expiryDateTime: data.expiryDateTime ? String(data.expiryDateTime) : void 0,
-        displayDuration: typeof data.displayDuration === "number" ? data.displayDuration : 0,
-        frequency: data.frequency || "once_per_session",
-        enabled: typeof data.enabled === "boolean" ? data.enabled : true,
-        showCancelButton: typeof data.showCancelButton === "boolean" ? data.showCancelButton : true,
-        cancelButtonText: data.cancelButtonText || "Close",
-        buttons: [],
-        targetRoutes: sanitizedRoutes && sanitizedRoutes.length > 0 ? sanitizedRoutes : void 0,
-        excludeHome: typeof data.excludeHome === "boolean" ? data.excludeHome : Boolean(sanitizedRoutes && sanitizedRoutes.length > 0),
-        fieldCategory: data.fieldCategory ? String(data.fieldCategory) : void 0,
-        deadlineDate: data.deadlineDate ? String(data.deadlineDate) : void 0,
-        createdAt: nowIso,
-        updatedAt: nowIso
-      };
-      store.popups.unshift(popup);
-      changes.push({
-        action: "add",
-        target: "popup",
-        status: "applied",
-        itemId: popup.id,
-        itemTitle: popup.title,
-        message: `Added website popup "${popup.title}" (enabled: ${popup.enabled})`
-      });
-      return;
-    }
-    const matches = op.filterCondition === "all" ? [...store.popups] : store.popups.filter(
-      (p) => op.id && p.id === op.id || op.matchQuery && p.title.toLowerCase().includes(op.matchQuery.toLowerCase())
-    );
-    if (matches.length === 0) {
-      changes.push({
-        action: op.action,
-        target: "popup",
-        status: "skipped",
-        message: `No matching popup found for ${op.id || op.matchQuery || "query"}.`
-      });
-      return;
-    }
-    if (op.action === "delete") {
-      const ids = new Set(matches.map((m) => m.id));
-      store.dismissedDeadlinePopupKeys = store.dismissedDeadlinePopupKeys || [];
-      for (const m of matches) {
-        if (m.isAiDeadlineAlert && m.sourceEntityKey && m.deadlineDate) {
-          const key = `${m.sourceEntityKey}::${m.deadlineDate}`;
-          if (!store.dismissedDeadlinePopupKeys.includes(key)) {
-            store.dismissedDeadlinePopupKeys.push(key);
-          }
-        }
-      }
-      store.popups = store.popups.filter((p) => !ids.has(p.id));
-      for (const m of matches) {
-        changes.push({
-          action: "delete",
-          target: "popup",
-          status: "applied",
-          itemId: m.id,
-          itemTitle: m.title,
-          message: `Deleted popup "${m.title}"`
-        });
-      }
-      return;
-    }
-    if (op.action === "update") {
-      for (const m of matches) {
-        Object.assign(m, data);
-        m.updatedAt = nowIso;
-        changes.push({
-          action: "update",
-          target: "popup",
-          status: "applied",
-          itemId: m.id,
-          itemTitle: m.title,
-          message: `Updated popup "${m.title}"`
-        });
-      }
-    }
-  }
-  applySeoBannerOp(op, store, changes) {
-    const data = op.data || {};
-    if (op.action === "delete") {
-      store.seoSettings.announcementBanner.enabled = false;
-      changes.push({
-        action: "delete",
-        target: "seo_banner",
-        status: "applied",
-        itemTitle: "Announcement Banner",
-        message: "Disabled announcement banner"
-      });
-      return;
-    }
-    if (typeof data.enabled === "boolean") store.seoSettings.announcementBanner.enabled = data.enabled;
-    if (typeof data.text === "string") store.seoSettings.announcementBanner.text = data.text;
-    if (typeof data.linkUrl === "string") store.seoSettings.announcementBanner.linkUrl = data.linkUrl;
-    if (typeof data.websiteTitle === "string") store.seoSettings.websiteTitle = data.websiteTitle;
-    if (typeof data.metaDescription === "string") store.seoSettings.metaDescription = data.metaDescription;
-    if (typeof data.ogTitle === "string") store.seoSettings.ogTitle = data.ogTitle;
-    if (typeof data.ogDescription === "string") store.seoSettings.ogDescription = data.ogDescription;
-    if (typeof data.footerNotice === "string") store.seoSettings.footerNotice = data.footerNotice;
-    changes.push({
-      action: op.action,
-      target: "seo_banner",
-      status: "applied",
-      itemTitle: "Website Banner / SEO",
-      message: "Updated website banner / SEO settings"
-    });
-  }
-};
-var aiCommandEngine = new AiCommandEngine();
-
-// server/aiRoutes.ts
-var aiRouter = express2.Router();
-aiRouter.use(requireAdminAuth);
-aiRouter.get("/status", async (req, res) => {
-  const store = db.getData();
-  const cfg = store.aiConfig;
-  const schedulerStatus = schedulerEngine.getStatus();
-  const totalResearched = store.aiResearchQueue.length;
-  const pendingReview = store.aiResearchQueue.filter((r) => !r.isPublishedToLive && r.verificationStatus !== "Expired").length;
-  const verifiedCount = store.aiResearchQueue.filter((r) => r.verificationStatus === "Verified Official").length;
-  const pendingExamProposals = store.aiExamProposals.filter((p) => p.status === "pending_review").length;
-  res.json({
-    config: cfg,
-    scheduler: schedulerStatus,
-    metrics: {
-      totalResearched,
-      pendingReview,
-      verifiedCount,
-      pendingExamProposals,
-      monthlyUsageRequests: cfg.monthlyUsageRequests,
-      monthlyBudgetINR: 0,
-      zeroCostPolicyActive: true
-    },
-    activeProvider: cfg.activeProvider,
-    operatingMode: cfg.operatingMode
-  });
-});
-aiRouter.post("/health-check", requireRoles(["superadmin", "editor"]), async (req, res) => {
-  try {
-    const report = await aiEngine.getHealthReport();
-    res.json({
-      success: true,
-      report,
-      testedAt: (/* @__PURE__ */ new Date()).toISOString()
-    });
-  } catch (err) {
-    res.status(500).json({ error: err.message || "Failed to ping AI providers" });
-  }
-});
-aiRouter.post("/config", requireRoles(["superadmin"]), (req, res) => {
-  const { operatingMode, providerPriorities, providerSettings, autoScheduleEnabled, ollamaBaseUrl } = req.body || {};
-  const store = db.getData();
-  const validProviders = /* @__PURE__ */ new Set(["gemini", "groq", "openrouter", "ollama_gemma", "ollama_qwen"]);
-  if (operatingMode && ["research_only", "review_mode", "controlled_autonomous"].includes(operatingMode)) {
-    store.aiConfig.operatingMode = operatingMode;
-  }
-  if (Array.isArray(providerPriorities)) {
-    const filteredPriorities = providerPriorities.filter(
-      (p) => typeof p === "string" && validProviders.has(p)
-    );
-    if (filteredPriorities.length > 0) {
-      store.aiConfig.providerPriorities = Array.from(new Set(filteredPriorities));
-    }
-  }
-  if (providerSettings && typeof providerSettings === "object" && !Array.isArray(providerSettings)) {
-    for (const [key, val] of Object.entries(providerSettings)) {
-      if (validProviders.has(key) && store.aiConfig.providerSettings[key] && val && typeof val === "object") {
-        const cleanSetting = pickAllowedFields(val, ["enabled", "model", "priority"]);
-        store.aiConfig.providerSettings[key] = {
-          ...store.aiConfig.providerSettings[key],
-          ...cleanSetting
-        };
-      }
-    }
-  }
-  if (typeof autoScheduleEnabled === "boolean") {
-    store.aiConfig.autoScheduleEnabled = autoScheduleEnabled;
-  }
-  if (ollamaBaseUrl && typeof ollamaBaseUrl === "string") {
-    const safeUrl = sanitizeSafeHttpUrl(ollamaBaseUrl);
-    if (!safeUrl) {
-      return res.status(400).json({ error: "Ollama base URL must be a valid HTTP or HTTPS URL." });
-    }
-    store.aiConfig.ollamaBaseUrl = safeUrl.replace(/\/$/, "");
-  }
-  db.addAuditLog(
-    req.adminUser?.email || "admin",
-    req.adminUser?.role || "superadmin",
-    "AI_CONFIG_UPDATED",
-    "AI_ENGINE",
-    { operatingMode: store.aiConfig.operatingMode, autoScheduleEnabled }
-  );
-  db.save();
-  res.json({ success: true, config: store.aiConfig });
-});
-aiRouter.post("/research/run", requireRoles(["superadmin", "editor"]), async (req, res) => {
-  const { category, targetInstitution, targetExam, customQuery, maxResults } = req.body || {};
-  try {
-    const records = await webResearchEngine.conductResearchCycle({
-      category,
-      targetInstitution,
-      targetExam,
-      customQuery,
-      maxResults: maxResults ? parseInt(maxResults, 10) : 6
-    });
-    res.json({
-      success: true,
-      recordsFound: records.length,
-      records
-    });
-  } catch (err) {
-    res.status(500).json({ error: err.message || "Research cycle execution failed" });
-  }
-});
-aiRouter.get("/research/queue", (req, res) => {
-  const { status, category, search } = req.query;
-  const store = db.getData();
-  let items = [...store.aiResearchQueue];
-  if (status && typeof status === "string" && status !== "all") {
-    items = items.filter((i) => i.verificationStatus === status);
-  }
-  if (category && typeof category === "string" && category !== "all") {
-    items = items.filter((i) => i.category === category);
-  }
-  if (search && typeof search === "string") {
-    const s = search.toLowerCase();
-    items = items.filter(
-      (i) => i.title.toLowerCase().includes(s) || i.institution.toLowerCase().includes(s)
-    );
-  }
-  res.json({
-    total: items.length,
-    items
-  });
-});
-aiRouter.post("/research/verify/:id", requireRoles(["superadmin", "editor", "reviewer"]), async (req, res) => {
-  try {
-    const record = await verificationEngine.verifyRecord(req.params.id);
-    res.json({ success: true, record });
-  } catch (err) {
-    res.status(404).json({ error: err.message });
-  }
-});
-aiRouter.post("/research/publish/:id", requireRoles(["superadmin", "editor"]), async (req, res) => {
-  try {
-    const published = await verificationEngine.publishToLive(
-      req.params.id,
-      req.adminUser?.email || "admin"
-    );
-    res.json({ success: true, opportunity: published });
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-aiRouter.post("/research/publish-all-verified", requireRoles(["superadmin", "editor"]), async (req, res) => {
-  const store = db.getData();
-  const eligible = store.aiResearchQueue.filter(
-    (r) => r.verificationStatus === "Verified Official" && !r.isPublishedToLive
-  );
-  const publishedItems = [];
-  for (const item of eligible) {
-    try {
-      const pub = await verificationEngine.publishToLive(item.id, req.adminUser?.email || "admin");
-      publishedItems.push(pub);
-    } catch (e) {
-      console.warn(`Failed to auto-publish ${item.id}:`, e.message);
-    }
-  }
-  res.json({
-    success: true,
-    publishedCount: publishedItems.length,
-    opportunities: publishedItems
-  });
-});
-aiRouter.delete("/research/:id", requireRoles(["superadmin", "editor"]), (req, res) => {
-  const store = db.getData();
-  const index = store.aiResearchQueue.findIndex((r) => r.id === req.params.id);
-  if (index === -1) {
-    return res.status(404).json({ error: "Record not found" });
-  }
-  const removed = store.aiResearchQueue.splice(index, 1)[0];
-  db.addAiActivityLog(
-    req.adminUser?.email || "admin",
-    "RESEARCH_RECORD_REJECTED",
-    "RESEARCH_QUEUE",
-    [removed.originalSourceUrl],
-    0,
-    "warning",
-    { id: removed.id, title: removed.title }
-  );
-  db.save();
-  res.json({ success: true, message: "Record rejected and removed from queue." });
-});
-aiRouter.get("/exams/proposals", (req, res) => {
-  const store = db.getData();
-  res.json(store.aiExamProposals || []);
-});
-aiRouter.post("/exams/monitor/:code", requireRoles(["superadmin", "editor"]), async (req, res) => {
-  const code = req.params.code;
-  if (!["GAT-B", "DBT-JRF", "GATE-BT", "IIT-JAM", "CUET-PG", "CSIR-NET"].includes(code)) {
-    return res.status(400).json({ error: "Invalid exam code. Must be one of the 6 supported examinations." });
-  }
-  try {
-    const proposals = await examinationMonitorEngine.monitorExam(code);
-    res.json({
-      success: true,
-      examCode: code,
-      proposalsGenerated: proposals.length,
-      proposals
-    });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-aiRouter.post("/exams/proposals/:id/approve", requireRoles(["superadmin", "editor"]), async (req, res) => {
-  try {
-    const updatedExam = await examinationMonitorEngine.applyProposal(
-      req.params.id,
-      req.adminUser?.email || "admin"
-    );
-    res.json({ success: true, exam: updatedExam });
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-aiRouter.post("/exams/proposals/:id/reject", requireRoles(["superadmin", "editor", "reviewer"]), (req, res) => {
-  const store = db.getData();
-  const proposal = store.aiExamProposals.find((p) => p.id === req.params.id);
-  if (!proposal) {
-    return res.status(404).json({ error: "Proposal not found" });
-  }
-  proposal.status = "rejected";
-  proposal.reviewedBy = req.adminUser?.email || "admin";
-  proposal.reviewedAt = (/* @__PURE__ */ new Date()).toISOString();
-  db.save();
-  res.json({ success: true, message: "Proposal rejected." });
-});
-aiRouter.get("/dispatches", (req, res) => {
-  const store = db.getData();
-  res.json(store.aiWeeklyDispatches || []);
-});
-aiRouter.post("/dispatches/generate", requireRoles(["superadmin", "editor"]), async (req, res) => {
-  try {
-    const draft = await weeklyDispatchEngine.generateWeeklyDispatchDraft();
-    res.json({ success: true, draft });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-aiRouter.post("/dispatches/:id/publish", requireRoles(["superadmin", "editor"]), (req, res) => {
-  const store = db.getData();
-  const draft = store.aiWeeklyDispatches.find((d) => d.id === req.params.id);
-  if (!draft) {
-    return res.status(404).json({ error: "Dispatch draft not found" });
-  }
-  draft.status = "published";
-  draft.publishedAt = (/* @__PURE__ */ new Date()).toISOString();
-  draft.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-  db.addAuditLog(
-    req.adminUser?.email || "admin",
-    req.adminUser?.role || "editor",
-    "WEEKLY_DISPATCH_PUBLISHED",
-    "NEWSLETTER",
-    { id: draft.id, weekNumber: draft.weekNumber, year: draft.year }
-  );
-  db.save();
-  res.json({ success: true, draft });
-});
-aiRouter.get("/logs", (req, res) => {
-  const store = db.getData();
-  const { provider, status, search, limit } = req.query;
-  let logs = [...store.aiActivityLogs];
-  if (provider && typeof provider === "string" && provider !== "all") {
-    logs = logs.filter((l) => l.providerUsed === provider);
-  }
-  if (status && typeof status === "string" && status !== "all") {
-    logs = logs.filter((l) => l.status === status);
-  }
-  if (search && typeof search === "string") {
-    const s = search.toLowerCase();
-    logs = logs.filter((l) => l.action.toLowerCase().includes(s) || l.taskType.toLowerCase().includes(s));
-  }
-  const max = limit ? Math.min(500, Math.max(1, parseInt(limit, 10) || 100)) : 100;
-  res.json({
-    total: logs.length,
-    logs: logs.slice(0, max)
-  });
-});
-aiRouter.post("/tasks/run-daily", requireRoles(["superadmin", "editor"]), async (req, res) => {
-  try {
-    const result = await schedulerEngine.runDailyCycle();
-    res.json({ success: true, result });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-aiRouter.post("/tasks/audit-expired", requireRoles(["superadmin", "editor"]), async (req, res) => {
-  try {
-    const result = await verificationEngine.auditExpiredOpportunities();
-    res.json({ success: true, result });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-aiRouter.get("/command/history", (req, res) => {
-  res.json({ history: aiCommandEngine.getUndoHistory() });
-});
-aiRouter.post(
-  "/command",
-  requireRoles(["superadmin", "editor"]),
-  async (req, res) => {
-    const { prompt, dryRun, operations, summary } = req.body || {};
-    try {
-      const actorEmail = req.adminUser?.email || "admin";
-      if (Array.isArray(operations) && operations.length > 0) {
-        const promptLabel = typeof prompt === "string" && prompt.trim() ? prompt.trim() : "Confirmed AI plan";
-        const summaryLabel = typeof summary === "string" && summary.trim() ? summary.trim() : "Applied confirmed operations";
-        const execution2 = await aiCommandEngine.executeOperations(
-          operations,
-          actorEmail,
-          promptLabel,
-          summaryLabel
-        );
-        return res.json({
-          success: true,
-          dryRun: false,
-          plan: {
-            summary: summaryLabel,
-            operations,
-            provider: "confirmed_plan",
-            model: "admin_confirmed"
-          },
-          execution: execution2,
-          undoHistory: aiCommandEngine.getUndoHistory()
-        });
-      }
-      if (!prompt || typeof prompt !== "string" || prompt.trim().length < 3) {
-        return res.status(400).json({ error: "Please write a clear prompt describing what data to add, change, remove, or re-verify." });
-      }
-      const cleanPrompt = prompt.trim().slice(0, 2e3);
-      const plan = await aiCommandEngine.parsePrompt(cleanPrompt);
-      if (dryRun === true) {
-        return res.json({
-          success: true,
-          dryRun: true,
-          plan,
-          undoHistory: aiCommandEngine.getUndoHistory()
-        });
-      }
-      const execution = await aiCommandEngine.executeOperations(
-        plan.operations,
-        actorEmail,
-        cleanPrompt,
-        plan.summary
-      );
-      res.json({
-        success: true,
-        dryRun: false,
-        plan,
-        execution,
-        undoHistory: aiCommandEngine.getUndoHistory()
-      });
-    } catch (err) {
-      res.status(500).json({ error: err.message || "AI Command execution failed." });
-    }
-  }
-);
-aiRouter.post(
-  "/command/undo",
-  requireRoles(["superadmin", "editor"]),
-  (req, res) => {
-    const result = aiCommandEngine.undoLastCommand(req.adminUser?.email || "admin");
-    if (!result.restored) {
-      return res.status(400).json({ error: "No recent AI command snapshot available to undo." });
-    }
-    res.json({
-      success: true,
-      ...result,
-      undoHistory: aiCommandEngine.getUndoHistory()
-    });
-  }
-);
-aiRouter.get("/deadlines/preview", (req, res) => {
-  const windowDaysRaw = Number(req.query.windowDays);
-  const windowDays = Number.isFinite(windowDaysRaw) && windowDaysRaw > 0 && windowDaysRaw <= 180 ? windowDaysRaw : 45;
-  const scan = deadlineMonitorEngine.scanAllDeadlines(windowDays);
-  const store = db.getData();
-  const activeAlertPopups = (store.popups || []).filter((p) => p.isAiDeadlineAlert);
-  res.json({
-    todayIST: scan.todayIST,
-    tomorrowIST: scan.tomorrowIST,
-    scannedCount: scan.allUpcoming.length,
-    withinWindow: scan.withinWindow,
-    liveToday: scan.liveToday,
-    allUpcoming: scan.allUpcoming,
-    scheduledPopups: activeAlertPopups.map((p) => ({
-      id: p.id,
-      title: p.title,
-      fieldCategory: p.fieldCategory,
-      targetRoutes: p.targetRoutes,
-      excludeHome: p.excludeHome,
-      deadlineDate: p.deadlineDate,
-      startDateTime: p.startDateTime,
-      expiryDateTime: p.expiryDateTime,
-      enabled: p.enabled
-    }))
-  });
-});
-aiRouter.post(
-  "/deadlines/scan",
-  requireRoles(["superadmin", "editor"]),
-  async (req, res) => {
-    try {
-      const { windowDays, useAiCopy } = req.body || {};
-      const parsedDays = typeof windowDays === "number" && windowDays > 0 && windowDays <= 180 ? windowDays : 45;
-      const result = await deadlineMonitorEngine.syncDeadlinePopups({
-        windowDays: parsedDays,
-        useAiCopy: useAiCopy !== false,
-        actorEmail: req.adminUser?.email || "admin"
-      });
-      res.json({ success: true, ...result });
-    } catch (err) {
-      res.status(500).json({ error: err?.message || "Deadline scan failed." });
-    }
-  }
-);
-aiRouter.post(
-  "/deadlines/reset-dismissed",
-  requireRoles(["superadmin", "editor"]),
-  (req, res) => {
-    const store = db.getData();
-    store.dismissedDeadlinePopupKeys = [];
-    db.save();
-    res.json({ success: true });
-  }
-);
-
-// server/publicRoutes.ts
-import express3 from "express";
-var publicRouter = express3.Router();
-var newsletterLimiter = new BoundedSlidingWindowLimiter(8, 10 * 60 * 1e3);
-var contactLimiter = new BoundedSlidingWindowLimiter(6, 15 * 60 * 1e3);
-var EMAIL_REGEX2 = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-function isServerDeadlinePast(deadline, now) {
-  if (!deadline) return false;
-  const trimmed = deadline.trim();
-  if (!trimmed) return false;
-  const lower = trimmed.toLowerCase();
-  if (lower.includes("rolling") || lower.includes("not notified") || lower.includes("tentative") || lower.includes("awaited") || lower.includes("unverified")) {
-    return false;
-  }
-  const iso = /^(\d{4}-\d{2}-\d{2})/.exec(trimmed);
-  if (iso) {
-    const endOfDay2 = /* @__PURE__ */ new Date(`${iso[1]}T23:59:59.999Z`);
-    return !Number.isNaN(endOfDay2.getTime()) && endOfDay2.getTime() < now.getTime();
-  }
-  const parsed = Date.parse(trimmed);
-  if (Number.isNaN(parsed)) return false;
-  const endOfDay = new Date(parsed);
-  endOfDay.setUTCHours(23, 59, 59, 999);
-  return endOfDay.getTime() < now.getTime();
-}
-function normalizePublicSubject(sub) {
-  const filteredUnits = (sub.units || []).map((unit) => ({
-    ...unit,
-    chapters: (unit.chapters || []).map((ch) => ({
-      ...ch,
-      topics: (ch.topics || []).filter((t) => t.isPublished !== false)
-    }))
-  }));
-  const hasCmsUnits = filteredUnits.length > 0;
-  const actualTopicsCount = hasCmsUnits ? filteredUnits.reduce(
-    (uAcc, unit) => uAcc + (unit.chapters || []).reduce(
-      (cAcc, ch) => cAcc + (Array.isArray(ch.topics) ? ch.topics.length : 0),
-      0
-    ),
-    0
-  ) : 12;
-  return {
-    ...sub,
-    units: filteredUnits,
-    unitsCount: hasCmsUnits ? filteredUnits.length : 4,
-    topicsCount: actualTopicsCount
-  };
-}
-publicRouter.get("/opportunities", (req, res) => {
-  const { type } = req.query;
-  const store = db.getData();
-  const now = /* @__PURE__ */ new Date();
-  let list = (store.opportunities || []).filter((o) => o.publicationStatus === "published");
-  if (type && typeof type === "string" && type !== "all") {
-    list = list.filter((o) => o.type === type);
-  }
-  const mapped = list.map((opp) => {
-    const isPast = isServerDeadlinePast(opp.deadline, now);
-    const isAiCurated = opp.id.startsWith("opp-ai-");
-    const verificationStatusStr = String(opp.verificationStatus || "").trim().toUpperCase();
-    const isOfficiallyVerified = verificationStatusStr === "VERIFIED" || verificationStatusStr === "VERIFIED_OFFICIAL";
-    return {
-      id: opp.id,
-      title: opp.title,
-      slug: opp.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
-      organization: opp.organization,
-      type: opp.type,
-      category: opp.type === "job" ? "Government" : opp.type,
-      qualification: opp.qualification || opp.eligibility,
-      experienceLevel: "Entry Level / Freshers",
-      location: opp.location || "India",
-      eligibility: opp.eligibility,
-      salaryOrStipend: opp.stipendOrSalary || "As per official norms",
-      applicationOpeningDate: opp.openingDate,
-      applicationDeadline: opp.deadline,
-      officialNotificationUrl: opp.officialNotificationUrl,
-      officialApplicationUrl: opp.applicationUrl || opp.officialNotificationUrl,
-      sourceUrl: opp.sourceUrl || opp.officialNotificationUrl,
-      sourceCitation: `${opp.organization} Official Notification Portal`,
-      sourcePublicationDate: opp.openingDate,
-      lastVerifiedDate: opp.lastVerifiedDate || opp.updatedAt?.substring(0, 10),
-      applicationStatus: isPast ? "EXPIRED" : "OPEN",
-      verificationStatus: isOfficiallyVerified ? "VERIFIED_OFFICIAL" : "UNVERIFIED",
-      isVerified: isOfficiallyVerified,
-      archivedStatus: isPast,
-      jobDescription: opp.description,
-      isAiResearched: isAiCurated,
-      verifiedBy: opp.verifiedBy || "BioScience Hub Verification Engine"
-    };
-  });
-  res.json({
-    total: mapped.length,
-    opportunities: mapped
-  });
-});
-publicRouter.get("/exams", (req, res) => {
-  const store = db.getData();
-  res.json({
-    total: store.examinations.length,
-    examinations: store.examinations || []
-  });
-});
-publicRouter.get("/dispatches", (req, res) => {
-  const store = db.getData();
-  const published = (store.aiWeeklyDispatches || []).filter((d) => d.status === "published");
-  res.json({
-    total: published.length,
-    dispatches: published
-  });
-});
-publicRouter.post("/newsletter/subscribe", (req, res) => {
-  const ip = req.ip || req.socket.remoteAddress || "unknown";
-  const rate = newsletterLimiter.check(`newsletter:${ip}`);
-  if (!rate.allowed) {
-    return res.status(429).json({
-      error: `Too many subscription requests. Please try again in ${rate.retryAfterSec}s.`
-    });
-  }
-  const { email, preferredCategories } = req.body || {};
-  if (!email || typeof email !== "string") {
-    return res.status(400).json({ error: "Valid email address is required." });
-  }
-  const cleanEmail = email.toLowerCase().trim();
-  if (cleanEmail.length > 180 || !EMAIL_REGEX2.test(cleanEmail)) {
-    return res.status(400).json({ error: "Valid email address is required." });
-  }
-  const safeCategories = Array.isArray(preferredCategories) ? preferredCategories.filter((c) => typeof c === "string").map((c) => c.trim().slice(0, 50)).filter(Boolean).slice(0, 10) : void 0;
-  const store = db.getData();
-  const existing = store.newsletterSubscribers.find((s) => s.email === cleanEmail);
-  if (existing) {
-    if (existing.status === "unsubscribed") {
-      existing.status = "active";
-      existing.preferredCategories = safeCategories || existing.preferredCategories;
-      db.save();
-    }
-    return res.json({ success: true, message: "Subscription preferences updated successfully." });
-  }
-  const newSub = {
-    id: "sub-" + Date.now(),
-    email: cleanEmail,
-    subscribedAt: (/* @__PURE__ */ new Date()).toISOString(),
-    status: "active",
-    preferredCategories: safeCategories && safeCategories.length > 0 ? safeCategories : ["Jobs", "Exams", "Internships"]
-  };
-  store.newsletterSubscribers.push(newSub);
-  db.save();
-  res.json({
-    success: true,
-    message: "Successfully subscribed to BioScience Hub Weekly Dispatch!"
-  });
-});
-publicRouter.get("/subjects", (req, res) => {
-  const store = db.getData();
-  const active = (store.subjects || []).filter((s) => s.isPublished !== false).map(normalizePublicSubject);
-  res.json({
-    total: active.length,
-    subjects: active
-  });
-});
-publicRouter.get("/subjects/:slug", (req, res) => {
-  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-  const store = db.getData();
-  const sub = (store.subjects || []).find(
-    (s) => s.isPublished !== false && (s.slug === req.params.slug || s.id === req.params.slug)
-  );
-  if (!sub) {
-    return res.status(404).json({ error: "Subject not found" });
-  }
-  res.json(normalizePublicSubject(sub));
-});
-publicRouter.get("/seo", (_req, res) => {
-  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-  const seo = db.getData().seoSettings;
-  const social = seo.socialLinks || {};
-  res.json({
-    websiteTitle: seo.websiteTitle,
-    metaDescription: seo.metaDescription,
-    ogTitle: seo.ogTitle,
-    ogDescription: seo.ogDescription,
-    siteName: seo.siteName || "BioScience Hub",
-    tagline: seo.tagline || "Indian Biotechnology Knowledge Ecosystem",
-    officialEmail: seo.officialEmail || "",
-    footerNotice: seo.footerNotice,
-    socialLinks: {
-      ...social,
-      whatsappChannel: social.whatsappChannel || "",
-      linkedinPage: social.linkedinPage || social.linkedin || ""
-    },
-    announcementBanner: seo.announcementBanner || { enabled: false, text: "", linkUrl: "" }
-  });
-});
-publicRouter.get("/ecosystem", (_req, res) => {
-  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-  const eco = db.getData().ecosystemSettings;
-  const flags = eco.activeFlags || {};
-  res.json({
-    home: eco.home || "https://biosciencemastery.vercel.app/",
-    examsPortal: eco.examsPortal || "https://biosciencemastery.vercel.app/",
-    gatB: eco.gatB || eco.gatBCourse || "https://biosciencemastery.vercel.app/",
-    dbtJrf: eco.dbtJrf || eco.dbtJrfDestination || eco.examsPortal || "https://biosciencemastery.vercel.app/",
-    gateBt: eco.gateBt || eco.gateBtDestination || eco.examsPortal || "https://biosciencemastery.vercel.app/",
-    iitJam: eco.iitJam || eco.jamDestination || eco.examsPortal || "https://biosciencemastery.vercel.app/",
-    cuetPg: eco.cuetPg || eco.cuetDestination || eco.examsPortal || "https://biosciencemastery.vercel.app/",
-    csirNet: eco.csirNet || eco.netDestination || eco.examsPortal || "https://biosciencemastery.vercel.app/",
-    activeFlags: {
-      home: flags.home ?? flags.homepageBanner ?? true,
-      examsPortal: flags.examsPortal ?? flags.navbarLink ?? true,
-      gatB: flags.gatB ?? flags.examButtons ?? true,
-      dbtJrf: flags.dbtJrf ?? flags.examButtons ?? true,
-      gateBt: flags.gateBt ?? flags.examButtons ?? true,
-      iitJam: flags.iitJam ?? flags.examButtons ?? true,
-      cuetPg: flags.cuetPg ?? flags.examButtons ?? true,
-      csirNet: flags.csirNet ?? flags.examButtons ?? true
-    }
-  });
-});
-publicRouter.get("/articles", (req, res) => {
-  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-  const { subjectSlug, topicSlug } = req.query;
-  const store = db.getData();
-  let list = (store.articles || []).filter((a) => a.status === "published" || a.status === "approved");
-  if (typeof subjectSlug === "string" && subjectSlug.trim()) {
-    const cleanSub = subjectSlug.trim().toLowerCase();
-    list = list.filter((a) => String(a.subjectSlug || "").toLowerCase() === cleanSub);
-  }
-  if (typeof topicSlug === "string" && topicSlug.trim()) {
-    const cleanTopic = topicSlug.trim().toLowerCase();
-    list = list.filter((a) => String(a.topicSlug || "").toLowerCase() === cleanTopic);
-  }
-  const mapped = list.map((a) => ({
-    id: a.id,
-    slug: a.slug,
-    title: a.title,
-    subjectSlug: a.subjectSlug,
-    topicSlug: a.topicSlug,
-    summary: a.summary,
-    content: a.content,
-    sourceUrl: a.sourceUrl,
-    lastVerifiedDate: a.lastVerifiedDate,
-    author: a.author,
-    updatedAt: a.updatedAt
-  }));
-  res.json({
-    total: mapped.length,
-    articles: mapped
-  });
-});
-publicRouter.get("/news", (_req, res) => {
-  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-  const store = db.getData();
-  const list = (store.newsItems || []).filter((n) => n.status ? n.status === "published" : n.isPublished !== false).map((n) => ({
-    ...n,
-    sourceName: n.sourceName || n.sourceOutlet || "BioScience Hub Editorial",
-    content: Array.isArray(n.content) ? n.content.join("\n\n") : String(n.content || n.summary || ""),
-    status: n.status || "published"
-  })).sort((a, b) => new Date(b.publishedDate || b.updatedAt || 0).getTime() - new Date(a.publishedDate || a.updatedAt || 0).getTime());
-  res.json({
-    total: list.length,
-    news: list
-  });
-});
-publicRouter.get("/banners/active", (req, res) => {
-  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-  const store = db.getData();
-  const banners = store.banners || [];
-  const pickActive = (placement) => {
-    const match = banners.find((b) => b.placement === placement && b.enabled && b.isPrimary) || banners.find((b) => b.placement === placement && b.enabled) || null;
-    if (!match) return null;
-    return {
-      id: match.id,
-      placement: match.placement,
-      sizePreset: match.sizePreset,
-      customDimensions: match.customDimensions,
-      sponsoredLabel: match.sponsoredLabel || "Sponsored",
-      bannerText: match.bannerText || "",
-      buttonText: match.buttonText || "Explore",
-      destinationUrl: match.destinationUrl,
-      bgColor: match.bgColor || "",
-      textColor: match.textColor || "",
-      imageUrl: match.imageUrl || ""
-    };
-  };
-  res.json({
-    aboveFooter: pickActive("above_footer"),
-    dashboardTop: pickActive("dashboard_top")
-  });
-});
-publicRouter.post("/contact", (req, res) => {
-  const ip = req.ip || req.socket.remoteAddress || "unknown";
-  const rate = contactLimiter.check(`contact:${ip}`);
-  if (!rate.allowed) {
-    return res.status(429).json({
-      error: `Too many contact submissions. Please wait ${rate.retryAfterSec}s before trying again.`
-    });
-  }
-  const clean = stripDangerousKeys(req.body || {});
-  const name = typeof clean.name === "string" ? clean.name.trim() : "";
-  const email = typeof clean.email === "string" ? clean.email.trim().toLowerCase() : "";
-  const subject = typeof clean.subject === "string" ? clean.subject.trim() : "";
-  const message = typeof clean.message === "string" ? clean.message.trim() : "";
-  if (name.length < 2 || name.length > 120) {
-    return res.status(400).json({ error: "Please provide your full name (2-120 characters)." });
-  }
-  if (!email || email.length > 180 || !EMAIL_REGEX2.test(email)) {
-    return res.status(400).json({ error: "Please provide a valid email address." });
-  }
-  if (subject.length < 3 || subject.length > 180) {
-    return res.status(400).json({ error: "Please provide an inquiry subject (3-180 characters)." });
-  }
-  if (message.length < 10 || message.length > 4e3) {
-    return res.status(400).json({ error: "Please enter a descriptive message (10-4000 characters)." });
-  }
-  const store = db.getData();
-  const entry = {
-    id: `cnt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    name,
-    email,
-    subject,
-    message,
-    submittedAt: (/* @__PURE__ */ new Date()).toISOString(),
-    status: "unread"
-  };
-  store.contactSubmissions.unshift(entry);
-  db.save();
-  res.json({
-    success: true,
-    id: entry.id,
-    message: "Your inquiry has been submitted to the BioScience Hub editorial desk."
-  });
-});
-
-// server/assistantRoutes.ts
-import express4 from "express";
-import crypto6 from "crypto";
-var assistantRouter = express4.Router();
-assistantRouter.use(express4.json({ limit: "5mb" }));
-var SERVER_EPHEMERAL_SECRET = crypto6.randomBytes(32).toString("hex");
-function getHmacSecret() {
-  return process.env.ASSISTANT_TOKEN_SECRET || process.env.ADMIN_SESSION_SECRET || SERVER_EPHEMERAL_SECRET;
-}
-function signOwnerToken(claims) {
-  const payload = Buffer.from(JSON.stringify(claims), "utf8").toString("base64url");
-  const sig = crypto6.createHmac("sha256", getHmacSecret()).update(payload).digest("hex");
-  return `${payload}.${sig}`;
-}
-function verifyOwnerToken(token) {
-  if (!token || typeof token !== "string") return null;
-  const parts = token.split(".");
-  if (parts.length !== 2) return null;
-  const [payload, sig] = parts;
-  if (!payload || !sig) return null;
-  const expectedSig = crypto6.createHmac("sha256", getHmacSecret()).update(payload).digest("hex");
-  const sigBuf = Buffer.from(sig, "utf8");
-  const expectedBuf = Buffer.from(expectedSig, "utf8");
-  if (sigBuf.length !== expectedBuf.length || !crypto6.timingSafeEqual(sigBuf, expectedBuf)) {
-    return null;
-  }
-  try {
-    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    if (!parsed || !parsed.ownerHash || !parsed.ownerType || typeof parsed.exp !== "number") {
-      return null;
-    }
-    if (Date.now() > parsed.exp) {
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-var verifiedSupabaseCache = /* @__PURE__ */ new Map();
-async function verifySupabaseBearer(accessToken) {
-  const cached = verifiedSupabaseCache.get(accessToken);
-  if (cached && cached.expiresAt > Date.now()) {
-    return cached.userId;
-  }
-  const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-  const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseKey) return null;
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5e3);
-    const res = await fetch(`${supabaseUrl.replace(/\/$/, "")}/auth/v1/user`, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        apikey: supabaseKey
-      },
-      signal: controller.signal
-    });
-    clearTimeout(timer);
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (data && typeof data.id === "string" && data.id.length > 0) {
-      if (verifiedSupabaseCache.size >= 2e3) {
-        const firstKey = verifiedSupabaseCache.keys().next().value;
-        if (firstKey !== void 0) verifiedSupabaseCache.delete(firstKey);
-      }
-      verifiedSupabaseCache.set(accessToken, {
-        userId: data.id,
-        expiresAt: Date.now() + 5 * 60 * 1e3
-      });
-      return data.id;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-function hashOwnerKey(rawKey) {
-  return crypto6.createHash("sha256").update(rawKey).digest("hex");
-}
-function getClientIp2(req) {
-  return req.ip || req.socket.remoteAddress || "unknown";
-}
-var minuteRateMap = /* @__PURE__ */ new Map();
-var dailyUsageMap = /* @__PURE__ */ new Map();
-var activeVoiceSessions = /* @__PURE__ */ new Map();
-function cleanupExpiredVoiceSessions() {
-  const cutoff = Date.now() - 2 * 60 * 1e3;
-  for (const [id, ts] of activeVoiceSessions.entries()) {
-    if (ts < cutoff) activeVoiceSessions.delete(id);
-  }
-}
-function pruneBoundedMap(map, maxEntries) {
-  if (map.size >= maxEntries) {
-    const firstKey = map.keys().next().value;
-    if (firstKey !== void 0) map.delete(firstKey);
-  }
-}
-function checkRateLimit(rateKey) {
-  const cfg = db.getData().assistantConfig;
-  const maxPerMin = Math.max(3, cfg.rateLimitPerMinute || 18);
-  const maxDaily = Math.max(10, cfg.dailyMessageCap || 120);
-  const now = Date.now();
-  const timestamps = (minuteRateMap.get(rateKey) || []).filter((t) => now - t < 60 * 1e3);
-  if (timestamps.length >= maxPerMin) {
-    const oldest = timestamps[0];
-    const retryAfterSec = Math.max(5, Math.ceil((60 * 1e3 - (now - oldest)) / 1e3));
-    minuteRateMap.set(rateKey, timestamps);
-    return {
-      allowed: false,
-      reason: `Too many messages sent too quickly. Please wait ${retryAfterSec}s before sending another message.`,
-      retryAfterSec
-    };
-  }
-  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-  const daily = dailyUsageMap.get(rateKey);
-  if (daily && daily.day === today && daily.count >= maxDaily) {
-    return {
-      allowed: false,
-      reason: "Daily assistant message limit reached for this session. Please try again tomorrow.",
-      retryAfterSec: 3600
-    };
-  }
-  pruneBoundedMap(minuteRateMap, 5e3);
-  pruneBoundedMap(dailyUsageMap, 5e3);
-  timestamps.push(now);
-  minuteRateMap.set(rateKey, timestamps);
-  if (!daily || daily.day !== today) {
-    dailyUsageMap.set(rateKey, { day: today, count: 1 });
-  } else {
-    daily.count += 1;
-  }
-  return { allowed: true };
-}
-function extractOwner(req) {
-  const token = req.headers["x-assistant-owner-token"];
-  if (typeof token === "string") {
-    return verifyOwnerToken(token);
-  }
-  return null;
-}
-var STARTER_SUGGESTIONS = [
-  "CSIR-NET aur GATE-BT mein kya difference hai?",
-  "CRISPR-Cas9 ko simple Hinglish mein samjhao.",
-  "GAT-B exam ke liye best preparation strategy kya hai?",
-  "PCR troubleshooting steps batao.",
-  "BioScience Mastery platform kaise use karein?",
-  "Explain enzyme kinetics simply."
-];
-assistantRouter.get("/config", (_req, res) => {
-  const store = db.getData();
-  const cfg = store.assistantConfig;
-  const capabilities = assistantEngine.getCapabilities();
-  const resolvedVoiceName = assistantEngine.resolveSafeMaleVoice(cfg.voiceName);
-  const resolvedVoiceModel = assistantEngine.resolveSafeTtsModel(cfg.voiceModel);
-  res.json({
-    enabled: cfg.enabled,
-    voiceEnabled: cfg.voiceEnabled,
-    assistantName: cfg.assistantName,
-    welcomeMessageEn: cfg.welcomeMessageEn,
-    welcomeMessageHinglish: cfg.welcomeMessageHinglish,
-    voiceWelcomeHinglish: cfg.voiceWelcomeHinglish,
-    allowGuestAccess: cfg.allowGuestAccess,
-    voiceGender: "male",
-    voiceName: resolvedVoiceName,
-    voiceModel: resolvedVoiceModel,
-    speakingSpeed: typeof cfg.speakingSpeed === "number" ? cfg.speakingSpeed : 1,
-    voiceTtsMode: cfg.voiceTtsMode,
-    maxMessageLength: cfg.maxMessageLength,
-    starterSuggestions: STARTER_SUGGESTIONS,
-    status: {
-      chatAvailable: cfg.enabled && capabilities.chatAvailable,
-      voiceAvailable: cfg.enabled && cfg.voiceEnabled && capabilities.chatAvailable,
-      serverVoiceAvailable: capabilities.serverVoiceAvailable,
-      activeProvider: capabilities.activeAdminProvider
-    }
-  });
-});
-assistantRouter.post("/session-init", async (req, res) => {
-  const cfg = db.getData().assistantConfig;
-  if (!cfg.enabled) {
-    return res.status(403).json({ error: "Virtual Assistant is currently disabled by administrator." });
-  }
-  const authHeader = req.headers.authorization;
-  const bearer = authHeader?.startsWith("Bearer ") ? authHeader.substring(7).trim() : "";
-  const { userId, clientSecret, guestId } = req.body || {};
-  let ownerType = "guest";
-  let ownerKey = "";
-  if (bearer && bearer !== "undefined" && bearer !== "null") {
-    const verifiedSupabaseId = await verifySupabaseBearer(bearer);
-    if (verifiedSupabaseId) {
-      ownerType = "member";
-      ownerKey = `supabase:${verifiedSupabaseId}`;
-    }
-  }
-  if (!ownerKey && typeof userId === "string" && userId.trim().length > 0) {
-    if (typeof clientSecret !== "string" || clientSecret.trim().length < 16) {
-      return res.status(400).json({ error: "Valid client session secret is required for member history binding." });
-    }
-    ownerType = "member";
-    ownerKey = `local:${userId.trim()}:${clientSecret.trim()}`;
-  }
-  if (!ownerKey) {
-    if (!cfg.allowGuestAccess) {
-      return res.status(401).json({ error: "Please sign in to your BioScience Hub account to use the Virtual Assistant." });
-    }
-    const safeGuestId = typeof guestId === "string" && guestId.trim().length >= 8 ? guestId.trim().slice(0, 80) : crypto6.randomUUID();
-    ownerType = "guest";
-    ownerKey = `guest:${safeGuestId}`;
-  }
-  const ownerHash = hashOwnerKey(ownerKey);
-  const claims = {
-    ownerHash,
-    ownerType,
-    exp: Date.now() + 7 * 24 * 60 * 60 * 1e3
-  };
-  const ownerToken = signOwnerToken(claims);
-  res.json({
-    ownerToken,
-    ownerType
-  });
-});
-assistantRouter.get("/conversations", (req, res) => {
-  const owner = extractOwner(req);
-  if (!owner) {
-    return res.status(401).json({ error: "Missing or invalid assistant session token." });
-  }
-  if (owner.ownerType !== "member") {
-    return res.json({ conversations: [] });
-  }
-  const store = db.getData();
-  const list = (store.assistantConversations || []).filter((c) => c.ownerHash === owner.ownerHash).sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()).map((c) => ({
-    id: c.id,
-    title: c.title,
-    messageCount: c.messages.length,
-    createdAt: c.createdAt,
-    updatedAt: c.updatedAt,
-    preview: c.messages[c.messages.length - 1]?.content?.slice(0, 90) || ""
-  }));
-  res.json({ conversations: list });
-});
-assistantRouter.get("/conversations/:id", (req, res) => {
-  const owner = extractOwner(req);
-  if (!owner) {
-    return res.status(401).json({ error: "Missing or invalid assistant session token." });
-  }
-  const { id } = req.params;
-  const store = db.getData();
-  const conv = (store.assistantConversations || []).find((c) => c.id === id);
-  if (!conv) {
-    return res.status(404).json({ error: "Conversation not found." });
-  }
-  if (conv.ownerHash !== owner.ownerHash) {
-    return res.status(403).json({ error: "Forbidden: You do not have access to this conversation." });
-  }
-  res.json({ conversation: conv });
-});
-assistantRouter.delete("/conversations/:id", (req, res) => {
-  const owner = extractOwner(req);
-  if (!owner) {
-    return res.status(401).json({ error: "Missing or invalid assistant session token." });
-  }
-  const { id } = req.params;
-  const store = db.getData();
-  const idx = (store.assistantConversations || []).findIndex((c) => c.id === id);
-  if (idx === -1) {
-    return res.status(404).json({ error: "Conversation not found." });
-  }
-  if (store.assistantConversations[idx].ownerHash !== owner.ownerHash) {
-    return res.status(403).json({ error: "Forbidden: You cannot delete another user conversation." });
-  }
-  store.assistantConversations.splice(idx, 1);
-  db.save();
-  res.json({ success: true });
-});
-assistantRouter.post("/chat", async (req, res) => {
-  const store = db.getData();
-  const cfg = store.assistantConfig;
-  if (!cfg.enabled) {
-    return res.status(403).json({ error: "Virtual Assistant is currently disabled.", code: "assistant_disabled" });
-  }
-  const owner = extractOwner(req);
-  if (!owner) {
-    return res.status(401).json({ error: "Assistant session expired or invalid. Refreshing session...", code: "invalid_session" });
-  }
-  if (owner.ownerType === "guest" && !cfg.allowGuestAccess) {
-    return res.status(401).json({ error: "Guest access is disabled. Please sign in to continue.", code: "auth_required" });
-  }
-  const {
-    message,
-    conversationId,
-    history: clientHistory,
-    mode = "text",
-    routeContext,
-    stream = true
-  } = req.body || {};
-  if (typeof message !== "string" || message.trim().length === 0) {
-    return res.status(400).json({ error: "Message text cannot be empty.", code: "invalid_input" });
-  }
-  const hardMaxLen = Math.min(4e3, Math.max(200, cfg.maxMessageLength || 1500));
-  const cleanMessage = message.trim();
-  if (cleanMessage.length > hardMaxLen) {
-    return res.status(400).json({
-      error: `Message exceeds the maximum length of ${hardMaxLen} characters.`,
-      code: "message_too_long"
-    });
-  }
-  const rateKey = `${owner.ownerHash}:${getClientIp2(req)}`;
-  const rate = checkRateLimit(rateKey);
-  if (!rate.allowed) {
-    store.assistantStats.rateLimitedCount += 1;
-    db.save();
-    return res.status(429).json({
-      error: rate.reason,
-      code: "rate_limited",
-      retryAfterSec: rate.retryAfterSec
-    });
-  }
-  const normalizedMode = mode === "voice" ? "voice" : "text";
-  const safeRouteContext = typeof routeContext === "string" && /^\/[a-zA-Z0-9/_-]{0,100}$/.test(routeContext.trim()) ? routeContext.trim() : void 0;
-  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-  let conv;
-  if (typeof conversationId === "string" && conversationId.trim()) {
-    conv = store.assistantConversations.find((c) => c.id === conversationId.trim());
-    if (conv && conv.ownerHash !== owner.ownerHash) {
-      return res.status(403).json({ error: "Forbidden: Conversation ownership mismatch.", code: "forbidden" });
-    }
-  }
-  const isNewConv = !conv;
-  let effectiveConvId = conv?.id || `conv-${Date.now()}-${crypto6.randomBytes(4).toString("hex")}`;
-  let contextHistory = [];
-  if (conv) {
-    contextHistory = conv.messages.map((m) => ({ role: m.role, content: m.content }));
-  } else if (Array.isArray(clientHistory)) {
-    contextHistory = clientHistory.filter(
-      (m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim().length > 0
-    ).slice(-Math.max(2, cfg.maxHistoryTurns || 14)).map((m) => ({
-      role: m.role,
-      content: m.content.trim().slice(0, hardMaxLen)
-    }));
-  }
-  const userMsgObj = {
-    id: `msg-u-${Date.now()}-${crypto6.randomBytes(3).toString("hex")}`,
-    role: "user",
-    content: cleanMessage,
-    mode: normalizedMode,
-    timestamp: nowIso
-  };
-  const wantsStream = stream !== false && (req.headers.accept?.includes("text/event-stream") || stream === true);
-  if (wantsStream) {
-    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-    res.setHeader("Cache-Control", "no-cache, no-transform");
-    res.setHeader("Connection", "keep-alive");
-    res.flushHeaders?.();
-    const sendEvent = (event, data) => {
-      if (!res.writableEnded) {
-        res.write(`event: ${event}
-data: ${JSON.stringify(data)}
-
-`);
-      }
-    };
-    try {
-      const reply = await assistantEngine.generateReply({
-        history: contextHistory,
-        userMessage: cleanMessage,
-        mode: normalizedMode,
-        routeContext: safeRouteContext,
-        onChunk: (delta) => {
-          sendEvent("chunk", { text: delta });
-        }
-      });
-      const assistantMsgObj = {
-        id: `msg-a-${Date.now()}-${crypto6.randomBytes(3).toString("hex")}`,
-        role: "assistant",
-        content: reply.text,
-        mode: normalizedMode,
-        provider: reply.provider,
-        model: reply.model,
-        timestamp: (/* @__PURE__ */ new Date()).toISOString()
-      };
-      if (owner.ownerType === "member") {
-        if (!conv) {
-          conv = {
-            id: effectiveConvId,
-            ownerHash: owner.ownerHash,
-            ownerType: "member",
-            title: cleanMessage.slice(0, 60) + (cleanMessage.length > 60 ? "..." : ""),
-            messages: [userMsgObj, assistantMsgObj],
-            createdAt: nowIso,
-            updatedAt: assistantMsgObj.timestamp
-          };
-          store.assistantConversations.unshift(conv);
-          if (store.assistantConversations.length > 200) {
-            store.assistantConversations = store.assistantConversations.slice(0, 200);
-          }
-        } else {
-          conv.messages.push(userMsgObj, assistantMsgObj);
-          if (conv.messages.length > 60) {
-            conv.messages = conv.messages.slice(-60);
-          }
-          conv.updatedAt = assistantMsgObj.timestamp;
-        }
-      }
-      if (isNewConv) {
-        store.assistantStats.totalChatSessions += 1;
-      }
-      store.assistantStats.totalMessages += 2;
-      store.assistantStats.lastActivityAt = assistantMsgObj.timestamp;
-      db.save();
-      sendEvent("done", {
-        conversationId: effectiveConvId,
-        message: assistantMsgObj,
-        provider: reply.provider,
-        model: reply.model
-      });
-      res.end();
-    } catch (err) {
-      sendEvent("error", {
-        code: err?.code || "chat_failed",
-        error: err?.message || "Unable to generate response right now. Please try again."
-      });
-      res.end();
-    }
-    return;
-  }
-  try {
-    const reply = await assistantEngine.generateReply({
-      history: contextHistory,
-      userMessage: cleanMessage,
-      mode: normalizedMode,
-      routeContext: safeRouteContext
-    });
-    const assistantMsgObj = {
-      id: `msg-a-${Date.now()}-${crypto6.randomBytes(3).toString("hex")}`,
-      role: "assistant",
-      content: reply.text,
-      mode: normalizedMode,
-      provider: reply.provider,
-      model: reply.model,
-      timestamp: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    if (owner.ownerType === "member") {
-      if (!conv) {
-        conv = {
-          id: effectiveConvId,
-          ownerHash: owner.ownerHash,
-          ownerType: "member",
-          title: cleanMessage.slice(0, 60) + (cleanMessage.length > 60 ? "..." : ""),
-          messages: [userMsgObj, assistantMsgObj],
-          createdAt: nowIso,
-          updatedAt: assistantMsgObj.timestamp
-        };
-        store.assistantConversations.unshift(conv);
-        if (store.assistantConversations.length > 200) {
-          store.assistantConversations = store.assistantConversations.slice(0, 200);
-        }
-      } else {
-        conv.messages.push(userMsgObj, assistantMsgObj);
-        if (conv.messages.length > 60) {
-          conv.messages = conv.messages.slice(-60);
-        }
-        conv.updatedAt = assistantMsgObj.timestamp;
-      }
-    }
-    if (isNewConv) {
-      store.assistantStats.totalChatSessions += 1;
-    }
-    store.assistantStats.totalMessages += 2;
-    store.assistantStats.lastActivityAt = assistantMsgObj.timestamp;
-    db.save();
-    res.json({
-      conversationId: effectiveConvId,
-      message: assistantMsgObj,
-      provider: reply.provider,
-      model: reply.model
-    });
-  } catch (err) {
-    const status = typeof err?.status === "number" ? err.status : 500;
-    res.status(status).json({
-      code: err?.code || "chat_failed",
-      error: err?.message || "Unable to connect. Please try again."
-    });
-  }
-});
-assistantRouter.post("/voice/session", (req, res) => {
-  const store = db.getData();
-  const cfg = store.assistantConfig;
-  const owner = extractOwner(req);
-  if (!owner) {
-    return res.status(401).json({ error: "Invalid session token." });
-  }
-  if (!cfg.enabled || !cfg.voiceEnabled) {
-    return res.status(403).json({ error: "Voice Mode is currently disabled by administrator.", code: "voice_disabled" });
-  }
-  cleanupExpiredVoiceSessions();
-  const { action, sessionId } = req.body || {};
-  const id = typeof sessionId === "string" && sessionId.trim() ? sessionId.trim().slice(0, 80) : "";
-  if (action === "end" && id) {
-    activeVoiceSessions.delete(id);
-    return res.json({ success: true, activeCount: activeVoiceSessions.size });
-  }
-  const newId = id || `vs-${Date.now()}-${crypto6.randomBytes(4).toString("hex")}`;
-  if (!activeVoiceSessions.has(newId)) {
-    const cap = Math.max(1, cfg.maxConcurrentVoiceSessions || 12);
-    if (activeVoiceSessions.size >= cap) {
-      return res.status(429).json({
-        error: "Voice assistant is currently at maximum concurrent capacity. Please try again in a few moments.",
-        code: "voice_capacity_reached"
-      });
-    }
-    store.assistantStats.totalVoiceSessions += 1;
-    store.assistantStats.lastActivityAt = (/* @__PURE__ */ new Date()).toISOString();
-    db.save();
-  }
-  activeVoiceSessions.set(newId, Date.now());
-  res.json({
-    sessionId: newId,
-    activeCount: activeVoiceSessions.size,
-    voiceTtsMode: cfg.voiceTtsMode,
-    serverVoiceAvailable: assistantEngine.getCapabilities().serverVoiceAvailable
-  });
-});
-var ALLOWED_AUDIO_MIMES = /* @__PURE__ */ new Set([
-  "audio/webm",
-  "audio/ogg",
-  "audio/wav",
-  "audio/wave",
-  "audio/x-wav",
-  "audio/mpeg",
-  "audio/mp3",
-  "audio/mp4",
-  "audio/m4a",
-  "audio/x-m4a"
-]);
-assistantRouter.post("/transcribe", async (req, res) => {
-  const store = db.getData();
-  const cfg = store.assistantConfig;
-  if (!cfg.enabled || !cfg.voiceEnabled) {
-    return res.status(403).json({ error: "Voice Mode is currently disabled.", code: "voice_disabled" });
-  }
-  const owner = extractOwner(req);
-  if (!owner) {
-    return res.status(401).json({ error: "Invalid session token.", code: "invalid_session" });
-  }
-  const { audioBase64, mimeType } = req.body || {};
-  if (typeof audioBase64 !== "string" || audioBase64.trim().length === 0) {
-    return res.status(400).json({ error: "Audio payload is required.", code: "invalid_input" });
-  }
-  const cleanB64 = audioBase64.replace(/^data:[^;]+;base64,/, "").trim();
-  const approxBytes = Math.ceil(cleanB64.length * 3 / 4);
-  if (approxBytes > 4 * 1024 * 1024) {
-    return res.status(413).json({ error: "Audio clip exceeds maximum 4MB size limit.", code: "payload_too_large" });
-  }
-  const baseMime = typeof mimeType === "string" ? mimeType.split(";")[0].trim().toLowerCase() : "audio/webm";
-  const safeMime = ALLOWED_AUDIO_MIMES.has(baseMime) ? baseMime : "audio/webm";
-  const rate = checkRateLimit(`voice:${owner.ownerHash}:${getClientIp2(req)}`);
-  if (!rate.allowed) {
-    store.assistantStats.rateLimitedCount += 1;
-    db.save();
-    return res.status(429).json({ error: rate.reason, code: "rate_limited", retryAfterSec: rate.retryAfterSec });
-  }
-  try {
-    const result = await assistantEngine.transcribeAudio(cleanB64, safeMime);
-    store.assistantStats.totalTranscribeRequests += 1;
-    store.assistantStats.lastActivityAt = (/* @__PURE__ */ new Date()).toISOString();
-    db.save();
-    res.json({
-      text: result.text,
-      model: result.model
-    });
-  } catch (err) {
-    const status = typeof err?.status === "number" ? err.status : 500;
-    res.status(status).json({
-      code: err?.code || "transcribe_failed",
-      error: err?.message || "Unable to transcribe audio right now."
-    });
-  }
-});
-assistantRouter.post("/tts", async (req, res) => {
-  const store = db.getData();
-  const cfg = store.assistantConfig;
-  if (!cfg.enabled || !cfg.voiceEnabled) {
-    return res.status(403).json({ error: "Voice Mode is currently disabled.", code: "voice_disabled" });
-  }
-  const owner = extractOwner(req);
-  if (!owner) {
-    return res.status(401).json({ error: "Invalid session token.", code: "invalid_session" });
-  }
-  if (cfg.voiceTtsMode === "browser_fallback") {
-    return res.status(409).json({
-      code: "browser_tts_configured",
-      error: "Administrator configured browser voice synthesis mode."
-    });
-  }
-  const { text, voiceName } = req.body || {};
-  if (typeof text !== "string" || text.trim().length === 0) {
-    return res.status(400).json({ error: "Speech text is required.", code: "invalid_input" });
-  }
-  if (text.length > 2e3) {
-    return res.status(400).json({ error: "Speech text exceeds 2000 characters.", code: "invalid_input" });
-  }
-  const ttsRate = checkRateLimit(`tts:${owner.ownerHash}:${getClientIp2(req)}`);
-  if (!ttsRate.allowed) {
-    store.assistantStats.rateLimitedCount += 1;
-    db.save();
-    return res.status(429).json({ error: ttsRate.reason, code: "rate_limited", retryAfterSec: ttsRate.retryAfterSec });
-  }
-  const safeRequestedVoice = typeof voiceName === "string" && voiceName.trim() ? assistantEngine.resolveSafeMaleVoice(voiceName.trim()) : void 0;
-  try {
-    const result = await assistantEngine.synthesizeSpeech(text, safeRequestedVoice);
-    store.assistantStats.totalTtsRequests += 1;
-    store.assistantStats.lastActivityAt = (/* @__PURE__ */ new Date()).toISOString();
-    db.save();
-    res.json({
-      audioBase64: result.audioBase64,
-      mimeType: result.mimeType,
-      model: result.model,
-      voiceName: result.voiceName,
-      voiceGender: "male",
-      languageStyle: result.languageStyle,
-      speakingSpeed: typeof cfg.speakingSpeed === "number" ? cfg.speakingSpeed : 1,
-      spokenText: result.spokenText
-    });
-  } catch (err) {
-    const status = typeof err?.status === "number" ? err.status : 500;
-    res.status(status).json({
-      code: err?.code || "tts_failed",
-      error: err?.message || "Voice synthesis failed."
-    });
-  }
-});
-
-// server/weeklyEditionRoutes.ts
-import express5 from "express";
 
 // server/ai/weeklyEditionEngine.ts
 var SECTION_DEFINITIONS = [
@@ -35135,7 +32576,7 @@ Summarize the key verified leads factually.`
         const res = await safeFetchPublicUrl(safeUrl, {
           timeoutMs: 6500,
           headers: {
-            "User-Agent": "BioScienceWeeklyBot/1.0 (+https://biosciencehub.edu)",
+            "User-Agent": "BioScienceWeeklyBot/1.0 (+https://bioscienceknowledge-hub.vercel.app)",
             Accept: "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.8"
           }
         });
@@ -36222,7 +33663,2679 @@ var WeeklyScheduler = class {
 };
 var weeklyScheduler = new WeeklyScheduler();
 
+// server/ai/schedulerEngine.ts
+var SchedulerEngine = class {
+  constructor() {
+    this.isRunningTask = false;
+    this.intervalTimer = null;
+    this.startupTimer = null;
+    this.startBackgroundTimer();
+  }
+  getStatus() {
+    return {
+      isRunning: this.isRunningTask,
+      checkpoints: db.getData().aiTaskCheckpoints || []
+    };
+  }
+  updateCheckpoint(taskType, step, status, error, extraState) {
+    const store = db.getData();
+    let cp = store.aiTaskCheckpoints.find((c) => c.taskType === taskType);
+    if (!cp) {
+      cp = {
+        id: "cp-" + taskType,
+        taskType,
+        lastStep: step,
+        savedAt: (/* @__PURE__ */ new Date()).toISOString(),
+        state: extraState ? { ...extraState } : {},
+        status,
+        error
+      };
+      store.aiTaskCheckpoints.unshift(cp);
+    } else {
+      cp.lastStep = step;
+      cp.savedAt = (/* @__PURE__ */ new Date()).toISOString();
+      cp.status = status;
+      cp.error = error;
+      if (extraState) {
+        cp.state = { ...cp.state || {}, ...extraState };
+      }
+    }
+    db.save();
+  }
+  /**
+   * Run full daily research & verification cycle
+   */
+  async runDailyCycle() {
+    if (this.isRunningTask) {
+      throw new Error("Another AI background task is already executing. Please wait.");
+    }
+    this.isRunningTask = true;
+    const todayIST = getTodayIST();
+    this.updateCheckpoint("daily_cycle", "STARTED", "running");
+    try {
+      this.updateCheckpoint("daily_cycle", "RESEARCHING_JOBS", "running");
+      const jobs = await webResearchEngine.conductResearchCycle({ category: "job", maxResults: 4 });
+      this.updateCheckpoint("daily_cycle", "RESEARCHING_INTERNSHIPS", "running");
+      const internships = await webResearchEngine.conductResearchCycle({ category: "internship", maxResults: 3 });
+      this.updateCheckpoint("daily_cycle", "MONITORING_EXAMS", "running");
+      let totalExamProposals = 0;
+      for (const code of ["GAT-B", "CSIR-NET", "GATE-BT", "IIT-JAM", "DBT-JRF", "CUET-PG"]) {
+        try {
+          const props = await examinationMonitorEngine.monitorExam(code);
+          totalExamProposals += props.length;
+        } catch (e) {
+          console.warn(`[SchedulerEngine] Exam monitor (${code}) warning:`, e);
+        }
+      }
+      this.updateCheckpoint("daily_cycle", "AUDITING_EXPIRY", "running");
+      const auditResult = await verificationEngine.auditAndQuarantineSiteContent({
+        checkLinks: true,
+        actorEmail: "ai_scheduler_daily"
+      });
+      this.updateCheckpoint("daily_cycle", "SYNCING_DEADLINE_POPUPS", "running");
+      const deadlineSync = await deadlineMonitorEngine.syncDeadlinePopups({
+        windowDays: 30,
+        useAiCopy: true,
+        actorEmail: "ai_scheduler"
+      });
+      this.updateCheckpoint("daily_cycle", "COMPLETED", "completed", void 0, {
+        date: todayIST,
+        aiProviderConfigured: aiEngine.getEligibleProviders().length > 0
+      });
+      return {
+        newOpportunities: jobs.length + internships.length,
+        expiredArchived: auditResult.quarantinedOpportunities,
+        examProposals: totalExamProposals,
+        deadlinePopupsSynced: deadlineSync.createdOrUpdatedPopups
+      };
+    } catch (err) {
+      this.updateCheckpoint("daily_cycle", "FAILED", "failed", err.message);
+      throw err;
+    } finally {
+      this.isRunningTask = false;
+    }
+  }
+  /**
+   * Run all AI, verification, deadline, weekly dispatch, and weekly edition catch-up tasks today.
+   * Ensures today's scheduled work executes immediately while preserving Tuesday 06:00-07:00 IST cron boundaries.
+   */
+  async runCatchUpTasksToday(options) {
+    const todayIST = getTodayIST();
+    const eligibleProviders = aiEngine.getEligibleProviders();
+    const hasAi = eligibleProviders.length > 0;
+    if (this.isRunningTask) {
+      return {
+        skipped: true,
+        reason: "Another AI task is already executing.",
+        dateIST: todayIST,
+        aiProvidersConfigured: eligibleProviders.length,
+        auditResult: null,
+        deadlinePopupsSynced: 0,
+        weeklyDispatchCreated: false,
+        researchedCount: 0,
+        examMonitorResults: [],
+        weeklyEditionResult: null
+      };
+    }
+    const store = db.getData();
+    const existingCp = store.aiTaskCheckpoints.find((c) => c.taskType === "today_catchup");
+    if (!options?.force && existingCp && existingCp.status === "completed" && existingCp.state?.date === todayIST && !(hasAi && existingCp.state?.aiProviderConfigured === false)) {
+      return {
+        skipped: true,
+        reason: `Catch-up already completed for ${todayIST}.`,
+        dateIST: todayIST,
+        aiProvidersConfigured: eligibleProviders.length,
+        auditResult: null,
+        deadlinePopupsSynced: 0,
+        weeklyDispatchCreated: false,
+        researchedCount: 0,
+        examMonitorResults: [],
+        weeklyEditionResult: null
+      };
+    }
+    this.isRunningTask = true;
+    this.updateCheckpoint("today_catchup", "STARTED", "running");
+    try {
+      this.updateCheckpoint("today_catchup", "AUDITING_SITE_CONTENT", "running");
+      const auditResult = await verificationEngine.auditAndQuarantineSiteContent({
+        checkLinks: Boolean(options?.checkLinks),
+        actorEmail: "ai_scheduler_catchup"
+      });
+      this.updateCheckpoint("today_catchup", "SYNCING_DEADLINES", "running");
+      const deadlineSync = await deadlineMonitorEngine.syncDeadlinePopups({
+        windowDays: 30,
+        useAiCopy: hasAi,
+        actorEmail: "ai_scheduler_catchup"
+      });
+      this.updateCheckpoint("today_catchup", "CHECKING_WEEKLY_DISPATCH", "running");
+      const now = /* @__PURE__ */ new Date();
+      const oneJan = new Date(now.getFullYear(), 0, 1);
+      const numberOfDays = Math.floor((now.getTime() - oneJan.getTime()) / (24 * 60 * 60 * 1e3));
+      const weekNumber = Math.ceil((now.getDay() + 1 + numberOfDays) / 7);
+      const year = now.getFullYear();
+      let weeklyDispatchCreated = false;
+      const existingDispatchForWeek = (store.aiWeeklyDispatches || []).some(
+        (d) => d.year === year && d.weekNumber === weekNumber
+      );
+      if (!existingDispatchForWeek) {
+        await weeklyDispatchEngine.generateWeeklyDispatchDraft();
+        weeklyDispatchCreated = true;
+      }
+      let researchedCount = 0;
+      const examMonitorResults = [];
+      let weeklyEditionResult = null;
+      if (hasAi) {
+        this.updateCheckpoint("today_catchup", "RESEARCHING_OPPORTUNITIES", "running");
+        try {
+          const jobs = await webResearchEngine.conductResearchCycle({ category: "job", maxResults: 4 });
+          researchedCount += jobs.length;
+        } catch (err) {
+          console.warn("[SchedulerEngine] Catch-up job research warning:", err?.message);
+        }
+        try {
+          const internships = await webResearchEngine.conductResearchCycle({ category: "internship", maxResults: 3 });
+          researchedCount += internships.length;
+        } catch (err) {
+          console.warn("[SchedulerEngine] Catch-up internship research warning:", err?.message);
+        }
+        this.updateCheckpoint("today_catchup", "MONITORING_ALL_EXAMS", "running");
+        const exams = ["GAT-B", "CSIR-NET", "GATE-BT", "IIT-JAM", "DBT-JRF", "CUET-PG"];
+        for (const examCode of exams) {
+          try {
+            const props = await examinationMonitorEngine.monitorExam(examCode);
+            examMonitorResults.push({ examCode, proposals: props.length });
+          } catch (err) {
+            examMonitorResults.push({
+              examCode,
+              proposals: 0,
+              error: err?.message || "Monitor failed"
+            });
+          }
+        }
+        this.updateCheckpoint("today_catchup", "CHECKING_WEEKLY_EDITION", "running");
+        const currentWeekKey = getIsoWeekKeyForIstDate(/* @__PURE__ */ new Date());
+        const finalizedWeekEdition = (store.weeklyEditions || []).some(
+          (e) => e.editionWeekKey === currentWeekKey && ["published", "archived", "ready_for_publish"].includes(e.status)
+        );
+        if (!finalizedWeekEdition) {
+          try {
+            weeklyEditionResult = await weeklyScheduler.evaluateAndRunScheduledCycle("manual_admin", true);
+          } catch (err) {
+            weeklyEditionResult = { executed: false, reason: err?.message || "Weekly edition catch-up failed" };
+          }
+        }
+      }
+      const statePayload = { date: todayIST, aiProviderConfigured: hasAi };
+      this.updateCheckpoint("today_catchup", "COMPLETED", "completed", void 0, statePayload);
+      this.updateCheckpoint("daily_cycle", "COMPLETED", "completed", void 0, statePayload);
+      return {
+        skipped: false,
+        dateIST: todayIST,
+        aiProvidersConfigured: eligibleProviders.length,
+        auditResult,
+        deadlinePopupsSynced: deadlineSync.createdOrUpdatedPopups,
+        weeklyDispatchCreated,
+        researchedCount,
+        examMonitorResults,
+        weeklyEditionResult
+      };
+    } catch (err) {
+      this.updateCheckpoint("today_catchup", "FAILED", "failed", err?.message || "Catch-up error");
+      throw err;
+    } finally {
+      this.isRunningTask = false;
+    }
+  }
+  /**
+   * Run weekly digest cycle
+   */
+  async runWeeklyDigestCycle() {
+    if (this.isRunningTask) {
+      throw new Error("Another AI task is executing.");
+    }
+    this.isRunningTask = true;
+    this.updateCheckpoint("weekly_digest", "STARTED", "running");
+    try {
+      const draft = await weeklyDispatchEngine.generateWeeklyDispatchDraft();
+      this.updateCheckpoint("weekly_digest", "COMPLETED", "completed");
+      return draft;
+    } catch (err) {
+      this.updateCheckpoint("weekly_digest", "FAILED", "failed", err.message);
+      throw err;
+    } finally {
+      this.isRunningTask = false;
+    }
+  }
+  startBackgroundTimer() {
+    if (this.intervalTimer) clearInterval(this.intervalTimer);
+    if (this.startupTimer) clearTimeout(this.startupTimer);
+    const isServerless3 = Boolean(
+      process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT || process.env.NODE_ENV === "test"
+    );
+    if (isServerless3) return;
+    this.startupTimer = setTimeout(() => {
+      this.runCatchUpTasksToday({ checkLinks: false }).catch(
+        (e) => console.warn("[SchedulerEngine] Startup catch-up sync warning:", e?.message)
+      );
+    }, 3e3);
+    if (typeof this.startupTimer.unref === "function") {
+      this.startupTimer.unref();
+    }
+    this.intervalTimer = setInterval(() => {
+      const store = db.getData();
+      deadlineMonitorEngine.syncDeadlinePopups({ windowDays: 30, useAiCopy: false, actorEmail: "ai_periodic_sync" }).catch((e) => console.warn("[SchedulerEngine] Periodic deadline sync warning:", e?.message));
+      if (!store.aiConfig.autoScheduleEnabled) return;
+      const now = /* @__PURE__ */ new Date();
+      const istNow = getIstSnapshot(now);
+      const dailyCp = store.aiTaskCheckpoints.find((c) => c.taskType === "daily_cycle");
+      const lastRunIstDate = dailyCp?.state?.date || (dailyCp?.savedAt ? getIstSnapshot(new Date(dailyCp.savedAt)).isoDate : void 0);
+      const scheduledUtcHour = store.aiConfig.dailyCheckHourUtc ?? 3;
+      if (now.getUTCHours() >= scheduledUtcHour && lastRunIstDate !== istNow.isoDate && !this.isRunningTask) {
+        console.log("[SchedulerEngine] Auto-triggering daily catch-up & verification cycle...");
+        this.runCatchUpTasksToday({ checkLinks: true }).catch(
+          (e) => console.warn("[SchedulerEngine] Scheduled catch-up cycle error:", e?.message)
+        );
+      }
+    }, 15 * 60 * 1e3);
+    if (this.intervalTimer && typeof this.intervalTimer.unref === "function") {
+      this.intervalTimer.unref();
+    }
+  }
+};
+var schedulerEngine = new SchedulerEngine();
+
+// server/ai/commandEngine.ts
+import crypto5 from "crypto";
+var VALID_ACTIONS = ["add", "update", "delete", "reverify", "publish"];
+var VALID_TARGETS = [
+  "opportunity",
+  "research_record",
+  "article",
+  "examination",
+  "popup",
+  "seo_banner"
+];
+var ALLOWED_FIELDS = {
+  opportunity: /* @__PURE__ */ new Set([
+    "type",
+    "title",
+    "organization",
+    "description",
+    "eligibility",
+    "qualification",
+    "location",
+    "stipendOrSalary",
+    "openingDate",
+    "deadline",
+    "officialNotificationUrl",
+    "applicationUrl",
+    "sourceUrl",
+    "verificationStatus",
+    "publicationStatus"
+  ]),
+  research_record: /* @__PURE__ */ new Set([
+    "title",
+    "category",
+    "institution",
+    "originalSourceUrl",
+    "notificationUrlOrPdf",
+    "publicationDate",
+    "applicationOpeningDate",
+    "applicationDeadline",
+    "eligibility",
+    "stipendOrFunding",
+    "location",
+    "duration",
+    "officialApplicationLink",
+    "verificationStatus",
+    "evidenceNotes"
+  ]),
+  article: /* @__PURE__ */ new Set([
+    "title",
+    "slug",
+    "subjectSlug",
+    "topicSlug",
+    "summary",
+    "content",
+    "status",
+    "sourceUrl",
+    "author"
+  ]),
+  examination: /* @__PURE__ */ new Set([
+    "fullName",
+    "conductingAgency",
+    "officialPortalUrl",
+    "syllabusSummary",
+    "eligibilitySummary",
+    "examPattern",
+    "durationMinutes",
+    "markingScheme",
+    "importantDatesText",
+    "applicationDeadline",
+    "verificationDate",
+    "masteryDestinationUrl",
+    "masteryActive",
+    "statusNote"
+  ]),
+  popup: /* @__PURE__ */ new Set([
+    "title",
+    "message",
+    "imageUrl",
+    "bgColor",
+    "textColor",
+    "position",
+    "size",
+    "borderRadius",
+    "startDateTime",
+    "expiryDateTime",
+    "displayDuration",
+    "frequency",
+    "enabled",
+    "showCancelButton",
+    "cancelButtonText",
+    "targetRoutes",
+    "excludeHome",
+    "fieldCategory",
+    "deadlineDate"
+  ]),
+  seo_banner: /* @__PURE__ */ new Set([
+    "enabled",
+    "text",
+    "linkUrl",
+    "websiteTitle",
+    "metaDescription",
+    "ogTitle",
+    "ogDescription",
+    "footerNotice"
+  ])
+};
+var URL_FIELDS = /* @__PURE__ */ new Set([
+  "officialNotificationUrl",
+  "applicationUrl",
+  "sourceUrl",
+  "originalSourceUrl",
+  "notificationUrlOrPdf",
+  "officialApplicationLink",
+  "officialPortalUrl",
+  "masteryDestinationUrl",
+  "imageUrl",
+  "linkUrl"
+]);
+function isPublicHttpUrl(raw) {
+  return Boolean(isSafePublicHttpUrlSyntax(raw));
+}
+function sanitizeFields(target, rawData) {
+  if (!rawData || typeof rawData !== "object") return {};
+  const allowed = ALLOWED_FIELDS[target];
+  const clean = {};
+  for (const [key, value] of Object.entries(rawData)) {
+    if (!allowed.has(key)) continue;
+    if (URL_FIELDS.has(key) && typeof value === "string") {
+      const trimmed = value.trim();
+      if (!trimmed) continue;
+      if (isPublicHttpUrl(trimmed)) {
+        clean[key] = trimmed;
+      }
+      continue;
+    }
+    clean[key] = value;
+  }
+  return clean;
+}
+function extractJsonObject(rawText) {
+  const stripped = rawText.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```\s*$/i, "").trim();
+  try {
+    return JSON.parse(stripped);
+  } catch {
+    const start = stripped.indexOf("{");
+    const end = stripped.lastIndexOf("}");
+    if (start !== -1 && end > start) {
+      return JSON.parse(stripped.slice(start, end + 1));
+    }
+    throw new Error("AI response could not be parsed into structured operations.");
+  }
+}
+var AiCommandEngine = class {
+  constructor() {
+    this.undoStack = [];
+  }
+  getUndoHistory() {
+    return this.undoStack.map(({ id, timestamp, prompt, summary }) => ({
+      id,
+      timestamp,
+      prompt,
+      summary
+    }));
+  }
+  pushSnapshot(actorEmail, prompt, summary) {
+    const store = db.getData();
+    const snapshot = {
+      id: `undo-${crypto5.randomBytes(6).toString("hex")}`,
+      timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+      actorEmail,
+      prompt,
+      summary,
+      state: {
+        opportunities: JSON.parse(JSON.stringify(store.opportunities || [])),
+        aiResearchQueue: JSON.parse(JSON.stringify(store.aiResearchQueue || [])),
+        articles: JSON.parse(JSON.stringify(store.articles || [])),
+        examinations: JSON.parse(JSON.stringify(store.examinations || [])),
+        popups: JSON.parse(JSON.stringify(store.popups || [])),
+        seoSettings: JSON.parse(JSON.stringify(store.seoSettings))
+      }
+    };
+    this.undoStack.unshift(snapshot);
+    if (this.undoStack.length > 10) {
+      this.undoStack = this.undoStack.slice(0, 10);
+    }
+    return snapshot.id;
+  }
+  undoLastCommand(actorEmail) {
+    const latest = this.undoStack.shift();
+    if (!latest) {
+      return { restored: false };
+    }
+    const store = db.getData();
+    store.opportunities = latest.state.opportunities;
+    store.aiResearchQueue = latest.state.aiResearchQueue;
+    store.articles = latest.state.articles;
+    store.examinations = latest.state.examinations;
+    store.popups = latest.state.popups;
+    store.seoSettings = latest.state.seoSettings;
+    db.addAuditLog(actorEmail, "superadmin", "AI_COMMAND_UNDO", "AI_COMMAND", {
+      restoredSnapshotId: latest.id,
+      revertedPrompt: latest.prompt
+    });
+    db.addAiActivityLog(actorEmail, "AI_COMMAND_ROLLED_BACK", "AI_COMMAND", [], 0, "warning", {
+      revertedPrompt: latest.prompt,
+      summary: latest.summary
+    });
+    db.save();
+    return { restored: true, summary: latest.summary, prompt: latest.prompt };
+  }
+  /**
+   * Build compact read-only summary of current database records for grounding the AI
+   */
+  buildContextSnapshot() {
+    const store = db.getData();
+    const today = (/* @__PURE__ */ new Date()).toISOString().substring(0, 10);
+    const opportunities = (store.opportunities || []).slice(0, 40).map((o) => ({
+      id: o.id,
+      type: o.type,
+      title: o.title,
+      organization: o.organization,
+      deadline: o.deadline,
+      verificationStatus: o.verificationStatus,
+      publicationStatus: o.publicationStatus
+    }));
+    const researchQueue = (store.aiResearchQueue || []).slice(0, 40).map((r) => ({
+      id: r.id,
+      title: r.title,
+      category: r.category,
+      institution: r.institution,
+      deadline: r.applicationDeadline,
+      verificationStatus: r.verificationStatus,
+      isPublishedToLive: r.isPublishedToLive
+    }));
+    const articles = (store.articles || []).slice(0, 30).map((a) => ({
+      id: a.id,
+      title: a.title,
+      subjectSlug: a.subjectSlug,
+      status: a.status,
+      lastVerifiedDate: a.lastVerifiedDate
+    }));
+    const examinations = (store.examinations || []).map((e) => ({
+      code: e.code,
+      fullName: e.fullName,
+      importantDatesText: e.importantDatesText,
+      verificationDate: e.verificationDate,
+      statusNote: e.statusNote
+    }));
+    const popups = (store.popups || []).slice(0, 20).map((p) => ({
+      id: p.id,
+      title: p.title,
+      enabled: p.enabled,
+      position: p.position
+    }));
+    const banner = store.seoSettings?.announcementBanner;
+    return JSON.stringify({
+      today,
+      opportunities,
+      researchQueue,
+      articles,
+      examinations,
+      popups,
+      announcementBanner: banner
+    });
+  }
+  /**
+   * Parse natural-language prompt (English / Hindi / Hinglish) into safe structured operations
+   */
+  async parsePrompt(prompt) {
+    const contextJson = this.buildContextSnapshot();
+    const systemPrompt = `You are the Admin Data Command Interpreter for BioScience Hub (a Biotechnology & Life Sciences portal).
+The website administrator will give you instructions in English, Hindi, or Hinglish to ADD, UPDATE, DELETE, RE-VERIFY, or PUBLISH website data.
+
+You MUST return STRICT JSON matching this exact schema:
+{
+  "summary": "Short clear summary in user's language (English/Hinglish) describing what will change",
+  "operations": [
+    {
+      "action": "add" | "update" | "delete" | "reverify" | "publish",
+      "target": "opportunity" | "research_record" | "article" | "examination" | "popup" | "seo_banner",
+      "id": "Optional exact existing id or exam code (like 'GAT-B', 'CSIR-NET') from the context",
+      "matchQuery": "Optional search keyword if exact id is uncertain or matching by title/org/institution",
+      "filterCondition": "Optional bulk matcher: 'expired' | 'unverified' | 'draft' | 'all' (only use when admin explicitly asks for bulk/sabhi/all/expired items)",
+      "data": { "only fields relevant to the target" },
+      "reason": "Short explanation of why this operation is requested"
+    }
+  ]
+}
+
+FIELD REFERENCE PER TARGET:
+1. "opportunity": type ('job'|'internship'|'scholarship'|'admission'|'research'|'fellowship'|'conference'|'workshop'|'award'|'event'), title, organization, description, eligibility, qualification, location, stipendOrSalary, openingDate (YYYY-MM-DD), deadline (YYYY-MM-DD), officialNotificationUrl, applicationUrl, sourceUrl, verificationStatus ('verified'|'unverified'|'pending_review'), publicationStatus ('published'|'draft'|'archived').
+2. "research_record": title, category, institution, originalSourceUrl, notificationUrlOrPdf, applicationDeadline (YYYY-MM-DD), eligibility, stipendOrFunding, location, verificationStatus ('Verified Official'|'Official Source Found \u2013 Further Review Needed'|'Unverified'|'Expired'), evidenceNotes.
+3. "article": title, slug, subjectSlug (e.g. 'molecular-biology', 'biochemistry', 'microbiology', 'genetics', 'immunology', 'cell-biology', 'biotechnology', 'bioinformatics'), summary, content, status ('draft'|'under_review'|'approved'|'published'|'archived'), sourceUrl, author.
+4. "examination": id MUST be one of 'GAT-B', 'DBT-JRF', 'GATE-BT', 'IIT-JAM', 'CUET-PG', 'CSIR-NET'. Editable fields: fullName, conductingAgency, officialPortalUrl, syllabusSummary, eligibilitySummary, examPattern, durationMinutes, markingScheme, importantDatesText, applicationDeadline (YYYY-MM-DD), verificationDate (YYYY-MM-DD), masteryDestinationUrl, masteryActive (boolean), statusNote.
+5. "popup": title, message, bgColor (hex e.g. '#0f172a'), textColor (hex e.g. '#ffffff'), position ('center_modal'|'toast_bottom_right'|'top_banner'|'bottom_banner'), size ('small'|'medium'|'large'), displayDuration (number seconds, 0 for manual), frequency ('once_per_session'|'once_per_visitor'|'every_page'), enabled (boolean), showCancelButton (boolean), targetRoutes (array e.g. ['/exams'] or ['/jobs'] or ['/events','/workshops']), excludeHome (boolean), fieldCategory, deadlineDate (YYYY-MM-DD).
+6. "seo_banner": update announcement banner or site meta. Fields: enabled (boolean), text, linkUrl, websiteTitle, metaDescription, footerNotice.
+
+RULES:
+- Map Hinglish phrases accurately: "hata do / delete karo / remove karo" -> "delete"; "add karo / naya dalo / banao" -> "add"; "change karo / update karo / badal do" -> "update"; "wapis verify karo / re-verify / check karo" -> "reverify"; "live karo / publish karo" -> "publish".
+- Always prefer exact IDs or exam codes from CURRENT_DATABASE_CONTEXT when referencing existing items.
+- Do not invent fake government URLs unless provided by user or leave omitted so defaults/existing values remain.
+- If the prompt is unclear or asks for something impossible, return operations: [] and explain clearly in "summary".`;
+    const userPrompt = `CURRENT_DATABASE_CONTEXT:
+${contextJson}
+
+ADMIN_COMMAND:
+${prompt}`;
+    const aiResponse = await aiEngine.executeWithFailover({
+      systemPrompt,
+      userPrompt,
+      responseMimeType: "application/json",
+      temperature: 0.1,
+      maxTokens: 2048
+    });
+    const parsed = extractJsonObject(aiResponse.text);
+    const rawOps = Array.isArray(parsed?.operations) ? parsed.operations : [];
+    const validOps = rawOps.filter(
+      (op) => op && VALID_ACTIONS.includes(op.action) && VALID_TARGETS.includes(op.target)
+    ).map((op) => ({
+      action: op.action,
+      target: op.target,
+      id: typeof op.id === "string" ? op.id.trim() : void 0,
+      matchQuery: typeof op.matchQuery === "string" ? op.matchQuery.trim() : void 0,
+      filterCondition: ["expired", "unverified", "draft", "all"].includes(op.filterCondition) ? op.filterCondition : void 0,
+      data: sanitizeFields(op.target, op.data),
+      reason: typeof op.reason === "string" ? op.reason : "Requested by admin prompt"
+    }));
+    return {
+      summary: typeof parsed?.summary === "string" ? parsed.summary : "Command interpreted.",
+      operations: validOps,
+      provider: aiResponse.provider,
+      model: aiResponse.model
+    };
+  }
+  /**
+   * Execute parsed operations safely against DataStore with undo snapshot and audit logging
+   */
+  async executeOperations(rawOperations, actorEmail, promptText, summaryText) {
+    const operations = (Array.isArray(rawOperations) ? rawOperations : []).filter((op) => op && VALID_ACTIONS.includes(op.action) && VALID_TARGETS.includes(op.target)).map((op) => ({
+      action: op.action,
+      target: op.target,
+      id: typeof op.id === "string" ? op.id.trim() : void 0,
+      matchQuery: typeof op.matchQuery === "string" ? op.matchQuery.trim() : void 0,
+      filterCondition: ["expired", "unverified", "draft", "all"].includes(op.filterCondition) ? op.filterCondition : void 0,
+      data: sanitizeFields(op.target, op.data),
+      reason: typeof op.reason === "string" ? op.reason : "Admin command"
+    }));
+    if (operations.length === 0) {
+      return { undoId: null, appliedCount: 0, changes: [] };
+    }
+    const undoId = this.pushSnapshot(actorEmail, promptText, summaryText);
+    const store = db.getData();
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    const today = nowIso.substring(0, 10);
+    const changes = [];
+    for (const op of operations) {
+      try {
+        if (op.target === "opportunity") {
+          await this.applyOpportunityOp(op, store, nowIso, today, actorEmail, changes);
+        } else if (op.target === "research_record") {
+          await this.applyResearchOp(op, store, nowIso, actorEmail, changes);
+        } else if (op.target === "article") {
+          await this.applyArticleOp(op, store, nowIso, today, actorEmail, changes);
+        } else if (op.target === "examination") {
+          await this.applyExamOp(op, store, nowIso, today, changes);
+        } else if (op.target === "popup") {
+          this.applyPopupOp(op, store, nowIso, changes);
+        } else if (op.target === "seo_banner") {
+          this.applySeoBannerOp(op, store, changes);
+        }
+      } catch (err) {
+        changes.push({
+          action: op.action,
+          target: op.target,
+          status: "failed",
+          message: err?.message || "Operation failed"
+        });
+      }
+    }
+    const appliedCount = changes.filter((c) => c.status === "applied").length;
+    if (appliedCount > 0) {
+      db.addAuditLog(actorEmail, "superadmin", "AI_PROMPT_COMMAND_EXECUTED", "MULTI_ENTITY", {
+        prompt: promptText,
+        appliedCount,
+        undoId
+      });
+      db.addAiActivityLog(actorEmail, "AI_PROMPT_COMMAND_APPLIED", "AI_COMMAND", [], appliedCount, "success", {
+        prompt: promptText,
+        summary: summaryText,
+        changes
+      });
+      db.save();
+      deadlineMonitorEngine.syncDeadlinePopups({ windowDays: 45, useAiCopy: false, actorEmail }).catch(() => {
+      });
+    } else {
+      this.undoStack = this.undoStack.filter((s) => s.id !== undoId);
+    }
+    return {
+      undoId: appliedCount > 0 ? undoId : null,
+      appliedCount,
+      changes
+    };
+  }
+  findOpportunities(op, list, today) {
+    if (op.id) {
+      const exact = list.find((o) => o.id === op.id);
+      if (exact) return [exact];
+    }
+    if (op.filterCondition === "expired") {
+      return list.filter((o) => Boolean(o.deadline && o.deadline < today));
+    }
+    if (op.filterCondition === "unverified") {
+      return list.filter((o) => o.verificationStatus !== "verified");
+    }
+    if (op.filterCondition === "draft") {
+      return list.filter((o) => o.publicationStatus === "draft");
+    }
+    if (op.filterCondition === "all") {
+      return [...list];
+    }
+    if (op.matchQuery) {
+      const q = op.matchQuery.toLowerCase();
+      return list.filter(
+        (o) => o.title.toLowerCase().includes(q) || o.organization.toLowerCase().includes(q) || o.type.toLowerCase().includes(q)
+      );
+    }
+    return [];
+  }
+  async verifyPublicUrlReachable(urlStr) {
+    if (!isPublicHttpUrl(urlStr)) {
+      return { reachable: false, note: "No valid public HTTP/HTTPS notification URL." };
+    }
+    try {
+      const res = await safeFetchPublicUrl(urlStr, { method: "HEAD", timeoutMs: 5e3 });
+      if (res.ok || res.status === 405 || res.status === 403) {
+        return { reachable: true, note: `Source endpoint checked (${new URL(urlStr).hostname}, HTTP ${res.status}).` };
+      }
+      return { reachable: false, note: `Source returned HTTP ${res.status}.` };
+    } catch (e) {
+      return { reachable: false, note: `Source check failed: ${e?.message || "unreachable"}.` };
+    }
+  }
+  async applyOpportunityOp(op, store, nowIso, today, actorEmail, changes) {
+    const data = op.data || {};
+    if (op.action === "add") {
+      const id = `opp-cmd-${Date.now()}-${crypto5.randomBytes(2).toString("hex")}`;
+      const validTypes = [
+        "job",
+        "internship",
+        "scholarship",
+        "admission",
+        "research",
+        "fellowship",
+        "conference",
+        "workshop",
+        "award",
+        "event"
+      ];
+      const oppType = validTypes.includes(data.type) ? data.type : "job";
+      const newOpp = {
+        id,
+        type: oppType,
+        title: String(data.title || "New BioScience Opportunity"),
+        organization: String(data.organization || "BioScience Institution"),
+        description: String(data.description || data.title || "Added via Admin AI Command"),
+        eligibility: String(data.eligibility || "Refer to official notification"),
+        qualification: String(data.qualification || data.eligibility || "Life Sciences / Biotechnology"),
+        location: String(data.location || "India"),
+        stipendOrSalary: data.stipendOrSalary ? String(data.stipendOrSalary) : "As per institutional norms",
+        openingDate: String(data.openingDate || today),
+        deadline: String(data.deadline || "Not Notified"),
+        officialNotificationUrl: String(data.officialNotificationUrl || "https://dbtindia.gov.in"),
+        applicationUrl: String(data.applicationUrl || data.officialNotificationUrl || "https://dbtindia.gov.in"),
+        sourceUrl: String(data.sourceUrl || data.officialNotificationUrl || "https://dbtindia.gov.in"),
+        verificationStatus: ["verified", "unverified", "pending_review"].includes(data.verificationStatus) ? data.verificationStatus : "verified",
+        publicationStatus: ["published", "draft", "archived"].includes(data.publicationStatus) ? data.publicationStatus : "published",
+        lastVerifiedDate: today,
+        nextReviewDate: new Date(Date.now() + 14 * 864e5).toISOString().substring(0, 10),
+        verifiedBy: actorEmail,
+        createdAt: nowIso,
+        updatedAt: nowIso
+      };
+      store.opportunities.unshift(newOpp);
+      changes.push({
+        action: "add",
+        target: "opportunity",
+        status: "applied",
+        itemId: newOpp.id,
+        itemTitle: newOpp.title,
+        message: `Added ${newOpp.type}: "${newOpp.title}" (${newOpp.organization})`
+      });
+      return;
+    }
+    const matches = this.findOpportunities(op, store.opportunities, today);
+    if (matches.length === 0) {
+      changes.push({
+        action: op.action,
+        target: "opportunity",
+        status: "skipped",
+        message: `No matching opportunity found for ${op.id || op.matchQuery || op.filterCondition || "query"}.`
+      });
+      return;
+    }
+    if (op.action === "delete") {
+      const idsToDelete = new Set(matches.map((m) => m.id));
+      store.opportunities = store.opportunities.filter((o) => !idsToDelete.has(o.id));
+      for (const m of matches) {
+        changes.push({
+          action: "delete",
+          target: "opportunity",
+          status: "applied",
+          itemId: m.id,
+          itemTitle: m.title,
+          message: `Deleted opportunity "${m.title}"`
+        });
+      }
+      return;
+    }
+    if (op.action === "update" || op.action === "publish") {
+      for (const m of matches) {
+        Object.assign(m, data);
+        if (op.action === "publish") {
+          m.publicationStatus = "published";
+        }
+        m.updatedAt = nowIso;
+        changes.push({
+          action: op.action,
+          target: "opportunity",
+          status: "applied",
+          itemId: m.id,
+          itemTitle: m.title,
+          message: `Updated opportunity "${m.title}"`
+        });
+      }
+      return;
+    }
+    if (op.action === "reverify") {
+      for (const m of matches) {
+        const isExpired = Boolean(m.deadline && m.deadline < today);
+        const urlCheck = await this.verifyPublicUrlReachable(m.officialNotificationUrl || m.sourceUrl);
+        if (isExpired) {
+          m.verificationStatus = "unverified";
+          m.publicationStatus = "draft";
+        } else if (urlCheck.reachable) {
+          m.verificationStatus = "verified";
+        } else {
+          m.verificationStatus = "pending_review";
+        }
+        m.lastVerifiedDate = today;
+        m.nextReviewDate = new Date(Date.now() + 14 * 864e5).toISOString().substring(0, 10);
+        m.verifiedBy = `${actorEmail} (AI Re-Verify)`;
+        m.updatedAt = nowIso;
+        changes.push({
+          action: "reverify",
+          target: "opportunity",
+          status: "applied",
+          itemId: m.id,
+          itemTitle: m.title,
+          message: `Re-verified "${m.title}": status=${m.verificationStatus}, ${isExpired ? "Expired & moved to draft" : urlCheck.note}`
+        });
+      }
+    }
+  }
+  findResearchRecords(op, list, today) {
+    if (op.id) {
+      const exact = list.find((r) => r.id === op.id);
+      if (exact) return [exact];
+    }
+    if (op.filterCondition === "expired") {
+      return list.filter(
+        (r) => r.verificationStatus === "Expired" || Boolean(r.applicationDeadline && r.applicationDeadline !== "Unknown" && r.applicationDeadline < today)
+      );
+    }
+    if (op.filterCondition === "unverified") {
+      return list.filter((r) => r.verificationStatus !== "Verified Official");
+    }
+    if (op.filterCondition === "all") {
+      return [...list];
+    }
+    if (op.matchQuery) {
+      const q = op.matchQuery.toLowerCase();
+      return list.filter(
+        (r) => r.title.toLowerCase().includes(q) || r.institution.toLowerCase().includes(q) || r.category.toLowerCase().includes(q)
+      );
+    }
+    return [];
+  }
+  async applyResearchOp(op, store, nowIso, actorEmail, changes) {
+    const today = nowIso.substring(0, 10);
+    const data = op.data || {};
+    if (op.action === "add") {
+      const rec = {
+        id: `res-cmd-${Date.now()}-${crypto5.randomBytes(2).toString("hex")}`,
+        title: String(data.title || "New Research Item"),
+        category: data.category || "research",
+        institution: String(data.institution || "BioScience Institution"),
+        originalSourceUrl: String(data.originalSourceUrl || "https://dbtindia.gov.in"),
+        notificationUrlOrPdf: String(data.notificationUrlOrPdf || data.originalSourceUrl || "https://dbtindia.gov.in"),
+        applicationDeadline: data.applicationDeadline ? String(data.applicationDeadline) : void 0,
+        eligibility: data.eligibility ? String(data.eligibility) : void 0,
+        stipendOrFunding: data.stipendOrFunding ? String(data.stipendOrFunding) : void 0,
+        location: data.location ? String(data.location) : "India",
+        lastCheckedAt: nowIso,
+        lastUpdatedAt: nowIso,
+        verificationStatus: data.verificationStatus || "Official Source Found \u2013 Further Review Needed",
+        evidenceNotes: String(data.evidenceNotes || "Added manually via Admin AI Command Console."),
+        sourceMetadata: { addedBy: actorEmail },
+        discoveredByProvider: "admin_ai_command",
+        isPublishedToLive: false
+      };
+      store.aiResearchQueue.unshift(rec);
+      changes.push({
+        action: "add",
+        target: "research_record",
+        status: "applied",
+        itemId: rec.id,
+        itemTitle: rec.title,
+        message: `Added research record "${rec.title}" (${rec.institution})`
+      });
+      return;
+    }
+    const matches = this.findResearchRecords(op, store.aiResearchQueue, today);
+    if (matches.length === 0) {
+      changes.push({
+        action: op.action,
+        target: "research_record",
+        status: "skipped",
+        message: `No matching research record found for ${op.id || op.matchQuery || op.filterCondition || "query"}.`
+      });
+      return;
+    }
+    if (op.action === "delete") {
+      const ids = new Set(matches.map((m) => m.id));
+      store.aiResearchQueue = store.aiResearchQueue.filter((r) => !ids.has(r.id));
+      for (const m of matches) {
+        changes.push({
+          action: "delete",
+          target: "research_record",
+          status: "applied",
+          itemId: m.id,
+          itemTitle: m.title,
+          message: `Removed "${m.title}" from AI Research Queue`
+        });
+      }
+      return;
+    }
+    if (op.action === "update") {
+      for (const m of matches) {
+        Object.assign(m, data);
+        m.lastUpdatedAt = nowIso;
+        changes.push({
+          action: "update",
+          target: "research_record",
+          status: "applied",
+          itemId: m.id,
+          itemTitle: m.title,
+          message: `Updated research record "${m.title}"`
+        });
+      }
+      return;
+    }
+    if (op.action === "reverify") {
+      for (const m of matches) {
+        const verified = await verificationEngine.verifyRecord(m.id);
+        changes.push({
+          action: "reverify",
+          target: "research_record",
+          status: "applied",
+          itemId: verified.id,
+          itemTitle: verified.title,
+          message: `Re-verified "${verified.title}" -> ${verified.verificationStatus}`
+        });
+      }
+      return;
+    }
+    if (op.action === "publish") {
+      for (const m of matches) {
+        const opp = await verificationEngine.publishToLive(m.id, actorEmail);
+        changes.push({
+          action: "publish",
+          target: "research_record",
+          status: "applied",
+          itemId: opp.id,
+          itemTitle: opp.title,
+          message: `Published "${opp.title}" to live opportunities`
+        });
+      }
+    }
+  }
+  findArticles(op, list) {
+    if (op.id) {
+      const exact = list.find((a) => a.id === op.id || a.slug === op.id);
+      if (exact) return [exact];
+    }
+    if (op.filterCondition === "draft") {
+      return list.filter((a) => a.status === "draft");
+    }
+    if (op.filterCondition === "all") {
+      return [...list];
+    }
+    if (op.matchQuery) {
+      const q = op.matchQuery.toLowerCase();
+      return list.filter(
+        (a) => a.title.toLowerCase().includes(q) || a.subjectSlug.toLowerCase().includes(q) || a.summary.toLowerCase().includes(q)
+      );
+    }
+    return [];
+  }
+  async applyArticleOp(op, store, nowIso, today, actorEmail, changes) {
+    const data = op.data || {};
+    if (op.action === "add") {
+      const title = String(data.title || "New BioScience Article");
+      const slug = String(data.slug || title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || `article-${Date.now()}`;
+      const article = {
+        id: `art-cmd-${Date.now()}`,
+        slug,
+        title,
+        subjectSlug: String(data.subjectSlug || "biotechnology"),
+        topicSlug: data.topicSlug ? String(data.topicSlug) : void 0,
+        summary: String(data.summary || title),
+        content: String(data.content || `<p>${data.summary || title}</p>`),
+        status: ["draft", "under_review", "approved", "published", "archived"].includes(data.status) ? data.status : "published",
+        sourceUrl: data.sourceUrl ? String(data.sourceUrl) : void 0,
+        verifiedBy: actorEmail,
+        lastVerifiedDate: today,
+        nextReviewDate: new Date(Date.now() + 30 * 864e5).toISOString().substring(0, 10),
+        author: String(data.author || "BioScience Editorial"),
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        revisions: []
+      };
+      store.articles.unshift(article);
+      changes.push({
+        action: "add",
+        target: "article",
+        status: "applied",
+        itemId: article.id,
+        itemTitle: article.title,
+        message: `Added article "${article.title}" (${article.status})`
+      });
+      return;
+    }
+    const matches = this.findArticles(op, store.articles);
+    if (matches.length === 0) {
+      changes.push({
+        action: op.action,
+        target: "article",
+        status: "skipped",
+        message: `No matching article found for ${op.id || op.matchQuery || "query"}.`
+      });
+      return;
+    }
+    if (op.action === "delete") {
+      const ids = new Set(matches.map((m) => m.id));
+      store.articles = store.articles.filter((a) => !ids.has(a.id));
+      for (const m of matches) {
+        changes.push({
+          action: "delete",
+          target: "article",
+          status: "applied",
+          itemId: m.id,
+          itemTitle: m.title,
+          message: `Deleted article "${m.title}"`
+        });
+      }
+      return;
+    }
+    if (op.action === "update" || op.action === "publish") {
+      for (const m of matches) {
+        Object.assign(m, data);
+        if (op.action === "publish") {
+          m.status = "published";
+        }
+        m.updatedAt = nowIso;
+        changes.push({
+          action: op.action,
+          target: "article",
+          status: "applied",
+          itemId: m.id,
+          itemTitle: m.title,
+          message: `Updated article "${m.title}"`
+        });
+      }
+      return;
+    }
+    if (op.action === "reverify") {
+      for (const m of matches) {
+        let note = "Editorial content & citation dates checked.";
+        if (m.sourceUrl) {
+          const check = await this.verifyPublicUrlReachable(m.sourceUrl);
+          note = check.note;
+        }
+        m.lastVerifiedDate = today;
+        m.nextReviewDate = new Date(Date.now() + 30 * 864e5).toISOString().substring(0, 10);
+        m.verifiedBy = actorEmail;
+        m.updatedAt = nowIso;
+        changes.push({
+          action: "reverify",
+          target: "article",
+          status: "applied",
+          itemId: m.id,
+          itemTitle: m.title,
+          message: `Re-verified article "${m.title}": ${note}`
+        });
+      }
+    }
+  }
+  async applyExamOp(op, store, nowIso, today, changes) {
+    const query = (op.id || op.matchQuery || "").toUpperCase();
+    const matches = op.filterCondition === "all" ? store.examinations : store.examinations.filter(
+      (e) => e.code.toUpperCase() === query || e.fullName.toUpperCase().includes(query)
+    );
+    if (matches.length === 0) {
+      changes.push({
+        action: op.action,
+        target: "examination",
+        status: "skipped",
+        message: `No matching exam found for ${op.id || op.matchQuery || "query"}.`
+      });
+      return;
+    }
+    if (op.action === "update") {
+      for (const exam of matches) {
+        Object.assign(exam, op.data || {});
+        exam.updatedAt = nowIso;
+        changes.push({
+          action: "update",
+          target: "examination",
+          status: "applied",
+          itemId: exam.code,
+          itemTitle: exam.code,
+          message: `Updated examination ${exam.code}`
+        });
+      }
+      return;
+    }
+    if (op.action === "reverify") {
+      for (const exam of matches) {
+        const proposals = await examinationMonitorEngine.monitorExam(exam.code);
+        exam.verificationDate = today;
+        exam.updatedAt = nowIso;
+        changes.push({
+          action: "reverify",
+          target: "examination",
+          status: "applied",
+          itemId: exam.code,
+          itemTitle: exam.code,
+          message: `Re-verified ${exam.code} against official portal (${proposals.length} change proposal(s) detected)`
+        });
+      }
+      return;
+    }
+    changes.push({
+      action: op.action,
+      target: "examination",
+      status: "skipped",
+      message: `Action "${op.action}" is not supported on core examinations (only update or reverify).`
+    });
+  }
+  applyPopupOp(op, store, nowIso, changes) {
+    const data = op.data || {};
+    if (op.action === "add") {
+      const sanitizedRoutes = Array.isArray(data.targetRoutes) ? data.targetRoutes.map((r) => String(r || "").trim()).filter((r) => r.startsWith("/") && !r.startsWith("//")) : void 0;
+      const popup = {
+        id: `pop-cmd-${Date.now()}`,
+        title: String(data.title || "BioScience Announcement"),
+        message: String(data.message || "Important update for BioScience Hub students."),
+        imageUrl: data.imageUrl ? String(data.imageUrl) : void 0,
+        bgColor: String(data.bgColor || "#0f172a"),
+        textColor: String(data.textColor || "#ffffff"),
+        position: data.position || "center_modal",
+        size: data.size || "medium",
+        borderRadius: data.borderRadius || "rounded-2xl",
+        startDateTime: data.startDateTime ? String(data.startDateTime) : void 0,
+        expiryDateTime: data.expiryDateTime ? String(data.expiryDateTime) : void 0,
+        displayDuration: typeof data.displayDuration === "number" ? data.displayDuration : 0,
+        frequency: data.frequency || "once_per_session",
+        enabled: typeof data.enabled === "boolean" ? data.enabled : true,
+        showCancelButton: typeof data.showCancelButton === "boolean" ? data.showCancelButton : true,
+        cancelButtonText: data.cancelButtonText || "Close",
+        buttons: [],
+        targetRoutes: sanitizedRoutes && sanitizedRoutes.length > 0 ? sanitizedRoutes : void 0,
+        excludeHome: typeof data.excludeHome === "boolean" ? data.excludeHome : Boolean(sanitizedRoutes && sanitizedRoutes.length > 0),
+        fieldCategory: data.fieldCategory ? String(data.fieldCategory) : void 0,
+        deadlineDate: data.deadlineDate ? String(data.deadlineDate) : void 0,
+        createdAt: nowIso,
+        updatedAt: nowIso
+      };
+      store.popups.unshift(popup);
+      changes.push({
+        action: "add",
+        target: "popup",
+        status: "applied",
+        itemId: popup.id,
+        itemTitle: popup.title,
+        message: `Added website popup "${popup.title}" (enabled: ${popup.enabled})`
+      });
+      return;
+    }
+    const matches = op.filterCondition === "all" ? [...store.popups] : store.popups.filter(
+      (p) => op.id && p.id === op.id || op.matchQuery && p.title.toLowerCase().includes(op.matchQuery.toLowerCase())
+    );
+    if (matches.length === 0) {
+      changes.push({
+        action: op.action,
+        target: "popup",
+        status: "skipped",
+        message: `No matching popup found for ${op.id || op.matchQuery || "query"}.`
+      });
+      return;
+    }
+    if (op.action === "delete") {
+      const ids = new Set(matches.map((m) => m.id));
+      store.dismissedDeadlinePopupKeys = store.dismissedDeadlinePopupKeys || [];
+      for (const m of matches) {
+        if (m.isAiDeadlineAlert && m.sourceEntityKey && m.deadlineDate) {
+          const key = `${m.sourceEntityKey}::${m.deadlineDate}`;
+          if (!store.dismissedDeadlinePopupKeys.includes(key)) {
+            store.dismissedDeadlinePopupKeys.push(key);
+          }
+        }
+      }
+      store.popups = store.popups.filter((p) => !ids.has(p.id));
+      for (const m of matches) {
+        changes.push({
+          action: "delete",
+          target: "popup",
+          status: "applied",
+          itemId: m.id,
+          itemTitle: m.title,
+          message: `Deleted popup "${m.title}"`
+        });
+      }
+      return;
+    }
+    if (op.action === "update") {
+      for (const m of matches) {
+        Object.assign(m, data);
+        m.updatedAt = nowIso;
+        changes.push({
+          action: "update",
+          target: "popup",
+          status: "applied",
+          itemId: m.id,
+          itemTitle: m.title,
+          message: `Updated popup "${m.title}"`
+        });
+      }
+    }
+  }
+  applySeoBannerOp(op, store, changes) {
+    const data = op.data || {};
+    if (op.action === "delete") {
+      store.seoSettings.announcementBanner.enabled = false;
+      changes.push({
+        action: "delete",
+        target: "seo_banner",
+        status: "applied",
+        itemTitle: "Announcement Banner",
+        message: "Disabled announcement banner"
+      });
+      return;
+    }
+    if (typeof data.enabled === "boolean") store.seoSettings.announcementBanner.enabled = data.enabled;
+    if (typeof data.text === "string") store.seoSettings.announcementBanner.text = data.text;
+    if (typeof data.linkUrl === "string") store.seoSettings.announcementBanner.linkUrl = data.linkUrl;
+    if (typeof data.websiteTitle === "string") store.seoSettings.websiteTitle = data.websiteTitle;
+    if (typeof data.metaDescription === "string") store.seoSettings.metaDescription = data.metaDescription;
+    if (typeof data.ogTitle === "string") store.seoSettings.ogTitle = data.ogTitle;
+    if (typeof data.ogDescription === "string") store.seoSettings.ogDescription = data.ogDescription;
+    if (typeof data.footerNotice === "string") store.seoSettings.footerNotice = data.footerNotice;
+    changes.push({
+      action: op.action,
+      target: "seo_banner",
+      status: "applied",
+      itemTitle: "Website Banner / SEO",
+      message: "Updated website banner / SEO settings"
+    });
+  }
+};
+var aiCommandEngine = new AiCommandEngine();
+
+// server/aiRoutes.ts
+var aiRouter = express2.Router();
+aiRouter.use(requireAdminAuth);
+aiRouter.get("/status", async (req, res) => {
+  const store = db.getData();
+  const cfg = store.aiConfig;
+  const schedulerStatus = schedulerEngine.getStatus();
+  const totalResearched = store.aiResearchQueue.length;
+  const pendingReview = store.aiResearchQueue.filter((r) => !r.isPublishedToLive && r.verificationStatus !== "Expired").length;
+  const verifiedCount = store.aiResearchQueue.filter((r) => r.verificationStatus === "Verified Official").length;
+  const pendingExamProposals = store.aiExamProposals.filter((p) => p.status === "pending_review").length;
+  res.json({
+    config: cfg,
+    scheduler: schedulerStatus,
+    metrics: {
+      totalResearched,
+      pendingReview,
+      verifiedCount,
+      pendingExamProposals,
+      monthlyUsageRequests: cfg.monthlyUsageRequests,
+      monthlyBudgetINR: 0,
+      zeroCostPolicyActive: true
+    },
+    activeProvider: cfg.activeProvider,
+    operatingMode: cfg.operatingMode
+  });
+});
+aiRouter.post("/health-check", requireRoles(["superadmin", "editor"]), async (req, res) => {
+  try {
+    const report = await aiEngine.getHealthReport();
+    res.json({
+      success: true,
+      report,
+      testedAt: (/* @__PURE__ */ new Date()).toISOString()
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message || "Failed to ping AI providers" });
+  }
+});
+aiRouter.post("/config", requireRoles(["superadmin"]), (req, res) => {
+  const { operatingMode, providerPriorities, providerSettings, autoScheduleEnabled, ollamaBaseUrl } = req.body || {};
+  const store = db.getData();
+  const validProviders = /* @__PURE__ */ new Set(["gemini", "groq", "openrouter", "ollama_gemma", "ollama_qwen"]);
+  if (operatingMode && ["research_only", "review_mode", "controlled_autonomous"].includes(operatingMode)) {
+    store.aiConfig.operatingMode = operatingMode;
+  }
+  if (Array.isArray(providerPriorities)) {
+    const filteredPriorities = providerPriorities.filter(
+      (p) => typeof p === "string" && validProviders.has(p)
+    );
+    if (filteredPriorities.length > 0) {
+      store.aiConfig.providerPriorities = Array.from(new Set(filteredPriorities));
+    }
+  }
+  if (providerSettings && typeof providerSettings === "object" && !Array.isArray(providerSettings)) {
+    for (const [key, val] of Object.entries(providerSettings)) {
+      if (validProviders.has(key) && store.aiConfig.providerSettings[key] && val && typeof val === "object") {
+        const cleanSetting = pickAllowedFields(val, ["enabled", "model", "priority"]);
+        store.aiConfig.providerSettings[key] = {
+          ...store.aiConfig.providerSettings[key],
+          ...cleanSetting
+        };
+      }
+    }
+  }
+  if (typeof autoScheduleEnabled === "boolean") {
+    store.aiConfig.autoScheduleEnabled = autoScheduleEnabled;
+  }
+  if (ollamaBaseUrl && typeof ollamaBaseUrl === "string") {
+    const safeUrl = sanitizeSafeHttpUrl(ollamaBaseUrl);
+    if (!safeUrl) {
+      return res.status(400).json({ error: "Ollama base URL must be a valid HTTP or HTTPS URL." });
+    }
+    store.aiConfig.ollamaBaseUrl = safeUrl.replace(/\/$/, "");
+  }
+  db.addAuditLog(
+    req.adminUser?.email || "admin",
+    req.adminUser?.role || "superadmin",
+    "AI_CONFIG_UPDATED",
+    "AI_ENGINE",
+    { operatingMode: store.aiConfig.operatingMode, autoScheduleEnabled }
+  );
+  db.save();
+  res.json({ success: true, config: store.aiConfig });
+});
+aiRouter.post("/research/run", requireRoles(["superadmin", "editor"]), async (req, res) => {
+  const { category, targetInstitution, targetExam, customQuery, maxResults } = req.body || {};
+  try {
+    const records = await webResearchEngine.conductResearchCycle({
+      category,
+      targetInstitution,
+      targetExam,
+      customQuery,
+      maxResults: maxResults ? parseInt(maxResults, 10) : 6
+    });
+    res.json({
+      success: true,
+      recordsFound: records.length,
+      records
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message || "Research cycle execution failed" });
+  }
+});
+aiRouter.get("/research/queue", (req, res) => {
+  const { status, category, search } = req.query;
+  const store = db.getData();
+  let items = [...store.aiResearchQueue];
+  if (status && typeof status === "string" && status !== "all") {
+    items = items.filter((i) => i.verificationStatus === status);
+  }
+  if (category && typeof category === "string" && category !== "all") {
+    items = items.filter((i) => i.category === category);
+  }
+  if (search && typeof search === "string") {
+    const s = search.toLowerCase();
+    items = items.filter(
+      (i) => i.title.toLowerCase().includes(s) || i.institution.toLowerCase().includes(s)
+    );
+  }
+  res.json({
+    total: items.length,
+    items
+  });
+});
+aiRouter.post("/research/verify/:id", requireRoles(["superadmin", "editor", "reviewer"]), async (req, res) => {
+  try {
+    const record = await verificationEngine.verifyRecord(req.params.id);
+    res.json({ success: true, record });
+  } catch (err) {
+    res.status(404).json({ error: err.message });
+  }
+});
+aiRouter.post("/research/publish/:id", requireRoles(["superadmin", "editor"]), async (req, res) => {
+  try {
+    const published = await verificationEngine.publishToLive(
+      req.params.id,
+      req.adminUser?.email || "admin"
+    );
+    res.json({ success: true, opportunity: published });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+aiRouter.post("/research/publish-all-verified", requireRoles(["superadmin", "editor"]), async (req, res) => {
+  const store = db.getData();
+  const eligible = store.aiResearchQueue.filter(
+    (r) => r.verificationStatus === "Verified Official" && !r.isPublishedToLive
+  );
+  const publishedItems = [];
+  for (const item of eligible) {
+    try {
+      const pub = await verificationEngine.publishToLive(item.id, req.adminUser?.email || "admin");
+      publishedItems.push(pub);
+    } catch (e) {
+      console.warn(`Failed to auto-publish ${item.id}:`, e.message);
+    }
+  }
+  res.json({
+    success: true,
+    publishedCount: publishedItems.length,
+    opportunities: publishedItems
+  });
+});
+aiRouter.delete("/research/:id", requireRoles(["superadmin", "editor"]), (req, res) => {
+  const store = db.getData();
+  const index = store.aiResearchQueue.findIndex((r) => r.id === req.params.id);
+  if (index === -1) {
+    return res.status(404).json({ error: "Record not found" });
+  }
+  const removed = store.aiResearchQueue.splice(index, 1)[0];
+  db.addAiActivityLog(
+    req.adminUser?.email || "admin",
+    "RESEARCH_RECORD_REJECTED",
+    "RESEARCH_QUEUE",
+    [removed.originalSourceUrl],
+    0,
+    "warning",
+    { id: removed.id, title: removed.title }
+  );
+  db.save();
+  res.json({ success: true, message: "Record rejected and removed from queue." });
+});
+aiRouter.get("/exams/proposals", (req, res) => {
+  const store = db.getData();
+  res.json(store.aiExamProposals || []);
+});
+aiRouter.post("/exams/monitor/:code", requireRoles(["superadmin", "editor"]), async (req, res) => {
+  const code = req.params.code;
+  if (!["GAT-B", "DBT-JRF", "GATE-BT", "IIT-JAM", "CUET-PG", "CSIR-NET"].includes(code)) {
+    return res.status(400).json({ error: "Invalid exam code. Must be one of the 6 supported examinations." });
+  }
+  try {
+    const proposals = await examinationMonitorEngine.monitorExam(code);
+    res.json({
+      success: true,
+      examCode: code,
+      proposalsGenerated: proposals.length,
+      proposals
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+aiRouter.post("/exams/proposals/:id/approve", requireRoles(["superadmin", "editor"]), async (req, res) => {
+  try {
+    const updatedExam = await examinationMonitorEngine.applyProposal(
+      req.params.id,
+      req.adminUser?.email || "admin"
+    );
+    res.json({ success: true, exam: updatedExam });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+aiRouter.post("/exams/proposals/:id/reject", requireRoles(["superadmin", "editor", "reviewer"]), (req, res) => {
+  const store = db.getData();
+  const proposal = store.aiExamProposals.find((p) => p.id === req.params.id);
+  if (!proposal) {
+    return res.status(404).json({ error: "Proposal not found" });
+  }
+  proposal.status = "rejected";
+  proposal.reviewedBy = req.adminUser?.email || "admin";
+  proposal.reviewedAt = (/* @__PURE__ */ new Date()).toISOString();
+  db.save();
+  res.json({ success: true, message: "Proposal rejected." });
+});
+aiRouter.get("/dispatches", (req, res) => {
+  const store = db.getData();
+  res.json(store.aiWeeklyDispatches || []);
+});
+aiRouter.post("/dispatches/generate", requireRoles(["superadmin", "editor"]), async (req, res) => {
+  try {
+    const draft = await weeklyDispatchEngine.generateWeeklyDispatchDraft();
+    res.json({ success: true, draft });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+aiRouter.post("/dispatches/:id/publish", requireRoles(["superadmin", "editor"]), (req, res) => {
+  const store = db.getData();
+  const draft = store.aiWeeklyDispatches.find((d) => d.id === req.params.id);
+  if (!draft) {
+    return res.status(404).json({ error: "Dispatch draft not found" });
+  }
+  draft.status = "published";
+  draft.publishedAt = (/* @__PURE__ */ new Date()).toISOString();
+  draft.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+  db.addAuditLog(
+    req.adminUser?.email || "admin",
+    req.adminUser?.role || "editor",
+    "WEEKLY_DISPATCH_PUBLISHED",
+    "NEWSLETTER",
+    { id: draft.id, weekNumber: draft.weekNumber, year: draft.year }
+  );
+  db.save();
+  res.json({ success: true, draft });
+});
+aiRouter.get("/logs", (req, res) => {
+  const store = db.getData();
+  const { provider, status, search, limit } = req.query;
+  let logs = [...store.aiActivityLogs];
+  if (provider && typeof provider === "string" && provider !== "all") {
+    logs = logs.filter((l) => l.providerUsed === provider);
+  }
+  if (status && typeof status === "string" && status !== "all") {
+    logs = logs.filter((l) => l.status === status);
+  }
+  if (search && typeof search === "string") {
+    const s = search.toLowerCase();
+    logs = logs.filter((l) => l.action.toLowerCase().includes(s) || l.taskType.toLowerCase().includes(s));
+  }
+  const max = limit ? Math.min(500, Math.max(1, parseInt(limit, 10) || 100)) : 100;
+  res.json({
+    total: logs.length,
+    logs: logs.slice(0, max)
+  });
+});
+aiRouter.post("/tasks/run-daily", requireRoles(["superadmin", "editor"]), async (req, res) => {
+  try {
+    const result = await schedulerEngine.runDailyCycle();
+    res.json({ success: true, result });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+aiRouter.post("/tasks/run-all-now", requireRoles(["superadmin", "editor"]), async (req, res) => {
+  try {
+    const result = await schedulerEngine.runCatchUpTasksToday({ checkLinks: true, force: true });
+    res.json({ success: true, result });
+  } catch (err) {
+    res.status(500).json({ error: err.message || "Catch-up execution failed" });
+  }
+});
+aiRouter.post("/tasks/audit-expired", requireRoles(["superadmin", "editor"]), async (req, res) => {
+  try {
+    const result = await verificationEngine.auditAndQuarantineSiteContent({
+      checkLinks: true,
+      actorEmail: req.adminUser?.email || "admin_audit"
+    });
+    res.json({ success: true, result });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+aiRouter.get("/command/history", (req, res) => {
+  res.json({ history: aiCommandEngine.getUndoHistory() });
+});
+aiRouter.post(
+  "/command",
+  requireRoles(["superadmin", "editor"]),
+  async (req, res) => {
+    const { prompt, dryRun, operations, summary } = req.body || {};
+    try {
+      const actorEmail = req.adminUser?.email || "admin";
+      if (Array.isArray(operations) && operations.length > 0) {
+        const promptLabel = typeof prompt === "string" && prompt.trim() ? prompt.trim() : "Confirmed AI plan";
+        const summaryLabel = typeof summary === "string" && summary.trim() ? summary.trim() : "Applied confirmed operations";
+        const execution2 = await aiCommandEngine.executeOperations(
+          operations,
+          actorEmail,
+          promptLabel,
+          summaryLabel
+        );
+        return res.json({
+          success: true,
+          dryRun: false,
+          plan: {
+            summary: summaryLabel,
+            operations,
+            provider: "confirmed_plan",
+            model: "admin_confirmed"
+          },
+          execution: execution2,
+          undoHistory: aiCommandEngine.getUndoHistory()
+        });
+      }
+      if (!prompt || typeof prompt !== "string" || prompt.trim().length < 3) {
+        return res.status(400).json({ error: "Please write a clear prompt describing what data to add, change, remove, or re-verify." });
+      }
+      const cleanPrompt = prompt.trim().slice(0, 2e3);
+      const plan = await aiCommandEngine.parsePrompt(cleanPrompt);
+      if (dryRun === true) {
+        return res.json({
+          success: true,
+          dryRun: true,
+          plan,
+          undoHistory: aiCommandEngine.getUndoHistory()
+        });
+      }
+      const execution = await aiCommandEngine.executeOperations(
+        plan.operations,
+        actorEmail,
+        cleanPrompt,
+        plan.summary
+      );
+      res.json({
+        success: true,
+        dryRun: false,
+        plan,
+        execution,
+        undoHistory: aiCommandEngine.getUndoHistory()
+      });
+    } catch (err) {
+      res.status(500).json({ error: err.message || "AI Command execution failed." });
+    }
+  }
+);
+aiRouter.post(
+  "/command/undo",
+  requireRoles(["superadmin", "editor"]),
+  (req, res) => {
+    const result = aiCommandEngine.undoLastCommand(req.adminUser?.email || "admin");
+    if (!result.restored) {
+      return res.status(400).json({ error: "No recent AI command snapshot available to undo." });
+    }
+    res.json({
+      success: true,
+      ...result,
+      undoHistory: aiCommandEngine.getUndoHistory()
+    });
+  }
+);
+aiRouter.get("/deadlines/preview", (req, res) => {
+  const windowDaysRaw = Number(req.query.windowDays);
+  const windowDays = Number.isFinite(windowDaysRaw) && windowDaysRaw > 0 && windowDaysRaw <= 180 ? windowDaysRaw : 45;
+  const scan = deadlineMonitorEngine.scanAllDeadlines(windowDays);
+  const store = db.getData();
+  const activeAlertPopups = (store.popups || []).filter((p) => p.isAiDeadlineAlert);
+  res.json({
+    todayIST: scan.todayIST,
+    tomorrowIST: scan.tomorrowIST,
+    scannedCount: scan.allUpcoming.length,
+    withinWindow: scan.withinWindow,
+    liveToday: scan.liveToday,
+    allUpcoming: scan.allUpcoming,
+    scheduledPopups: activeAlertPopups.map((p) => ({
+      id: p.id,
+      title: p.title,
+      fieldCategory: p.fieldCategory,
+      targetRoutes: p.targetRoutes,
+      excludeHome: p.excludeHome,
+      deadlineDate: p.deadlineDate,
+      startDateTime: p.startDateTime,
+      expiryDateTime: p.expiryDateTime,
+      enabled: p.enabled
+    }))
+  });
+});
+aiRouter.post(
+  "/deadlines/scan",
+  requireRoles(["superadmin", "editor"]),
+  async (req, res) => {
+    try {
+      const { windowDays, useAiCopy } = req.body || {};
+      const parsedDays = typeof windowDays === "number" && windowDays > 0 && windowDays <= 180 ? windowDays : 45;
+      const result = await deadlineMonitorEngine.syncDeadlinePopups({
+        windowDays: parsedDays,
+        useAiCopy: useAiCopy !== false,
+        actorEmail: req.adminUser?.email || "admin"
+      });
+      res.json({ success: true, ...result });
+    } catch (err) {
+      res.status(500).json({ error: err?.message || "Deadline scan failed." });
+    }
+  }
+);
+aiRouter.post(
+  "/deadlines/reset-dismissed",
+  requireRoles(["superadmin", "editor"]),
+  (req, res) => {
+    const store = db.getData();
+    store.dismissedDeadlinePopupKeys = [];
+    db.save();
+    res.json({ success: true });
+  }
+);
+
+// server/publicRoutes.ts
+import express3 from "express";
+var publicRouter = express3.Router();
+var newsletterLimiter = new BoundedSlidingWindowLimiter(8, 10 * 60 * 1e3);
+var contactLimiter = new BoundedSlidingWindowLimiter(6, 15 * 60 * 1e3);
+var EMAIL_REGEX2 = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function isServerDeadlinePast(deadline, now) {
+  if (!deadline) return false;
+  const trimmed = deadline.trim();
+  if (!trimmed) return false;
+  const lower = trimmed.toLowerCase();
+  if (lower.includes("rolling") || lower.includes("not notified") || lower.includes("tentative") || lower.includes("awaited") || lower.includes("unverified")) {
+    return false;
+  }
+  const iso = /^(\d{4}-\d{2}-\d{2})/.exec(trimmed);
+  if (iso) {
+    const endOfDay2 = /* @__PURE__ */ new Date(`${iso[1]}T23:59:59.999Z`);
+    return !Number.isNaN(endOfDay2.getTime()) && endOfDay2.getTime() < now.getTime();
+  }
+  const parsed = Date.parse(trimmed);
+  if (Number.isNaN(parsed)) return false;
+  const endOfDay = new Date(parsed);
+  endOfDay.setUTCHours(23, 59, 59, 999);
+  return endOfDay.getTime() < now.getTime();
+}
+function normalizePublicSubject(sub) {
+  const filteredUnits = (sub.units || []).map((unit) => ({
+    ...unit,
+    chapters: (unit.chapters || []).map((ch) => ({
+      ...ch,
+      topics: (ch.topics || []).filter((t) => t.isPublished !== false)
+    }))
+  }));
+  const hasCmsUnits = filteredUnits.length > 0;
+  const actualTopicsCount = hasCmsUnits ? filteredUnits.reduce(
+    (uAcc, unit) => uAcc + (unit.chapters || []).reduce(
+      (cAcc, ch) => cAcc + (Array.isArray(ch.topics) ? ch.topics.length : 0),
+      0
+    ),
+    0
+  ) : 12;
+  return {
+    ...sub,
+    units: filteredUnits,
+    unitsCount: hasCmsUnits ? filteredUnits.length : 4,
+    topicsCount: actualTopicsCount
+  };
+}
+publicRouter.get("/opportunities", (req, res) => {
+  const { type } = req.query;
+  const store = db.getData();
+  const now = /* @__PURE__ */ new Date();
+  let list = (store.opportunities || []).filter((o) => {
+    if (o.publicationStatus !== "published") return false;
+    const verificationStatusStr = String(o.verificationStatus || "").trim().toUpperCase();
+    const isOfficiallyVerified = verificationStatusStr === "VERIFIED" || verificationStatusStr === "VERIFIED_OFFICIAL";
+    if (!isOfficiallyVerified) return false;
+    if (isServerDeadlinePast(o.deadline, now)) return false;
+    return true;
+  });
+  if (type && typeof type === "string" && type !== "all") {
+    list = list.filter((o) => o.type === type);
+  }
+  const mapped = list.map((opp) => {
+    const isPast = isServerDeadlinePast(opp.deadline, now);
+    const isAiCurated = opp.id.startsWith("opp-ai-");
+    const verificationStatusStr = String(opp.verificationStatus || "").trim().toUpperCase();
+    const isOfficiallyVerified = verificationStatusStr === "VERIFIED" || verificationStatusStr === "VERIFIED_OFFICIAL";
+    return {
+      id: opp.id,
+      title: opp.title,
+      slug: opp.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
+      organization: opp.organization,
+      type: opp.type,
+      category: opp.type === "job" ? "Government" : opp.type,
+      qualification: opp.qualification || opp.eligibility,
+      experienceLevel: "Entry Level / Freshers",
+      location: opp.location || "India",
+      eligibility: opp.eligibility,
+      salaryOrStipend: opp.stipendOrSalary || "As per official norms",
+      applicationOpeningDate: opp.openingDate,
+      applicationDeadline: opp.deadline,
+      officialNotificationUrl: opp.officialNotificationUrl,
+      officialApplicationUrl: opp.applicationUrl || opp.officialNotificationUrl,
+      sourceUrl: opp.sourceUrl || opp.officialNotificationUrl,
+      sourceCitation: `${opp.organization} Official Notification Portal`,
+      sourcePublicationDate: opp.openingDate,
+      lastVerifiedDate: opp.lastVerifiedDate || opp.updatedAt?.substring(0, 10),
+      applicationStatus: isPast ? "EXPIRED" : "OPEN",
+      verificationStatus: isOfficiallyVerified ? "VERIFIED_OFFICIAL" : "UNVERIFIED",
+      isVerified: isOfficiallyVerified,
+      archivedStatus: isPast,
+      jobDescription: opp.description,
+      isAiResearched: isAiCurated,
+      verifiedBy: opp.verifiedBy || "BioScience Hub Verification Engine"
+    };
+  });
+  res.json({
+    total: mapped.length,
+    opportunities: mapped
+  });
+});
+publicRouter.get("/exams", (req, res) => {
+  const store = db.getData();
+  res.json({
+    total: store.examinations.length,
+    examinations: store.examinations || []
+  });
+});
+publicRouter.get("/dispatches", (req, res) => {
+  const store = db.getData();
+  const published = (store.aiWeeklyDispatches || []).filter((d) => d.status === "published");
+  res.json({
+    total: published.length,
+    dispatches: published
+  });
+});
+publicRouter.post("/newsletter/subscribe", (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || "unknown";
+  const rate = newsletterLimiter.check(`newsletter:${ip}`);
+  if (!rate.allowed) {
+    return res.status(429).json({
+      error: `Too many subscription requests. Please try again in ${rate.retryAfterSec}s.`
+    });
+  }
+  const { email, preferredCategories } = req.body || {};
+  if (!email || typeof email !== "string") {
+    return res.status(400).json({ error: "Valid email address is required." });
+  }
+  const cleanEmail = email.toLowerCase().trim();
+  if (cleanEmail.length > 180 || !EMAIL_REGEX2.test(cleanEmail)) {
+    return res.status(400).json({ error: "Valid email address is required." });
+  }
+  const safeCategories = Array.isArray(preferredCategories) ? preferredCategories.filter((c) => typeof c === "string").map((c) => c.trim().slice(0, 50)).filter(Boolean).slice(0, 10) : void 0;
+  const store = db.getData();
+  const existing = store.newsletterSubscribers.find((s) => s.email === cleanEmail);
+  if (existing) {
+    if (existing.status === "unsubscribed") {
+      existing.status = "active";
+      existing.preferredCategories = safeCategories || existing.preferredCategories;
+      db.save();
+    }
+    return res.json({ success: true, message: "Subscription preferences updated successfully." });
+  }
+  const newSub = {
+    id: "sub-" + Date.now(),
+    email: cleanEmail,
+    subscribedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    status: "active",
+    preferredCategories: safeCategories && safeCategories.length > 0 ? safeCategories : ["Jobs", "Exams", "Internships"]
+  };
+  store.newsletterSubscribers.push(newSub);
+  db.save();
+  res.json({
+    success: true,
+    message: "Successfully subscribed to BioScience Hub Weekly Dispatch!"
+  });
+});
+publicRouter.get("/subjects", (req, res) => {
+  const store = db.getData();
+  const active = (store.subjects || []).filter((s) => s.isPublished !== false).map(normalizePublicSubject);
+  res.json({
+    total: active.length,
+    subjects: active
+  });
+});
+publicRouter.get("/subjects/:slug", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  const store = db.getData();
+  const sub = (store.subjects || []).find(
+    (s) => s.isPublished !== false && (s.slug === req.params.slug || s.id === req.params.slug)
+  );
+  if (!sub) {
+    return res.status(404).json({ error: "Subject not found" });
+  }
+  res.json(normalizePublicSubject(sub));
+});
+publicRouter.get("/seo", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  const seo = db.getData().seoSettings;
+  const social = seo.socialLinks || {};
+  res.json({
+    websiteTitle: seo.websiteTitle,
+    metaDescription: seo.metaDescription,
+    ogTitle: seo.ogTitle,
+    ogDescription: seo.ogDescription,
+    siteName: seo.siteName || "BioScience Hub",
+    tagline: seo.tagline || "Indian Biotechnology Knowledge Ecosystem",
+    officialEmail: seo.officialEmail || "",
+    footerNotice: seo.footerNotice,
+    socialLinks: {
+      ...social,
+      whatsappChannel: social.whatsappChannel || "",
+      linkedinPage: social.linkedinPage || social.linkedin || ""
+    },
+    announcementBanner: seo.announcementBanner || { enabled: false, text: "", linkUrl: "" }
+  });
+});
+publicRouter.get("/ecosystem", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  const eco = db.getData().ecosystemSettings;
+  const flags = eco.activeFlags || {};
+  res.json({
+    home: eco.home || "https://biosciencemastery.vercel.app/",
+    examsPortal: eco.examsPortal || "https://biosciencemastery.vercel.app/",
+    gatB: eco.gatB || eco.gatBCourse || "https://biosciencemastery.vercel.app/",
+    dbtJrf: eco.dbtJrf || eco.dbtJrfDestination || eco.examsPortal || "https://biosciencemastery.vercel.app/",
+    gateBt: eco.gateBt || eco.gateBtDestination || eco.examsPortal || "https://biosciencemastery.vercel.app/",
+    iitJam: eco.iitJam || eco.jamDestination || eco.examsPortal || "https://biosciencemastery.vercel.app/",
+    cuetPg: eco.cuetPg || eco.cuetDestination || eco.examsPortal || "https://biosciencemastery.vercel.app/",
+    csirNet: eco.csirNet || eco.netDestination || eco.examsPortal || "https://biosciencemastery.vercel.app/",
+    activeFlags: {
+      home: flags.home ?? flags.homepageBanner ?? true,
+      examsPortal: flags.examsPortal ?? flags.navbarLink ?? true,
+      gatB: flags.gatB ?? flags.examButtons ?? true,
+      dbtJrf: flags.dbtJrf ?? flags.examButtons ?? true,
+      gateBt: flags.gateBt ?? flags.examButtons ?? true,
+      iitJam: flags.iitJam ?? flags.examButtons ?? true,
+      cuetPg: flags.cuetPg ?? flags.examButtons ?? true,
+      csirNet: flags.csirNet ?? flags.examButtons ?? true
+    }
+  });
+});
+publicRouter.get("/articles", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  const { subjectSlug, topicSlug } = req.query;
+  const store = db.getData();
+  let list = (store.articles || []).filter((a) => a.status === "published" || a.status === "approved");
+  if (typeof subjectSlug === "string" && subjectSlug.trim()) {
+    const cleanSub = subjectSlug.trim().toLowerCase();
+    list = list.filter((a) => String(a.subjectSlug || "").toLowerCase() === cleanSub);
+  }
+  if (typeof topicSlug === "string" && topicSlug.trim()) {
+    const cleanTopic = topicSlug.trim().toLowerCase();
+    list = list.filter((a) => String(a.topicSlug || "").toLowerCase() === cleanTopic);
+  }
+  const mapped = list.map((a) => ({
+    id: a.id,
+    slug: a.slug,
+    title: a.title,
+    subjectSlug: a.subjectSlug,
+    topicSlug: a.topicSlug,
+    summary: a.summary,
+    content: a.content,
+    sourceUrl: a.sourceUrl,
+    lastVerifiedDate: a.lastVerifiedDate,
+    author: a.author,
+    updatedAt: a.updatedAt
+  }));
+  res.json({
+    total: mapped.length,
+    articles: mapped
+  });
+});
+publicRouter.get("/news", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  const store = db.getData();
+  const list = (store.newsItems || []).filter((n) => (n.status ? n.status === "published" : n.isPublished !== false) && n.isVerified !== false).map((n) => ({
+    ...n,
+    sourceName: n.sourceName || n.sourceOutlet || "BioScience Hub Editorial",
+    content: Array.isArray(n.content) ? n.content.join("\n\n") : String(n.content || n.summary || ""),
+    status: n.status || "published"
+  })).sort((a, b) => new Date(b.publishedDate || b.updatedAt || 0).getTime() - new Date(a.publishedDate || a.updatedAt || 0).getTime());
+  res.json({
+    total: list.length,
+    news: list
+  });
+});
+publicRouter.get("/banners/active", (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  const store = db.getData();
+  const banners = store.banners || [];
+  const pickActive = (placement) => {
+    const match = banners.find((b) => b.placement === placement && b.enabled && b.isPrimary) || banners.find((b) => b.placement === placement && b.enabled) || null;
+    if (!match) return null;
+    return {
+      id: match.id,
+      placement: match.placement,
+      sizePreset: match.sizePreset,
+      customDimensions: match.customDimensions,
+      sponsoredLabel: match.sponsoredLabel || "Sponsored",
+      bannerText: match.bannerText || "",
+      buttonText: match.buttonText || "Explore",
+      destinationUrl: match.destinationUrl,
+      bgColor: match.bgColor || "",
+      textColor: match.textColor || "",
+      imageUrl: match.imageUrl || ""
+    };
+  };
+  res.json({
+    aboveFooter: pickActive("above_footer"),
+    dashboardTop: pickActive("dashboard_top")
+  });
+});
+publicRouter.post("/contact", (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || "unknown";
+  const rate = contactLimiter.check(`contact:${ip}`);
+  if (!rate.allowed) {
+    return res.status(429).json({
+      error: `Too many contact submissions. Please wait ${rate.retryAfterSec}s before trying again.`
+    });
+  }
+  const clean = stripDangerousKeys(req.body || {});
+  const name = typeof clean.name === "string" ? clean.name.trim() : "";
+  const email = typeof clean.email === "string" ? clean.email.trim().toLowerCase() : "";
+  const subject = typeof clean.subject === "string" ? clean.subject.trim() : "";
+  const message = typeof clean.message === "string" ? clean.message.trim() : "";
+  if (name.length < 2 || name.length > 120) {
+    return res.status(400).json({ error: "Please provide your full name (2-120 characters)." });
+  }
+  if (!email || email.length > 180 || !EMAIL_REGEX2.test(email)) {
+    return res.status(400).json({ error: "Please provide a valid email address." });
+  }
+  if (subject.length < 3 || subject.length > 180) {
+    return res.status(400).json({ error: "Please provide an inquiry subject (3-180 characters)." });
+  }
+  if (message.length < 10 || message.length > 4e3) {
+    return res.status(400).json({ error: "Please enter a descriptive message (10-4000 characters)." });
+  }
+  const store = db.getData();
+  const entry = {
+    id: `cnt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    name,
+    email,
+    subject,
+    message,
+    submittedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    status: "unread"
+  };
+  store.contactSubmissions.unshift(entry);
+  db.save();
+  res.json({
+    success: true,
+    id: entry.id,
+    message: "Your inquiry has been submitted to the BioScience Hub editorial desk."
+  });
+});
+
+// server/assistantRoutes.ts
+import express4 from "express";
+import crypto6 from "crypto";
+var assistantRouter = express4.Router();
+assistantRouter.use(express4.json({ limit: "5mb" }));
+var SERVER_EPHEMERAL_SECRET = crypto6.randomBytes(32).toString("hex");
+function getHmacSecret() {
+  return process.env.ASSISTANT_TOKEN_SECRET || process.env.ADMIN_SESSION_SECRET || SERVER_EPHEMERAL_SECRET;
+}
+function signOwnerToken(claims) {
+  const payload = Buffer.from(JSON.stringify(claims), "utf8").toString("base64url");
+  const sig = crypto6.createHmac("sha256", getHmacSecret()).update(payload).digest("hex");
+  return `${payload}.${sig}`;
+}
+function verifyOwnerToken(token) {
+  if (!token || typeof token !== "string") return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  if (!payload || !sig) return null;
+  const expectedSig = crypto6.createHmac("sha256", getHmacSecret()).update(payload).digest("hex");
+  const sigBuf = Buffer.from(sig, "utf8");
+  const expectedBuf = Buffer.from(expectedSig, "utf8");
+  if (sigBuf.length !== expectedBuf.length || !crypto6.timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (!parsed || !parsed.ownerHash || !parsed.ownerType || typeof parsed.exp !== "number") {
+      return null;
+    }
+    if (Date.now() > parsed.exp) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+var verifiedSupabaseCache = /* @__PURE__ */ new Map();
+async function verifySupabaseBearer(accessToken) {
+  const cached = verifiedSupabaseCache.get(accessToken);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.userId;
+  }
+  const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+  const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !supabaseKey) return null;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5e3);
+    const res = await fetch(`${supabaseUrl.replace(/\/$/, "")}/auth/v1/user`, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        apikey: supabaseKey
+      },
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data && typeof data.id === "string" && data.id.length > 0) {
+      if (verifiedSupabaseCache.size >= 2e3) {
+        const firstKey = verifiedSupabaseCache.keys().next().value;
+        if (firstKey !== void 0) verifiedSupabaseCache.delete(firstKey);
+      }
+      verifiedSupabaseCache.set(accessToken, {
+        userId: data.id,
+        expiresAt: Date.now() + 5 * 60 * 1e3
+      });
+      return data.id;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+function hashOwnerKey(rawKey) {
+  return crypto6.createHash("sha256").update(rawKey).digest("hex");
+}
+function getClientIp2(req) {
+  return req.ip || req.socket.remoteAddress || "unknown";
+}
+var minuteRateMap = /* @__PURE__ */ new Map();
+var dailyUsageMap = /* @__PURE__ */ new Map();
+var activeVoiceSessions = /* @__PURE__ */ new Map();
+function cleanupExpiredVoiceSessions() {
+  const cutoff = Date.now() - 2 * 60 * 1e3;
+  for (const [id, ts] of activeVoiceSessions.entries()) {
+    if (ts < cutoff) activeVoiceSessions.delete(id);
+  }
+}
+function pruneBoundedMap(map, maxEntries) {
+  if (map.size >= maxEntries) {
+    const firstKey = map.keys().next().value;
+    if (firstKey !== void 0) map.delete(firstKey);
+  }
+}
+function checkRateLimit(rateKey) {
+  const cfg = db.getData().assistantConfig;
+  const maxPerMin = Math.max(3, cfg.rateLimitPerMinute || 18);
+  const maxDaily = Math.max(10, cfg.dailyMessageCap || 120);
+  const now = Date.now();
+  const timestamps = (minuteRateMap.get(rateKey) || []).filter((t) => now - t < 60 * 1e3);
+  if (timestamps.length >= maxPerMin) {
+    const oldest = timestamps[0];
+    const retryAfterSec = Math.max(5, Math.ceil((60 * 1e3 - (now - oldest)) / 1e3));
+    minuteRateMap.set(rateKey, timestamps);
+    return {
+      allowed: false,
+      reason: `Too many messages sent too quickly. Please wait ${retryAfterSec}s before sending another message.`,
+      retryAfterSec
+    };
+  }
+  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const daily = dailyUsageMap.get(rateKey);
+  if (daily && daily.day === today && daily.count >= maxDaily) {
+    return {
+      allowed: false,
+      reason: "Daily assistant message limit reached for this session. Please try again tomorrow.",
+      retryAfterSec: 3600
+    };
+  }
+  pruneBoundedMap(minuteRateMap, 5e3);
+  pruneBoundedMap(dailyUsageMap, 5e3);
+  timestamps.push(now);
+  minuteRateMap.set(rateKey, timestamps);
+  if (!daily || daily.day !== today) {
+    dailyUsageMap.set(rateKey, { day: today, count: 1 });
+  } else {
+    daily.count += 1;
+  }
+  return { allowed: true };
+}
+function extractOwner(req) {
+  const token = req.headers["x-assistant-owner-token"];
+  if (typeof token === "string") {
+    return verifyOwnerToken(token);
+  }
+  return null;
+}
+var STARTER_SUGGESTIONS = [
+  "CSIR-NET aur GATE-BT mein kya difference hai?",
+  "CRISPR-Cas9 ko simple Hinglish mein samjhao.",
+  "GAT-B exam ke liye best preparation strategy kya hai?",
+  "PCR troubleshooting steps batao.",
+  "BioScience Mastery platform kaise use karein?",
+  "Explain enzyme kinetics simply."
+];
+assistantRouter.get("/config", (_req, res) => {
+  const store = db.getData();
+  const cfg = store.assistantConfig;
+  const capabilities = assistantEngine.getCapabilities();
+  const resolvedVoiceName = assistantEngine.resolveSafeMaleVoice(cfg.voiceName);
+  const resolvedVoiceModel = assistantEngine.resolveSafeTtsModel(cfg.voiceModel);
+  res.json({
+    enabled: cfg.enabled,
+    voiceEnabled: cfg.voiceEnabled,
+    assistantName: cfg.assistantName,
+    welcomeMessageEn: cfg.welcomeMessageEn,
+    welcomeMessageHinglish: cfg.welcomeMessageHinglish,
+    voiceWelcomeHinglish: cfg.voiceWelcomeHinglish,
+    allowGuestAccess: cfg.allowGuestAccess,
+    voiceGender: "male",
+    voiceName: resolvedVoiceName,
+    voiceModel: resolvedVoiceModel,
+    speakingSpeed: typeof cfg.speakingSpeed === "number" ? cfg.speakingSpeed : 1,
+    voiceTtsMode: cfg.voiceTtsMode,
+    maxMessageLength: cfg.maxMessageLength,
+    starterSuggestions: STARTER_SUGGESTIONS,
+    status: {
+      chatAvailable: cfg.enabled && capabilities.chatAvailable,
+      voiceAvailable: cfg.enabled && cfg.voiceEnabled && capabilities.chatAvailable,
+      serverVoiceAvailable: capabilities.serverVoiceAvailable,
+      activeProvider: capabilities.activeAdminProvider
+    }
+  });
+});
+assistantRouter.post("/session-init", async (req, res) => {
+  const cfg = db.getData().assistantConfig;
+  if (!cfg.enabled) {
+    return res.status(403).json({ error: "Virtual Assistant is currently disabled by administrator." });
+  }
+  const authHeader = req.headers.authorization;
+  const bearer = authHeader?.startsWith("Bearer ") ? authHeader.substring(7).trim() : "";
+  const { userId, clientSecret, guestId } = req.body || {};
+  let ownerType = "guest";
+  let ownerKey = "";
+  if (bearer && bearer !== "undefined" && bearer !== "null") {
+    const verifiedSupabaseId = await verifySupabaseBearer(bearer);
+    if (verifiedSupabaseId) {
+      ownerType = "member";
+      ownerKey = `supabase:${verifiedSupabaseId}`;
+    }
+  }
+  if (!ownerKey && typeof userId === "string" && userId.trim().length > 0) {
+    if (typeof clientSecret !== "string" || clientSecret.trim().length < 16) {
+      return res.status(400).json({ error: "Valid client session secret is required for member history binding." });
+    }
+    ownerType = "member";
+    ownerKey = `local:${userId.trim()}:${clientSecret.trim()}`;
+  }
+  if (!ownerKey) {
+    if (!cfg.allowGuestAccess) {
+      return res.status(401).json({ error: "Please sign in to your BioScience Hub account to use the Virtual Assistant." });
+    }
+    const safeGuestId = typeof guestId === "string" && guestId.trim().length >= 8 ? guestId.trim().slice(0, 80) : crypto6.randomUUID();
+    ownerType = "guest";
+    ownerKey = `guest:${safeGuestId}`;
+  }
+  const ownerHash = hashOwnerKey(ownerKey);
+  const claims = {
+    ownerHash,
+    ownerType,
+    exp: Date.now() + 7 * 24 * 60 * 60 * 1e3
+  };
+  const ownerToken = signOwnerToken(claims);
+  res.json({
+    ownerToken,
+    ownerType
+  });
+});
+assistantRouter.get("/conversations", (req, res) => {
+  const owner = extractOwner(req);
+  if (!owner) {
+    return res.status(401).json({ error: "Missing or invalid assistant session token." });
+  }
+  if (owner.ownerType !== "member") {
+    return res.json({ conversations: [] });
+  }
+  const store = db.getData();
+  const list = (store.assistantConversations || []).filter((c) => c.ownerHash === owner.ownerHash).sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()).map((c) => ({
+    id: c.id,
+    title: c.title,
+    messageCount: c.messages.length,
+    createdAt: c.createdAt,
+    updatedAt: c.updatedAt,
+    preview: c.messages[c.messages.length - 1]?.content?.slice(0, 90) || ""
+  }));
+  res.json({ conversations: list });
+});
+assistantRouter.get("/conversations/:id", (req, res) => {
+  const owner = extractOwner(req);
+  if (!owner) {
+    return res.status(401).json({ error: "Missing or invalid assistant session token." });
+  }
+  const { id } = req.params;
+  const store = db.getData();
+  const conv = (store.assistantConversations || []).find((c) => c.id === id);
+  if (!conv) {
+    return res.status(404).json({ error: "Conversation not found." });
+  }
+  if (conv.ownerHash !== owner.ownerHash) {
+    return res.status(403).json({ error: "Forbidden: You do not have access to this conversation." });
+  }
+  res.json({ conversation: conv });
+});
+assistantRouter.delete("/conversations/:id", (req, res) => {
+  const owner = extractOwner(req);
+  if (!owner) {
+    return res.status(401).json({ error: "Missing or invalid assistant session token." });
+  }
+  const { id } = req.params;
+  const store = db.getData();
+  const idx = (store.assistantConversations || []).findIndex((c) => c.id === id);
+  if (idx === -1) {
+    return res.status(404).json({ error: "Conversation not found." });
+  }
+  if (store.assistantConversations[idx].ownerHash !== owner.ownerHash) {
+    return res.status(403).json({ error: "Forbidden: You cannot delete another user conversation." });
+  }
+  store.assistantConversations.splice(idx, 1);
+  db.save();
+  res.json({ success: true });
+});
+assistantRouter.post("/chat", async (req, res) => {
+  const store = db.getData();
+  const cfg = store.assistantConfig;
+  if (!cfg.enabled) {
+    return res.status(403).json({ error: "Virtual Assistant is currently disabled.", code: "assistant_disabled" });
+  }
+  const owner = extractOwner(req);
+  if (!owner) {
+    return res.status(401).json({ error: "Assistant session expired or invalid. Refreshing session...", code: "invalid_session" });
+  }
+  if (owner.ownerType === "guest" && !cfg.allowGuestAccess) {
+    return res.status(401).json({ error: "Guest access is disabled. Please sign in to continue.", code: "auth_required" });
+  }
+  const {
+    message,
+    conversationId,
+    history: clientHistory,
+    mode = "text",
+    routeContext,
+    stream = true
+  } = req.body || {};
+  if (typeof message !== "string" || message.trim().length === 0) {
+    return res.status(400).json({ error: "Message text cannot be empty.", code: "invalid_input" });
+  }
+  const hardMaxLen = Math.min(4e3, Math.max(200, cfg.maxMessageLength || 1500));
+  const cleanMessage = message.trim();
+  if (cleanMessage.length > hardMaxLen) {
+    return res.status(400).json({
+      error: `Message exceeds the maximum length of ${hardMaxLen} characters.`,
+      code: "message_too_long"
+    });
+  }
+  const rateKey = `${owner.ownerHash}:${getClientIp2(req)}`;
+  const rate = checkRateLimit(rateKey);
+  if (!rate.allowed) {
+    store.assistantStats.rateLimitedCount += 1;
+    db.save();
+    return res.status(429).json({
+      error: rate.reason,
+      code: "rate_limited",
+      retryAfterSec: rate.retryAfterSec
+    });
+  }
+  const normalizedMode = mode === "voice" ? "voice" : "text";
+  const safeRouteContext = typeof routeContext === "string" && /^\/[a-zA-Z0-9/_-]{0,100}$/.test(routeContext.trim()) ? routeContext.trim() : void 0;
+  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+  let conv;
+  if (typeof conversationId === "string" && conversationId.trim()) {
+    conv = store.assistantConversations.find((c) => c.id === conversationId.trim());
+    if (conv && conv.ownerHash !== owner.ownerHash) {
+      return res.status(403).json({ error: "Forbidden: Conversation ownership mismatch.", code: "forbidden" });
+    }
+  }
+  const isNewConv = !conv;
+  let effectiveConvId = conv?.id || `conv-${Date.now()}-${crypto6.randomBytes(4).toString("hex")}`;
+  let contextHistory = [];
+  if (conv) {
+    contextHistory = conv.messages.map((m) => ({ role: m.role, content: m.content }));
+  } else if (Array.isArray(clientHistory)) {
+    contextHistory = clientHistory.filter(
+      (m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim().length > 0
+    ).slice(-Math.max(2, cfg.maxHistoryTurns || 14)).map((m) => ({
+      role: m.role,
+      content: m.content.trim().slice(0, hardMaxLen)
+    }));
+  }
+  const userMsgObj = {
+    id: `msg-u-${Date.now()}-${crypto6.randomBytes(3).toString("hex")}`,
+    role: "user",
+    content: cleanMessage,
+    mode: normalizedMode,
+    timestamp: nowIso
+  };
+  const wantsStream = stream !== false && (req.headers.accept?.includes("text/event-stream") || stream === true);
+  if (wantsStream) {
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders?.();
+    const sendEvent = (event, data) => {
+      if (!res.writableEnded) {
+        res.write(`event: ${event}
+data: ${JSON.stringify(data)}
+
+`);
+      }
+    };
+    try {
+      const reply = await assistantEngine.generateReply({
+        history: contextHistory,
+        userMessage: cleanMessage,
+        mode: normalizedMode,
+        routeContext: safeRouteContext,
+        onChunk: (delta) => {
+          sendEvent("chunk", { text: delta });
+        }
+      });
+      const assistantMsgObj = {
+        id: `msg-a-${Date.now()}-${crypto6.randomBytes(3).toString("hex")}`,
+        role: "assistant",
+        content: reply.text,
+        mode: normalizedMode,
+        provider: reply.provider,
+        model: reply.model,
+        timestamp: (/* @__PURE__ */ new Date()).toISOString()
+      };
+      if (owner.ownerType === "member") {
+        if (!conv) {
+          conv = {
+            id: effectiveConvId,
+            ownerHash: owner.ownerHash,
+            ownerType: "member",
+            title: cleanMessage.slice(0, 60) + (cleanMessage.length > 60 ? "..." : ""),
+            messages: [userMsgObj, assistantMsgObj],
+            createdAt: nowIso,
+            updatedAt: assistantMsgObj.timestamp
+          };
+          store.assistantConversations.unshift(conv);
+          if (store.assistantConversations.length > 200) {
+            store.assistantConversations = store.assistantConversations.slice(0, 200);
+          }
+        } else {
+          conv.messages.push(userMsgObj, assistantMsgObj);
+          if (conv.messages.length > 60) {
+            conv.messages = conv.messages.slice(-60);
+          }
+          conv.updatedAt = assistantMsgObj.timestamp;
+        }
+      }
+      if (isNewConv) {
+        store.assistantStats.totalChatSessions += 1;
+      }
+      store.assistantStats.totalMessages += 2;
+      store.assistantStats.lastActivityAt = assistantMsgObj.timestamp;
+      db.save();
+      sendEvent("done", {
+        conversationId: effectiveConvId,
+        message: assistantMsgObj,
+        provider: reply.provider,
+        model: reply.model
+      });
+      res.end();
+    } catch (err) {
+      sendEvent("error", {
+        code: err?.code || "chat_failed",
+        error: err?.message || "Unable to generate response right now. Please try again."
+      });
+      res.end();
+    }
+    return;
+  }
+  try {
+    const reply = await assistantEngine.generateReply({
+      history: contextHistory,
+      userMessage: cleanMessage,
+      mode: normalizedMode,
+      routeContext: safeRouteContext
+    });
+    const assistantMsgObj = {
+      id: `msg-a-${Date.now()}-${crypto6.randomBytes(3).toString("hex")}`,
+      role: "assistant",
+      content: reply.text,
+      mode: normalizedMode,
+      provider: reply.provider,
+      model: reply.model,
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    if (owner.ownerType === "member") {
+      if (!conv) {
+        conv = {
+          id: effectiveConvId,
+          ownerHash: owner.ownerHash,
+          ownerType: "member",
+          title: cleanMessage.slice(0, 60) + (cleanMessage.length > 60 ? "..." : ""),
+          messages: [userMsgObj, assistantMsgObj],
+          createdAt: nowIso,
+          updatedAt: assistantMsgObj.timestamp
+        };
+        store.assistantConversations.unshift(conv);
+        if (store.assistantConversations.length > 200) {
+          store.assistantConversations = store.assistantConversations.slice(0, 200);
+        }
+      } else {
+        conv.messages.push(userMsgObj, assistantMsgObj);
+        if (conv.messages.length > 60) {
+          conv.messages = conv.messages.slice(-60);
+        }
+        conv.updatedAt = assistantMsgObj.timestamp;
+      }
+    }
+    if (isNewConv) {
+      store.assistantStats.totalChatSessions += 1;
+    }
+    store.assistantStats.totalMessages += 2;
+    store.assistantStats.lastActivityAt = assistantMsgObj.timestamp;
+    db.save();
+    res.json({
+      conversationId: effectiveConvId,
+      message: assistantMsgObj,
+      provider: reply.provider,
+      model: reply.model
+    });
+  } catch (err) {
+    const status = typeof err?.status === "number" ? err.status : 500;
+    res.status(status).json({
+      code: err?.code || "chat_failed",
+      error: err?.message || "Unable to connect. Please try again."
+    });
+  }
+});
+assistantRouter.post("/voice/session", (req, res) => {
+  const store = db.getData();
+  const cfg = store.assistantConfig;
+  const owner = extractOwner(req);
+  if (!owner) {
+    return res.status(401).json({ error: "Invalid session token." });
+  }
+  if (!cfg.enabled || !cfg.voiceEnabled) {
+    return res.status(403).json({ error: "Voice Mode is currently disabled by administrator.", code: "voice_disabled" });
+  }
+  cleanupExpiredVoiceSessions();
+  const { action, sessionId } = req.body || {};
+  const id = typeof sessionId === "string" && sessionId.trim() ? sessionId.trim().slice(0, 80) : "";
+  if (action === "end" && id) {
+    activeVoiceSessions.delete(id);
+    return res.json({ success: true, activeCount: activeVoiceSessions.size });
+  }
+  const newId = id || `vs-${Date.now()}-${crypto6.randomBytes(4).toString("hex")}`;
+  if (!activeVoiceSessions.has(newId)) {
+    const cap = Math.max(1, cfg.maxConcurrentVoiceSessions || 12);
+    if (activeVoiceSessions.size >= cap) {
+      return res.status(429).json({
+        error: "Voice assistant is currently at maximum concurrent capacity. Please try again in a few moments.",
+        code: "voice_capacity_reached"
+      });
+    }
+    store.assistantStats.totalVoiceSessions += 1;
+    store.assistantStats.lastActivityAt = (/* @__PURE__ */ new Date()).toISOString();
+    db.save();
+  }
+  activeVoiceSessions.set(newId, Date.now());
+  res.json({
+    sessionId: newId,
+    activeCount: activeVoiceSessions.size,
+    voiceTtsMode: cfg.voiceTtsMode,
+    serverVoiceAvailable: assistantEngine.getCapabilities().serverVoiceAvailable
+  });
+});
+var ALLOWED_AUDIO_MIMES = /* @__PURE__ */ new Set([
+  "audio/webm",
+  "audio/ogg",
+  "audio/wav",
+  "audio/wave",
+  "audio/x-wav",
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/mp4",
+  "audio/m4a",
+  "audio/x-m4a"
+]);
+assistantRouter.post("/transcribe", async (req, res) => {
+  const store = db.getData();
+  const cfg = store.assistantConfig;
+  if (!cfg.enabled || !cfg.voiceEnabled) {
+    return res.status(403).json({ error: "Voice Mode is currently disabled.", code: "voice_disabled" });
+  }
+  const owner = extractOwner(req);
+  if (!owner) {
+    return res.status(401).json({ error: "Invalid session token.", code: "invalid_session" });
+  }
+  const { audioBase64, mimeType } = req.body || {};
+  if (typeof audioBase64 !== "string" || audioBase64.trim().length === 0) {
+    return res.status(400).json({ error: "Audio payload is required.", code: "invalid_input" });
+  }
+  const cleanB64 = audioBase64.replace(/^data:[^;]+;base64,/, "").trim();
+  const approxBytes = Math.ceil(cleanB64.length * 3 / 4);
+  if (approxBytes > 4 * 1024 * 1024) {
+    return res.status(413).json({ error: "Audio clip exceeds maximum 4MB size limit.", code: "payload_too_large" });
+  }
+  const baseMime = typeof mimeType === "string" ? mimeType.split(";")[0].trim().toLowerCase() : "audio/webm";
+  const safeMime = ALLOWED_AUDIO_MIMES.has(baseMime) ? baseMime : "audio/webm";
+  const rate = checkRateLimit(`voice:${owner.ownerHash}:${getClientIp2(req)}`);
+  if (!rate.allowed) {
+    store.assistantStats.rateLimitedCount += 1;
+    db.save();
+    return res.status(429).json({ error: rate.reason, code: "rate_limited", retryAfterSec: rate.retryAfterSec });
+  }
+  try {
+    const result = await assistantEngine.transcribeAudio(cleanB64, safeMime);
+    store.assistantStats.totalTranscribeRequests += 1;
+    store.assistantStats.lastActivityAt = (/* @__PURE__ */ new Date()).toISOString();
+    db.save();
+    res.json({
+      text: result.text,
+      model: result.model
+    });
+  } catch (err) {
+    const status = typeof err?.status === "number" ? err.status : 500;
+    res.status(status).json({
+      code: err?.code || "transcribe_failed",
+      error: err?.message || "Unable to transcribe audio right now."
+    });
+  }
+});
+assistantRouter.post("/tts", async (req, res) => {
+  const store = db.getData();
+  const cfg = store.assistantConfig;
+  if (!cfg.enabled || !cfg.voiceEnabled) {
+    return res.status(403).json({ error: "Voice Mode is currently disabled.", code: "voice_disabled" });
+  }
+  const owner = extractOwner(req);
+  if (!owner) {
+    return res.status(401).json({ error: "Invalid session token.", code: "invalid_session" });
+  }
+  if (cfg.voiceTtsMode === "browser_fallback") {
+    return res.status(409).json({
+      code: "browser_tts_configured",
+      error: "Administrator configured browser voice synthesis mode."
+    });
+  }
+  const { text, voiceName } = req.body || {};
+  if (typeof text !== "string" || text.trim().length === 0) {
+    return res.status(400).json({ error: "Speech text is required.", code: "invalid_input" });
+  }
+  if (text.length > 2e3) {
+    return res.status(400).json({ error: "Speech text exceeds 2000 characters.", code: "invalid_input" });
+  }
+  const ttsRate = checkRateLimit(`tts:${owner.ownerHash}:${getClientIp2(req)}`);
+  if (!ttsRate.allowed) {
+    store.assistantStats.rateLimitedCount += 1;
+    db.save();
+    return res.status(429).json({ error: ttsRate.reason, code: "rate_limited", retryAfterSec: ttsRate.retryAfterSec });
+  }
+  const safeRequestedVoice = typeof voiceName === "string" && voiceName.trim() ? assistantEngine.resolveSafeMaleVoice(voiceName.trim()) : void 0;
+  try {
+    const result = await assistantEngine.synthesizeSpeech(text, safeRequestedVoice);
+    store.assistantStats.totalTtsRequests += 1;
+    store.assistantStats.lastActivityAt = (/* @__PURE__ */ new Date()).toISOString();
+    db.save();
+    res.json({
+      audioBase64: result.audioBase64,
+      mimeType: result.mimeType,
+      model: result.model,
+      voiceName: result.voiceName,
+      voiceGender: "male",
+      languageStyle: result.languageStyle,
+      speakingSpeed: typeof cfg.speakingSpeed === "number" ? cfg.speakingSpeed : 1,
+      spokenText: result.spokenText
+    });
+  } catch (err) {
+    const status = typeof err?.status === "number" ? err.status : 500;
+    res.status(status).json({
+      code: err?.code || "tts_failed",
+      error: err?.message || "Voice synthesis failed."
+    });
+  }
+});
+
 // server/weeklyEditionRoutes.ts
+import express5 from "express";
 var weeklyEditionPublicRouter = express5.Router();
 var weeklyEditionAdminRouter = express5.Router();
 var cronLimiter = new BoundedSlidingWindowLimiter(6, 60 * 1e3);
@@ -37210,8 +37323,23 @@ ${cleanTopic}`
     });
   } catch (error) {
     console.error("Error in /api/gemini-search-grounding:", error);
-    res.status(500).json({
-      error: "Unable to complete scientific research query right now. Please try again shortly."
+    const msg = String(error?.message || "");
+    const upper = msg.toUpperCase();
+    if (upper.includes("429") || upper.includes("RESOURCE_EXHAUSTED") || upper.includes("QUOTA") || upper.includes("RATE_LIMIT")) {
+      return res.status(429).json({
+        code: "quota_exhausted",
+        error: "Research AI quota is temporarily rate-limited. Please retry in a moment."
+      });
+    }
+    if (upper.includes("API_KEY") || upper.includes("NO AI PROVIDERS") || upper.includes("NOT CONFIGURED")) {
+      return res.status(503).json({
+        code: "provider_unavailable",
+        error: "Live Science Research Assistant AI service is currently unavailable. Please configure an active AI provider key."
+      });
+    }
+    res.status(503).json({
+      code: "provider_unavailable",
+      error: msg || "Live Science Research Assistant is temporarily unavailable. Please try again shortly."
     });
   }
 });
@@ -37264,6 +37392,14 @@ async function startServer() {
   }
   app.listen(port, "0.0.0.0", () => {
     console.log(`BioScience Hub full-stack server running on port ${port}`);
+    const catchUpTimer = setTimeout(() => {
+      schedulerEngine.runCatchUpTasksToday({ checkLinks: false }).catch((err) => {
+        console.warn("[Server] Startup catch-up warning:", err?.message);
+      });
+    }, 4500);
+    if (typeof catchUpTimer.unref === "function") {
+      catchUpTimer.unref();
+    }
   });
 }
 if (!process.env.VERCEL && process.env.NODE_ENV !== "test") {

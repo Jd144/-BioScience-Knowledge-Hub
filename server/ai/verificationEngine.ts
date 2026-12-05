@@ -1,5 +1,17 @@
 import { db, ResearchRecord, OpportunityItem, VerificationStatus } from '../db.js';
-import { aiEngine } from './aiEngine.js';
+import { getTodayIST, parseDeadlineToIso } from './deadlineMonitorEngine.js';
+import { isSafePublicHttpUrlSyntax, safeFetchPublicUrl } from '../security/urlGuard.js';
+
+export interface ContentAuditSummary {
+  todayIST: string;
+  checkedOpportunities: number;
+  quarantinedOpportunities: number;
+  checkedNews: number;
+  quarantinedNews: number;
+  fixedExamUrls: number;
+  removedPromoBanners: number;
+  checkedLinks: number;
+}
 
 export class ScientificVerificationEngine {
   /**
@@ -107,12 +119,12 @@ export class ScientificVerificationEngine {
       location: record.location || 'India',
       stipendOrSalary: record.stipendOrFunding || 'As per institutional norms',
       openingDate: record.applicationOpeningDate || nowIso.substring(0, 10),
-      deadline: record.applicationDeadline || '2026-12-31',
+      deadline: record.applicationDeadline || 'Not Notified',
       officialNotificationUrl: record.notificationUrlOrPdf || record.originalSourceUrl,
       applicationUrl: record.officialApplicationLink || record.originalSourceUrl,
       sourceUrl: record.originalSourceUrl,
       verificationStatus: record.verificationStatus === 'Verified Official' ? 'verified' : 'pending_review',
-      publicationStatus: 'published',
+      publicationStatus: record.verificationStatus === 'Verified Official' ? 'published' : 'draft',
       lastVerifiedDate: nowIso.substring(0, 10),
       nextReviewDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().substring(0, 10),
       verifiedBy: actorEmail,
@@ -143,12 +155,11 @@ export class ScientificVerificationEngine {
   }
 
   /**
-   * Run background audit on existing published opportunities to flag or archive expired listings
+   * Run background audit on existing published opportunities to move expired listings to Admin Drafts
    */
   public async auditExpiredOpportunities(): Promise<{ checked: number; expiredArchived: number }> {
     const store = db.getData();
-    const today = new Date().toISOString().substring(0, 10);
-    const mode = store.aiConfig.operatingMode;
+    const today = getTodayIST();
 
     let checked = 0;
     let expiredArchived = 0;
@@ -156,28 +167,185 @@ export class ScientificVerificationEngine {
     for (const opp of store.opportunities) {
       if (opp.publicationStatus === 'published' && opp.deadline) {
         checked++;
-        if (opp.deadline < today) {
-          // If in controlled autonomous mode, automatically archive clearly expired listings
-          if (mode === 'controlled_autonomous') {
-            opp.publicationStatus = 'archived';
-            opp.verificationStatus = 'verified';
-            opp.updatedAt = new Date().toISOString();
-            expiredArchived++;
-          }
+        const parsedDeadline = parseDeadlineToIso(opp.deadline);
+        const effectiveIso = parsedDeadline || (/^\d{4}-\d{2}-\d{2}$/.test(opp.deadline) ? opp.deadline : null);
+        if (effectiveIso && effectiveIso < today) {
+          opp.publicationStatus = 'draft';
+          opp.updatedAt = new Date().toISOString();
+          expiredArchived++;
         }
       }
     }
 
     if (expiredArchived > 0) {
-      db.addAiActivityLog('system', 'EXPIRED_OPPORTUNITIES_AUTO_ARCHIVED', 'MAINTENANCE', [], expiredArchived, 'success', {
+      db.addAiActivityLog('system', 'EXPIRED_OPPORTUNITIES_QUARANTINED_TO_DRAFT', 'MAINTENANCE', [], expiredArchived, 'success', {
         checked,
-        expiredArchived,
-        mode,
+        expiredMovedToDraft: expiredArchived,
       });
       db.save();
     }
 
     return { checked, expiredArchived };
+  }
+
+  private async isUrlHealthy(rawUrl?: string): Promise<boolean> {
+    if (!rawUrl || !isSafePublicHttpUrlSyntax(rawUrl)) return false;
+    try {
+      const res = await safeFetchPublicUrl(rawUrl, {
+        method: 'HEAD',
+        timeoutMs: 4500,
+        headers: {
+          'User-Agent': 'BioScienceHubAuditor/1.0 (+https://bioscienceknowledge-hub.vercel.app)',
+        },
+      });
+      if (res.ok || res.status === 403 || res.status === 405) return true;
+      if (res.status >= 400 && res.status < 500 && res.status !== 404 && res.status !== 410) {
+        return true;
+      }
+      return false;
+    } catch {
+      // Transient DNS/network failure should not purge valid institutional portals
+      return true;
+    }
+  }
+
+  /**
+   * Full site content audit:
+   * - Fixes outdated official examination portal URLs (GATE-BT, IIT-JAM)
+   * - Quarantines expired, unverified, or broken-URL opportunities & news items to Admin Drafts
+   * - Removes third-party promotional banners (e.g. asiafilm.org)
+   */
+  public async auditAndQuarantineSiteContent(options?: {
+    checkLinks?: boolean;
+    actorEmail?: string;
+  }): Promise<ContentAuditSummary> {
+    const store = db.getData();
+    const todayIST = getTodayIST();
+    const nowIso = new Date().toISOString();
+    const actorEmail = options?.actorEmail || 'ai_content_auditor';
+    const checkLinks = Boolean(options?.checkLinks);
+
+    let fixedExamUrls = 0;
+    let checkedOpportunities = 0;
+    let quarantinedOpportunities = 0;
+    let checkedNews = 0;
+    let quarantinedNews = 0;
+    let checkedLinks = 0;
+
+    // 1. Ensure Exam URLs & verificationDate are accurate
+    for (const exam of store.examinations || []) {
+      let changed = false;
+      if (exam.code === 'GATE-BT' && exam.officialPortalUrl !== 'https://gate2026.iitg.ac.in') {
+        exam.officialPortalUrl = 'https://gate2026.iitg.ac.in';
+        changed = true;
+      }
+      if (exam.code === 'IIT-JAM' && exam.officialPortalUrl !== 'https://jam.iitb.ac.in') {
+        exam.officialPortalUrl = 'https://jam.iitb.ac.in';
+        changed = true;
+      }
+      if (exam.verificationDate !== todayIST) {
+        exam.verificationDate = todayIST;
+        changed = true;
+      }
+      if (changed) {
+        exam.updatedAt = nowIso;
+        fixedExamUrls++;
+      }
+    }
+
+    // 2. Quarantine expired, unverified, or invalid-URL published opportunities into Admin Drafts
+    for (const opp of store.opportunities || []) {
+      if (opp.publicationStatus !== 'published') continue;
+      checkedOpportunities++;
+
+      const parsedDeadline = parseDeadlineToIso(opp.deadline);
+      const effectiveIso = parsedDeadline || (/^\d{4}-\d{2}-\d{2}$/.test(String(opp.deadline || '')) ? opp.deadline : null);
+      const isExpired = Boolean(effectiveIso && effectiveIso < todayIST);
+      const isUnverified = String(opp.verificationStatus || '').toLowerCase() !== 'verified';
+
+      const primaryUrl = opp.applicationUrl || opp.officialNotificationUrl || opp.sourceUrl;
+      const validSyntax = Boolean(isSafePublicHttpUrlSyntax(primaryUrl));
+      let linkHealthy = validSyntax;
+
+      if (validSyntax && checkLinks) {
+        checkedLinks++;
+        linkHealthy = await this.isUrlHealthy(primaryUrl);
+      }
+
+      if (isExpired || isUnverified || !linkHealthy) {
+        opp.publicationStatus = 'draft';
+        opp.updatedAt = nowIso;
+        quarantinedOpportunities++;
+      }
+    }
+
+    // 3. Quarantine unverified or broken-URL news items into Admin Drafts
+    for (const item of store.newsItems || []) {
+      const isCurrentlyPublic = item.status ? item.status === 'published' : item.isPublished !== false;
+      if (!isCurrentlyPublic) continue;
+      checkedNews++;
+
+      const unverified = item.isVerified === false;
+      let badUrl = false;
+      if (item.sourceUrl) {
+        const syntaxOk = Boolean(isSafePublicHttpUrlSyntax(item.sourceUrl));
+        if (!syntaxOk) {
+          badUrl = true;
+        } else if (checkLinks) {
+          checkedLinks++;
+          badUrl = !(await this.isUrlHealthy(item.sourceUrl));
+        }
+      }
+
+      if (unverified || badUrl) {
+        item.status = 'draft';
+        item.isPublished = false;
+        item.updatedAt = nowIso;
+        quarantinedNews++;
+      }
+    }
+
+    // 4. Strip third-party unrelated banners (e.g. asiafilm.org)
+    const beforeBanners = (store.banners || []).length;
+    store.banners = (store.banners || []).filter((b) => {
+      const text = `${b.name || ''} ${b.bannerText || ''} ${b.destinationUrl || ''}`.toLowerCase();
+      return !text.includes('asiafilm.org');
+    });
+    const removedPromoBanners = beforeBanners - (store.banners || []).length;
+
+    const totalMutations = quarantinedOpportunities + quarantinedNews + fixedExamUrls + removedPromoBanners;
+    if (totalMutations > 0) {
+      db.addAiActivityLog(
+        actorEmail,
+        'CONTENT_AUDIT_QUARANTINED_TO_DRAFTS',
+        'MAINTENANCE',
+        ['Opportunities', 'News', 'Examinations', 'Banners'],
+        totalMutations,
+        'success',
+        {
+          todayIST,
+          checkedOpportunities,
+          quarantinedOpportunities,
+          checkedNews,
+          quarantinedNews,
+          fixedExamUrls,
+          removedPromoBanners,
+          checkedLinks,
+        }
+      );
+      db.save();
+    }
+
+    return {
+      todayIST,
+      checkedOpportunities,
+      quarantinedOpportunities,
+      checkedNews,
+      quarantinedNews,
+      fixedExamUrls,
+      removedPromoBanners,
+      checkedLinks,
+    };
   }
 }
 

@@ -41,18 +41,14 @@ export class WeeklyDispatchEngine {
       url: e.officialPortalUrl,
     }));
 
-    const news = [
-      {
-        headline: 'DBT-BIRAC Biotechnology Research Initiative Updates',
-        summary: 'Department of Biotechnology issues updated guidelines for translational biomedical fellowships.',
-        source: 'dbtindia.gov.in',
-      },
-      {
-        headline: 'National Entrance Portal Calendar Sync',
-        summary: 'Synchronized examination milestones for GAT-B, CSIR-NET, and GATE-BT sessions.',
-        source: 'nta.ac.in',
-      },
-    ];
+    const news = (store.newsItems || [])
+      .filter((n) => (n.status ? n.status === 'published' : n.isPublished !== false) && n.isVerified !== false)
+      .slice(0, 5)
+      .map((n) => ({
+        headline: n.title,
+        summary: n.summary,
+        source: n.sourceName || n.sourceOutlet || 'Official Source',
+      }));
 
     const title = `BioScience Weekly Dispatch — Issue #${weekNumber} (${year})`;
     const summaryText = `Weekly curated digest of verified biotechnology vacancies, fellowships, summer internships, and national examination schedules.`;
@@ -83,6 +79,15 @@ export class WeeklyDispatchEngine {
   <ul>
     ${exams.map((e) => `<li><strong>${escapeHtml(e.code)} (${escapeHtml(e.title)})</strong>: ${escapeHtml(e.update)}</li>`).join('')}
   </ul>
+
+  ${
+    news.length > 0
+      ? `<h2 style="font-size: 16px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; color: #0f172a;">4. Verified Science &amp; Biotechnology Bulletins</h2>
+  <ul>
+    ${news.map((n) => `<li><strong>${escapeHtml(n.headline)}</strong> (${escapeHtml(n.source)}): ${escapeHtml(n.summary)}</li>`).join('')}
+  </ul>`
+      : ''
+  }
 
   <div style="margin-top: 30px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 11px; color: #64748b;">
     Grounded strictly in official gazettes and agency bulletins (DBT, DST, CSIR, NTA). Distributed via BioScience Hub.

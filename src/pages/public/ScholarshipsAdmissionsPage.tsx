@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
-import { SCHOLARSHIPS_ADMISSIONS } from '../../data/scholarshipsAdmissionsData.ts';
 import { resolveOpportunityStatus, isOpportunityVerified } from '../../utils/opportunityStatus.ts';
 import {
   Search,
@@ -22,6 +21,7 @@ export const ScholarshipsAdmissionsPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'OPEN_UPCOMING' | 'EXPIRED' | 'UNVERIFIED'>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [liveItems, setLiveItems] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     if (location.pathname.includes('/admissions')) {
@@ -32,8 +32,10 @@ export const ScholarshipsAdmissionsPage: React.FC = () => {
   }, [location.pathname]);
 
   useEffect(() => {
-    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities')
+    let active = true;
+    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities', { cache: 'no-store' })
       .then((res) => {
+        if (!active) return;
         if (res.ok && res.data && Array.isArray(res.data.opportunities)) {
           const relevant = res.data.opportunities
             .filter((o: any) => ['scholarship', 'admission', 'fellowship'].includes(o.type))
@@ -66,16 +68,17 @@ export const ScholarshipsAdmissionsPage: React.FC = () => {
           setLiveItems(relevant);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const combinedItems = useMemo(() => {
-    const map = new Map<string, any>();
-    liveItems.forEach((item) => map.set(item.id, item));
-    SCHOLARSHIPS_ADMISSIONS.forEach((item) => {
-      if (!map.has(item.id)) map.set(item.id, item);
-    });
-    return Array.from(map.values()).map((item) => ({
+    return liveItems.map((item) => ({
       ...item,
       resolvedStatus: resolveOpportunityStatus(item),
       isVerifiedOfficial: isOpportunityVerified(item),
@@ -234,6 +237,24 @@ export const ScholarshipsAdmissionsPage: React.FC = () => {
           <span>Live deadline synchronization</span>
         </div>
 
+        {loading ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-xs text-slate-500">
+            Loading verified fellowships & admissions...
+          </div>
+        ) : filteredItems.length === 0 ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-2">
+            <h3 className="text-sm font-semibold text-slate-800">
+              {combinedItems.length === 0
+                ? 'Currently auditing & verifying official fellowships and university calls'
+                : 'No matching scholarships or admissions found'}
+            </h3>
+            <p className="text-xs text-slate-500">
+              {combinedItems.length === 0
+                ? 'Expired and unverified calls have been moved to Admin drafts until verified 2027 announcements are published.'
+                : 'Try adjusting your search query or switching status tabs.'}
+            </p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {filteredItems.map((item) => {
             const isExpired = item.resolvedStatus === 'EXPIRED';
@@ -326,6 +347,7 @@ export const ScholarshipsAdmissionsPage: React.FC = () => {
             );
           })}
         </div>
+        )}
       </div>
     </div>
   );

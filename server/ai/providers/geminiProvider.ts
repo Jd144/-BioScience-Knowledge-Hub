@@ -3,6 +3,7 @@ import { AiModelRequest, AiModelResponse, ProviderHealthStatus } from '../types.
 
 export class GeminiProvider {
   private client: GoogleGenAI | null = null;
+  private lastApiKey: string | undefined = undefined;
   private readonly defaultModel = 'gemini-3.1-flash-lite';
   private readonly fallbackModels = ['gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
   private searchGroundingCooldownUntil = 0;
@@ -18,6 +19,7 @@ export class GeminiProvider {
 
   private initClient(): void {
     const key = this.getApiKey();
+    this.lastApiKey = key;
     if (key) {
       try {
         this.client = new GoogleGenAI({
@@ -81,7 +83,7 @@ export class GeminiProvider {
     const start = Date.now();
     let lastErr: any = null;
 
-    if (!this.client) this.initClient();
+    if (!this.client || this.getApiKey() !== this.lastApiKey) this.initClient();
     if (!this.client) {
       return {
         provider: 'gemini',
@@ -138,7 +140,7 @@ export class GeminiProvider {
       throw new Error('GEMINI_API_KEY not configured in environment variables.');
     }
 
-    if (!this.client) this.initClient();
+    if (!this.client || this.getApiKey() !== this.lastApiKey) this.initClient();
     if (!this.client) throw new Error('Google GenAI client unavailable.');
 
     const start = Date.now();

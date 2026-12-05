@@ -83,7 +83,7 @@ function createEmptyForm(placement: BannerPlacement = 'above_footer'): Omit<Admi
     sponsoredLabel: 'Sponsored',
     bannerText: placement === 'dashboard_top' ? 'Recommended Resource' : '',
     buttonText: placement === 'above_footer' ? 'Explore' : 'Discover',
-    destinationUrl: 'https://asiafilm.org/4/ba7f69bdd74423079a9c771b684fead9',
+    destinationUrl: '',
     bgColor: '',
     textColor: '',
     imageUrl: '',

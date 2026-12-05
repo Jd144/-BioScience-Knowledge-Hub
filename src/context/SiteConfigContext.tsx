@@ -60,12 +60,12 @@ const DEFAULT_SEO: PublicSeoConfig = {
     'Authoritative academic literature, verified vacancies, and competitive examination resources for GAT-B, DBT-JRF, GATE BT, and CSIR-NET.',
   siteName: 'BioScience Hub',
   tagline: 'Indian Biotechnology Knowledge Ecosystem',
-  officialEmail: 'contact@biosciencehub.edu.in',
+  officialEmail: '',
   footerNotice:
     '© BioScience Hub. Dedicated to open biotechnology knowledge. Zero fabricated vacancies or unverified citations.',
   socialLinks: {
-    whatsappChannel: 'https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j',
-    linkedinPage: 'https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/',
+    whatsappChannel: '',
+    linkedinPage: '',
   },
   announcementBanner: {
     enabled: false,

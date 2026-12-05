@@ -7,8 +7,8 @@ export const Footer: React.FC = () => {
   const { t, tr } = useLanguage();
   const { seo, ecosystem } = useSiteConfig();
   const siteBrandName = seo.siteName || 'BioScience Hub';
-  const whatsappUrl = seo.socialLinks?.whatsappChannel || 'https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j';
-  const linkedinUrl = seo.socialLinks?.linkedinPage || 'https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/';
+  const whatsappUrl = seo.socialLinks?.whatsappChannel || '';
+  const linkedinUrl = seo.socialLinks?.linkedinPage || '';
   const masteryPortalUrl = ecosystem.examsPortal || 'https://biosciencemastery.vercel.app/';
 
   return (
@@ -246,59 +246,61 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Official Channels & Community Banner */}
-        <div className="mt-8 pt-6 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-4">
-          {whatsappUrl && (
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-emerald-500/30 flex items-center justify-between group transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">
-                  WA
+        {(whatsappUrl || linkedinUrl) && (
+          <div className="mt-8 pt-6 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-emerald-500/30 flex items-center justify-between group transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">
+                    WA
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-white block group-hover:text-emerald-400 transition-colors">
+                      {t('Follow BioScience Mastery ™ on WhatsApp', 'WhatsApp par BioScience Mastery ™ Follow Karein')}
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      {t('Daily verified biotechnology updates, exam alerts & vacancies', 'Daily biotech updates, exam dates aur job alerts')}
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-xs font-bold text-white block group-hover:text-emerald-400 transition-colors">
-                    {t('Follow BioScience Mastery ™ on WhatsApp', 'WhatsApp par BioScience Mastery ™ Follow Karein')}
-                  </span>
-                  <span className="text-[11px] text-slate-400">
-                    {t('Daily verified biotechnology updates, exam alerts & vacancies', 'Daily biotech updates, exam dates aur job alerts')}
-                  </span>
-                </div>
-              </div>
-              <span className="text-xs font-semibold text-emerald-400 group-hover:translate-x-1 transition-transform">
-                {t('Join Channel →', 'Channel Join Karein →')}
-              </span>
-            </a>
-          )}
+                <span className="text-xs font-semibold text-emerald-400 group-hover:translate-x-1 transition-transform">
+                  {t('Join Channel →', 'Channel Join Karein →')}
+                </span>
+              </a>
+            )}
 
-          {linkedinUrl && (
-            <a
-              href={linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-sky-500/30 flex items-center justify-between group transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-sm">
-                  in
+            {linkedinUrl && (
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-sky-500/30 flex items-center justify-between group transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-sm">
+                    in
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-white block group-hover:text-sky-400 transition-colors">
+                      {siteBrandName} LinkedIn
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      {t('Professional network, academic discourse & research career alerts', 'Research network, academic updates aur career opportunities')}
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-xs font-bold text-white block group-hover:text-sky-400 transition-colors">
-                    {siteBrandName} LinkedIn
-                  </span>
-                  <span className="text-[11px] text-slate-400">
-                    {t('Professional network, academic discourse & research career alerts', 'Research network, academic updates aur career opportunities')}
-                  </span>
-                </div>
-              </div>
-              <span className="text-xs font-semibold text-sky-400 group-hover:translate-x-1 transition-transform">
-                {t('Follow on LinkedIn →', 'LinkedIn par Follow Karein →')}
-              </span>
-            </a>
-          )}
-        </div>
+                <span className="text-xs font-semibold text-sky-400 group-hover:translate-x-1 transition-transform">
+                  {t('Follow on LinkedIn →', 'LinkedIn Follow →')}
+                </span>
+              </a>
+            )}
+          </div>
+        )}
 
         {/* Bottom Bar */}
         <div className="mt-8 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">

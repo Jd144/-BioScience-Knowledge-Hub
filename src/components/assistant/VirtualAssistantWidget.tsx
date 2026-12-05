@@ -79,8 +79,8 @@ const DEFAULT_STARTERS = [
 ];
 
 const FALLBACK_PUBLIC_CONFIG: AssistantPublicConfig = {
-  enabled: false,
-  voiceEnabled: false,
+  enabled: true,
+  voiceEnabled: true,
   assistantName: 'BioScience Mastery Virtual Assistant',
   welcomeMessageEn:
     "Hello! I'm the BioScience Mastery Virtual Assistant. You can ask me anything in Hindi, Hinglish or English. How can I help you today?",
@@ -97,8 +97,8 @@ const FALLBACK_PUBLIC_CONFIG: AssistantPublicConfig = {
   maxMessageLength: 1500,
   starterSuggestions: DEFAULT_STARTERS,
   status: {
-    chatAvailable: false,
-    voiceAvailable: false,
+    chatAvailable: true,
+    voiceAvailable: true,
     serverVoiceAvailable: false,
   },
 };
@@ -952,7 +952,7 @@ export const VirtualAssistantWidget: React.FC = () => {
       const reply = await sendChatMessage(clean, 'voice');
       if (!reply) {
         setVoiceState('error');
-        setVoiceError('Unable to connect. Please try again.');
+        setVoiceError((prev) => prev || 'AI service is temporarily unavailable. Please try again shortly.');
         return;
       }
 
@@ -1277,8 +1277,8 @@ export const VirtualAssistantWidget: React.FC = () => {
     }
   };
 
-  // Hide widget cleanly whenever AI backend is not configured/operational or disabled
-  if (!config || !config.enabled || !config.status?.chatAvailable) {
+  // Keep Virtual Assistant active and accessible unless explicitly disabled by Admin
+  if (config && config.enabled === false) {
     return null;
   }
 
@@ -1286,7 +1286,7 @@ export const VirtualAssistantWidget: React.FC = () => {
   const starters = activeConfig.starterSuggestions?.length ? activeConfig.starterSuggestions : DEFAULT_STARTERS;
   const maxLen = activeConfig.maxMessageLength || 1500;
   const isGuestBlocked = !activeConfig.allowGuestAccess && !user;
-  const isOnline = activeConfig.status.chatAvailable;
+  const isOnline = activeConfig.status?.chatAvailable !== false;
 
   // Floating Trigger Button (Closed or Minimized) — Portal rendered directly on document.body with GPU layer & mobile touch guarantees
   if (!isOpen || isMinimized) {
@@ -1611,7 +1611,7 @@ export const VirtualAssistantWidget: React.FC = () => {
             audioLevel={audioLevel}
             isMuted={isMuted}
             onOrbClick={handleOrbClick}
-            disabled={!isOnline}
+            disabled={false}
           />
 
           {/* Live Transcript Display */}
@@ -1725,7 +1725,7 @@ export const VirtualAssistantWidget: React.FC = () => {
                       <button
                         key={idx}
                         type="button"
-                        disabled={!isOnline || isSending}
+                        disabled={isSending}
                         onClick={() => sendChatMessage(prompt, 'text')}
                         className="text-left px-3 py-2.5 min-h-[40px] rounded-xl bg-white dark:bg-slate-800/70 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 border border-slate-200 dark:border-slate-700/80 hover:border-teal-300 dark:hover:border-cyan-700 text-xs text-slate-700 dark:text-slate-200 font-medium transition-colors disabled:opacity-50 touch-manipulation"
                       >
@@ -1836,7 +1836,7 @@ export const VirtualAssistantWidget: React.FC = () => {
           >
             {!isOnline && (
               <div className="mb-2 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300">
-                Assistant is currently offline. Please configure an AI provider key or try again later.
+                Server AI provider standby — sending a message will test live failover or wait for API key activation.
               </div>
             )}
 
@@ -1846,7 +1846,7 @@ export const VirtualAssistantWidget: React.FC = () => {
                 rows={1}
                 value={inputValue}
                 maxLength={maxLen}
-                disabled={!isOnline}
+                disabled={isSending}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
@@ -1861,7 +1861,7 @@ export const VirtualAssistantWidget: React.FC = () => {
               {activeConfig.voiceEnabled && (
                 <button
                   type="button"
-                  disabled={!isOnline}
+                  disabled={isSending}
                   onClick={enterVoiceMode}
                   title="Switch to Voice AI"
                   aria-label="Start Voice AI"
@@ -1873,7 +1873,7 @@ export const VirtualAssistantWidget: React.FC = () => {
 
               <button
                 type="submit"
-                disabled={!isOnline || isSending || !inputValue.trim()}
+                disabled={isSending || !inputValue.trim()}
                 aria-label="Send message"
                 className="min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-lg bg-teal-600 hover:bg-teal-700 dark:bg-teal-600 dark:hover:bg-teal-500 text-white transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed touch-manipulation"
               >

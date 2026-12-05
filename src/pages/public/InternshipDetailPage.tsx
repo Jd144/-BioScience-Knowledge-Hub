@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
-import { INTERNSHIP_OPPORTUNITIES } from '../../data/internshipsData.ts';
 import { resolveOpportunityStatus, isOpportunityVerified } from '../../utils/opportunityStatus.ts';
 import {
   ArrowLeft,
@@ -21,16 +20,22 @@ export const InternshipDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { language, t } = useLanguage();
 
-  const [liveInternship, setLiveInternship] = useState<any | null>(null);
+  const [internship, setInternship] = useState<any | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    if (!slug) return;
-    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities?type=internship')
+    if (!slug) {
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities?type=internship', { cache: 'no-store' })
       .then((res) => {
+        if (!active) return;
         if (res.ok && res.data && Array.isArray(res.data.opportunities)) {
           const opp = res.data.opportunities.find((i: any) => i.slug === slug);
           if (opp) {
-            setLiveInternship({
+            setInternship({
               id: opp.id,
               title: opp.title,
               slug: opp.slug,
@@ -52,21 +57,35 @@ export const InternshipDetailPage: React.FC = () => {
               archivedStatus: opp.archivedStatus,
               overview: opp.jobDescription,
             });
+          } else {
+            setInternship(null);
           }
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [slug]);
 
-  const internship = liveInternship || INTERNSHIP_OPPORTUNITIES.find((i) => i.slug === slug);
+  if (loading) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-xs text-slate-500">
+        Loading verified fellowship details...
+      </div>
+    );
+  }
 
   if (!internship) {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center space-y-4">
         <GraduationCap className="w-12 h-12 text-slate-300 mx-auto" />
-        <h1 className="text-xl font-bold text-slate-900">Internship Programme Not Found</h1>
+        <h1 className="text-xl font-bold text-slate-900">Internship Programme Not Available Live</h1>
         <p className="text-xs text-slate-500">
-          The requested fellowship or training program could not be located in our current directory.
+          The requested fellowship cycle has expired or is currently parked in Admin drafts for official verification.
         </p>
         <Link
           to="/internships"

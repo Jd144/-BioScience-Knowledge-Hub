@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
-import { RESEARCH_PROPOSAL_SCHEMES } from '../../data/researchCommunityData.ts';
 import { resolveOpportunityStatus, isOpportunityVerified } from '../../utils/opportunityStatus.ts';
 import {
   FileText,
@@ -20,17 +19,20 @@ export const ResearchProposalsPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'OPEN' | 'EXPIRED'>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [liveSchemes, setLiveSchemes] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities?type=research')
+    let active = true;
+    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities?type=research', { cache: 'no-store' })
       .then((res) => {
+        if (!active) return;
         if (res.ok && res.data && Array.isArray(res.data.opportunities)) {
           const mapped = res.data.opportunities.map((opp: any) => ({
             id: opp.id,
             schemeName: opp.title,
             fundingAgency: opp.organization,
             targetAudience: opp.qualification || opp.eligibility || 'Researchers & Faculty',
-            grantBudgetRange: opp.stipendOrSalary || 'As per official guidelines',
+            grantBudgetRange: opp.salaryOrStipend || 'As per official guidelines',
             submissionDeadline: opp.applicationDeadline,
             guidelinesSummary: opp.jobDescription,
             officialCallUrl: opp.officialApplicationUrl || opp.officialNotificationUrl,
@@ -41,16 +43,17 @@ export const ResearchProposalsPage: React.FC = () => {
           setLiveSchemes(mapped);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const combinedSchemes = useMemo(() => {
-    const map = new Map<string, any>();
-    liveSchemes.forEach((s) => map.set(s.id, s));
-    RESEARCH_PROPOSAL_SCHEMES.forEach((s) => {
-      if (!map.has(s.id)) map.set(s.id, s);
-    });
-    return Array.from(map.values()).map((scheme) => {
+    return liveSchemes.map((scheme) => {
       const resolvedStatus = resolveOpportunityStatus({
         deadline: scheme.submissionDeadline,
         status: scheme.isActive ? 'OPEN' : 'EXPIRED',
@@ -181,11 +184,21 @@ export const ResearchProposalsPage: React.FC = () => {
           <span>Live deadline verification</span>
         </div>
 
-        {filteredSchemes.length === 0 ? (
+        {loading ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-xs text-slate-500">
+            Loading verified research grant schemes...
+          </div>
+        ) : filteredSchemes.length === 0 ? (
           <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
             <FileText className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-sm font-semibold text-slate-800">No matching grant schemes found</h3>
-            <p className="text-xs text-slate-500 mt-1">Switch status filters or select &ldquo;All Grants&rdquo; to browse concluded reference cycles.</p>
+            <h3 className="text-sm font-semibold text-slate-800">
+              {combinedSchemes.length === 0 ? 'Currently auditing & verifying official grant calls' : 'No matching grant schemes found'}
+            </h3>
+            <p className="text-xs text-slate-500 mt-1">
+              {combinedSchemes.length === 0
+                ? 'Expired or unverified grant calls have been parked in Admin drafts until active official agency notifications are confirmed.'
+                : 'Switch status filters or adjust your search query.'}
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

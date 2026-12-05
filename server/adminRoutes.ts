@@ -1880,7 +1880,7 @@ adminRouter.get('/cms/news', requireAdminAuth, (req: Request, res: Response) => 
 });
 
 adminRouter.post('/cms/news', requireAdminAuth, requireRoles(['superadmin', 'editor']), (req: AuthenticatedRequest, res: Response) => {
-  const { title, summary, content, category, sourceName, sourceUrl, publishedDate, isFeatured, status } = req.body || {};
+  const { title, summary, content, category, sourceName, sourceUrl, publishedDate, isFeatured, isVerified, status } = req.body || {};
   if (!title || typeof title !== 'string' || !title.trim() || !summary || typeof summary !== 'string' || !summary.trim()) {
     return res.status(400).json({ error: 'News headline title and summary are required.' });
   }
@@ -1913,6 +1913,7 @@ adminRouter.post('/cms/news', requireAdminAuth, requireRoles(['superadmin', 'edi
     sourceUrl: cleanSourceUrl,
     publishedDate: typeof publishedDate === 'string' && publishedDate.trim() ? publishedDate.trim().slice(0, 32) : nowIso.slice(0, 10),
     isFeatured: Boolean(isFeatured),
+    isVerified: isVerified !== false,
     isPublished: resolvedStatus === 'published',
     status: resolvedStatus,
     createdBy: req.adminUser!.email,
@@ -1939,7 +1940,7 @@ adminRouter.put('/cms/news/:id', requireAdminAuth, requireRoles(['superadmin', '
     return res.status(404).json({ error: 'News item not found.' });
   }
 
-  const { title, summary, content, category, sourceName, sourceUrl, publishedDate, isFeatured, status } = req.body || {};
+  const { title, summary, content, category, sourceName, sourceUrl, publishedDate, isFeatured, isVerified, status } = req.body || {};
   if (typeof title === 'string' && title.trim()) item.title = title.trim().slice(0, 220);
   if (typeof summary === 'string' && summary.trim()) item.summary = summary.trim().slice(0, 1200);
   if (typeof content === 'string') item.content = content.trim().slice(0, 8000);
@@ -1950,6 +1951,7 @@ adminRouter.put('/cms/news/:id', requireAdminAuth, requireRoles(['superadmin', '
   }
   if (typeof publishedDate === 'string' && publishedDate.trim()) item.publishedDate = publishedDate.trim().slice(0, 32);
   if (typeof isFeatured === 'boolean') item.isFeatured = isFeatured;
+  if (typeof isVerified === 'boolean') item.isVerified = isVerified;
   if (ALLOWED_NEWS_STATUSES.includes(status)) {
     item.status = status;
     item.isPublished = status === 'published';

@@ -599,7 +599,7 @@ RULES:
         location: String(data.location || 'India'),
         stipendOrSalary: data.stipendOrSalary ? String(data.stipendOrSalary) : 'As per institutional norms',
         openingDate: String(data.openingDate || today),
-        deadline: String(data.deadline || '2026-12-31'),
+        deadline: String(data.deadline || 'Not Notified'),
         officialNotificationUrl: String(data.officialNotificationUrl || 'https://dbtindia.gov.in'),
         applicationUrl: String(data.applicationUrl || data.officialNotificationUrl || 'https://dbtindia.gov.in'),
         sourceUrl: String(data.sourceUrl || data.officialNotificationUrl || 'https://dbtindia.gov.in'),
@@ -679,7 +679,7 @@ RULES:
         const urlCheck = await this.verifyPublicUrlReachable(m.officialNotificationUrl || m.sourceUrl);
         if (isExpired) {
           m.verificationStatus = 'unverified';
-          m.publicationStatus = 'archived';
+          m.publicationStatus = 'draft';
         } else if (urlCheck.reachable) {
           m.verificationStatus = 'verified';
         } else {
@@ -695,7 +695,7 @@ RULES:
           status: 'applied',
           itemId: m.id,
           itemTitle: m.title,
-          message: `Re-verified "${m.title}": status=${m.verificationStatus}, ${isExpired ? 'Expired & archived' : urlCheck.note}`,
+          message: `Re-verified "${m.title}": status=${m.verificationStatus}, ${isExpired ? 'Expired & moved to draft' : urlCheck.note}`,
         });
       }
     }

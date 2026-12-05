@@ -55,6 +55,7 @@ export const AdminNewsEventsPage: React.FC = () => {
 
   // News state
   const [newsList, setNewsList] = useState<NewsDispatch[]>([]);
+  const [newsStatusFilter, setNewsStatusFilter] = useState<'all' | 'published' | 'draft' | 'archived'>('all');
   const [showNewsForm, setShowNewsForm] = useState(false);
   const [editingNewsId, setEditingNewsId] = useState<string | null>(null);
   const [newsForm, setNewsForm] = useState({
@@ -349,8 +350,32 @@ export const AdminNewsEventsPage: React.FC = () => {
       {/* TAB 1: BIOTECH NEWS */}
       {activeTab === 'news' && (
         <div className="space-y-4">
-          {canEdit && (
-            <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-sans">
+              {(
+                [
+                  { id: 'all', label: `All (${newsList.length})` },
+                  { id: 'published', label: `Published (${newsList.filter((n) => n.status === 'published').length})` },
+                  { id: 'draft', label: `Drafts (${newsList.filter((n) => n.status === 'draft').length})` },
+                  { id: 'archived', label: `Archived (${newsList.filter((n) => n.status === 'archived').length})` },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setNewsStatusFilter(tab.id)}
+                  className={`px-3 py-1.5 rounded-xl font-semibold border transition-colors ${
+                    newsStatusFilter === tab.id
+                      ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
+                      : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {canEdit && (
               <button
                 onClick={() => {
                   resetNewsForm();
@@ -361,8 +386,8 @@ export const AdminNewsEventsPage: React.FC = () => {
                 {showNewsForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                 <span>{showNewsForm ? 'Close Form' : 'Publish News Dispatch'}</span>
               </button>
-            </div>
-          )}
+            )}
+          </div>
 
           {showNewsForm && (
             <form onSubmit={handleSaveNews} className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 text-xs font-sans">
@@ -475,13 +500,15 @@ export const AdminNewsEventsPage: React.FC = () => {
 
           {loading ? (
             <div className="text-xs text-slate-400 py-8 text-center">Loading news dispatches...</div>
-          ) : newsList.length === 0 ? (
+          ) : newsList.filter((n) => newsStatusFilter === 'all' || n.status === newsStatusFilter).length === 0 ? (
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">
-              No custom CMS news dispatches yet. Click "Publish News Dispatch" to add breaking biotech news to the live site.
+              No news dispatches match this filter.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {newsList.map((item) => (
+              {newsList
+                .filter((n) => newsStatusFilter === 'all' || n.status === newsStatusFilter)
+                .map((item) => (
                 <div
                   key={item.id}
                   className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 hover:border-cyan-500/40 transition-colors shadow-md text-xs font-sans"

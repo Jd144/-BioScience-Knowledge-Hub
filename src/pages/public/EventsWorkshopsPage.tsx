@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
-import { SCIENTIFIC_EVENTS_WORKSHOPS } from '../../data/researchCommunityData.ts';
 import {
   CalendarDays,
   Search,
@@ -21,14 +20,17 @@ export const EventsWorkshopsPage: React.FC = () => {
   );
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [liveEvents, setLiveEvents] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     setSelectedType(location.pathname.includes('/workshops') ? 'Hands-on Workshop' : 'All');
   }, [location.pathname]);
 
   useEffect(() => {
-    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities')
+    let active = true;
+    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities', { cache: 'no-store' })
       .then((res) => {
+        if (!active) return;
         if (res.ok && res.data && Array.isArray(res.data.opportunities)) {
           const relevant = res.data.opportunities
             .filter((o: any) => ['conference', 'workshop', 'award', 'event'].includes(o.type))
@@ -53,16 +55,17 @@ export const EventsWorkshopsPage: React.FC = () => {
           setLiveEvents(relevant);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const combinedEvents = useMemo(() => {
-    const map = new Map<string, any>();
-    liveEvents.forEach((ev) => map.set(ev.id, ev));
-    SCIENTIFIC_EVENTS_WORKSHOPS.forEach((ev) => {
-      if (!map.has(ev.id)) map.set(ev.id, ev);
-    });
-    return Array.from(map.values());
+    return liveEvents;
   }, [liveEvents]);
 
   const types = ['All', 'Hands-on Workshop', 'International Symposium', 'Scientific Award'];
@@ -135,6 +138,23 @@ export const EventsWorkshopsPage: React.FC = () => {
           <span>Verified schedules</span>
         </div>
 
+        {loading ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-xs text-slate-500">
+            Loading verified conferences & workshops...
+          </div>
+        ) : filteredEvents.length === 0 ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-2">
+            <CalendarDays className="w-10 h-10 text-slate-300 mx-auto" />
+            <h3 className="text-sm font-semibold text-slate-800">
+              {combinedEvents.length === 0 ? 'Currently auditing upcoming academic events' : 'No matching events found'}
+            </h3>
+            <p className="text-xs text-slate-500">
+              {combinedEvents.length === 0
+                ? 'Past workshops and unverified events have been moved to Admin drafts while official schedules are verified.'
+                : 'Try selecting another event category or clearing your search.'}
+            </p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {filteredEvents.map((event) => (
             <div
@@ -199,6 +219,7 @@ export const EventsWorkshopsPage: React.FC = () => {
             </div>
           ))}
         </div>
+        )}
       </div>
     </div>
   );

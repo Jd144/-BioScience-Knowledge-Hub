@@ -388,9 +388,21 @@ aiRouter.post('/tasks/run-daily', requireRoles(['superadmin', 'editor']), async 
   }
 });
 
+aiRouter.post('/tasks/run-all-now', requireRoles(['superadmin', 'editor']), async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const result = await schedulerEngine.runCatchUpTasksToday({ checkLinks: true, force: true });
+    res.json({ success: true, result });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message || 'Catch-up execution failed' });
+  }
+});
+
 aiRouter.post('/tasks/audit-expired', requireRoles(['superadmin', 'editor']), async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const result = await verificationEngine.auditExpiredOpportunities();
+    const result = await verificationEngine.auditAndQuarantineSiteContent({
+      checkLinks: true,
+      actorEmail: req.adminUser?.email || 'admin_audit',
+    });
     res.json({ success: true, result });
   } catch (err: any) {
     res.status(500).json({ error: err.message });

@@ -10,6 +10,7 @@ import { assistantRouter } from './server/assistantRoutes.js';
 import { weeklyEditionPublicRouter, weeklyEditionAdminRouter } from './server/weeklyEditionRoutes.js';
 import { aiEngine } from './server/ai/aiEngine.js';
 import { deadlineMonitorEngine } from './server/ai/deadlineMonitorEngine.js';
+import { schedulerEngine } from './server/ai/schedulerEngine.js';
 import { weeklyScheduler } from './server/ai/weeklyScheduler.js';
 import { db } from './server/db.js';
 
@@ -230,8 +231,23 @@ app.post('/api/gemini-search-grounding', async (req, res) => {
     });
   } catch (error: any) {
     console.error('Error in /api/gemini-search-grounding:', error);
-    res.status(500).json({
-      error: 'Unable to complete scientific research query right now. Please try again shortly.',
+    const msg = String(error?.message || '');
+    const upper = msg.toUpperCase();
+    if (upper.includes('429') || upper.includes('RESOURCE_EXHAUSTED') || upper.includes('QUOTA') || upper.includes('RATE_LIMIT')) {
+      return res.status(429).json({
+        code: 'quota_exhausted',
+        error: 'Research AI quota is temporarily rate-limited. Please retry in a moment.',
+      });
+    }
+    if (upper.includes('API_KEY') || upper.includes('NO AI PROVIDERS') || upper.includes('NOT CONFIGURED')) {
+      return res.status(503).json({
+        code: 'provider_unavailable',
+        error: 'Live Science Research Assistant AI service is currently unavailable. Please configure an active AI provider key.',
+      });
+    }
+    res.status(503).json({
+      code: 'provider_unavailable',
+      error: msg || 'Live Science Research Assistant is temporarily unavailable. Please try again shortly.',
     });
   }
 });
@@ -294,6 +310,14 @@ async function startServer() {
 
   app.listen(port, '0.0.0.0', () => {
     console.log(`BioScience Hub full-stack server running on port ${port}`);
+    const catchUpTimer = setTimeout(() => {
+      schedulerEngine.runCatchUpTasksToday({ checkLinks: false }).catch((err) => {
+        console.warn('[Server] Startup catch-up warning:', err?.message);
+      });
+    }, 4500);
+    if (typeof catchUpTimer.unref === 'function') {
+      catchUpTimer.unref();
+    }
   });
 }
 

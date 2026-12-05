@@ -8,6 +8,7 @@ import { TOPICS_COMPREHENSIVE_KNOWLEDGE, MultiLevelTopicData } from '../../data/
 import { GroundedSearchAssistant } from '../../components/common/GroundedSearchAssistant.tsx';
 import { MathFormula } from '../../components/common/MathFormula.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
+import { getTopicStudyMeta } from '../../utils/subjectCounts.ts';
 import {
   ArrowLeft,
   Bookmark,
@@ -184,37 +185,32 @@ export const TopicDetailPage: React.FC = () => {
     },
     advancedLevel: {
       biophysicalThermodynamics: {
-        en: 'The standard Gibbs free energy change relates to the equilibrium constant via ΔG° = -RT ln(K_eq). In living non-equilibrium steady states, flux is driven by the actual free energy change ΔG = ΔG° + RT ln(Q), where Q is the mass-action ratio.',
-        hinglish: 'Actual intracellular state me reaction equilibrium me nahi hoti, balki steady-state me rehti hai: ΔG = ΔG° + RT ln(Q). Negative ΔG reaction ko forward drive karta hai.',
+        en: `Cellular homeostasis for ${formattedTitle} operates under non-equilibrium steady-state thermodynamics, where directional flux is determined by the actual free energy change (ΔG = ΔG° + RT ln Q) and regulatory checkpoint thresholds.`,
+        hinglish: `${formattedTitle} living cells me non-equilibrium steady-state me operate karta hai, jahan actual energy balance (ΔG = ΔG° + RT ln Q) aur regulatory checkpoints process ko drive karte hain.`,
       },
       mathematicalEquations: [
         {
-          name: 'Free Energy of Reaction',
+          name: 'Cellular Free-Energy Driving Force',
           formula: 'ΔG = ΔG° + RT * ln([Products] / [Reactants])',
-          description: 'Calculates the driving force under non-standard cellular concentration ratios.',
+          description: 'Computes the net thermodynamic driving potential across physiological concentrations.',
         },
         {
-          name: 'Arrhenius Rate Constant',
-          formula: 'k = A * e^(-Ea / (R * T))',
-          description: 'Relates reaction rate constant exponentially to activation energy (Ea) and absolute temperature (T).',
+          name: 'Standard Energy–Equilibrium Relation',
+          formula: 'ΔG° = -RT * ln(Q)',
+          description: 'Connects standard free-energy change with molecular affinity and equilibrium ratios.',
         },
       ],
       modernInVivoRealities: [
         {
-          en: 'Liquid-Liquid Phase Separation (LLPS): Membraneless organelles (nucleoli, stress granules) form via multivalent weak interactions between intrinsically disordered protein regions (IDRs).',
-          hinglish: 'Living cells me bina membrane wale compartments (LLPS) bante hain jisse local concentration 100 times increase ho jaati hai.',
+          en: 'Liquid-Liquid Phase Separation (LLPS): Membraneless condensates concentrate regulatory assemblies inside intact cells without lipid boundaries.',
+          hinglish: 'Living cells me LLPS compartments regulatory complexes ko bina membrane ke concentrate karte hain.',
         },
       ],
       examPitfallsAndTraps: [
         {
-          exam: 'GATE Biotechnology',
-          pitfall: 'Assuming enzymes change the equilibrium constant Keq.',
-          correction: 'Enzymes only accelerate the rate of reaching equilibrium by lowering activation energy; Keq is purely thermodynamic and remains unchanged.',
-        },
-        {
-          exam: 'CSIR-NET Life Sciences',
-          pitfall: 'Confusing ΔG (actual driving force) with ΔG° (standard condition constant at 1M concentrations).',
-          correction: 'A reaction with positive ΔG° can readily proceed forward in vivo if products are rapidly removed, driving Q low and ΔG negative.',
+          exam: 'CSIR-NET / GATE Biotechnology',
+          pitfall: 'Assuming in vitro standard ΔG° values dictate intracellular reaction direction.',
+          correction: 'Living cells continuously maintain non-equilibrium reactant/product ratios Q so pathways with positive ΔG° still proceed forward when coupled to ATP hydrolysis or rapid product consumption.',
         },
       ],
       scienceDatabases: {
@@ -230,21 +226,21 @@ export const TopicDetailPage: React.FC = () => {
     practiceQuestions: [
       {
         question: {
-          en: `For a biochemical reaction catalyzed by an enzyme in ${subject?.name.en || 'Life Sciences'}, which of the following parameters is altered by the catalyst?`,
-          hinglish: `Enzyme dwara catalyze hone wali reaction me kaun sa parameter change hota hai?`,
+          en: `Under physiological intracellular steady-state conditions in ${subject?.name.en || 'Life Sciences'}, what governs the net direction of a biological process?`,
+          hinglish: `Cell ke andar biological pathway ki actual forward direction kaun sa thermodynamic parameter decide karta hai?`,
         },
         options: [
-          'Standard Gibbs free energy change (ΔG°)',
-          'Equilibrium constant (Keq)',
-          'Activation energy barrier (ΔG‡)',
-          'Enthalpy of reaction (ΔH°)'
+          'The actual Gibbs free energy change (ΔG = ΔG° + RT ln Q)',
+          'Standard enthalpy (ΔH°) alone regardless of concentration',
+          'Activation energy barrier (ΔG‡) determining equilibrium favorability',
+          'Standard pH 0 reference state exclusively',
         ],
-        correctIndex: 2,
+        correctIndex: 0,
         explanation: {
-          en: 'Enzymes exclusively lower the activation energy barrier (ΔG‡) by stabilizing the transition state. State functions (ΔG°, ΔH°, Keq) depend only on initial and final states and are completely unaltered.',
-          hinglish: 'Enzyme sirf activation energy (ΔG‡) ko reduce karta hai; ΔG°, ΔH°, aur Keq ko change nahi kar sakta.',
+          en: 'While standard ΔG° assumes 1 M concentrations, living cells operate far from equilibrium. Therefore actual ΔG = ΔG° + RT ln Q determines whether a step proceeds spontaneously forward (ΔG < 0).',
+          hinglish: 'Living cell me concentration ratios constant change hote hain, isliye actual ΔG = ΔG° + RT ln Q reaction direction decide karta hai.',
         },
-        examSource: 'GATE Biotechnology Core',
+        examSource: 'CSIR-NET / GATE Core Biophysics',
       },
     ],
     references:
@@ -283,6 +279,10 @@ export const TopicDetailPage: React.FC = () => {
       ? liveTopic?.contentHinglish || liveTopic?.contentEn || ''
       : liveTopic?.contentEn || liveTopic?.contentHinglish || '';
   const editorialKeyPoints: string[] = Array.isArray(liveTopic?.keyPoints) ? liveTopic.keyPoints : [];
+  const hasEditorialNotes = Boolean(
+    editorialNotesText.trim() || editorialKeyPoints.length > 0 || topicArticles.length > 0
+  );
+  const studyMeta = getTopicStudyMeta(topicSlug || topicData.slug, slug || topicData.subjectSlug, topicData.readTimeMin);
   const masteryExamsUrl = ecosystem.examsPortal;
 
   const handleSelectOption = (qIdx: number, optIdx: number) => {
@@ -290,140 +290,201 @@ export const TopicDetailPage: React.FC = () => {
     setRevealedSolutions((prev) => ({ ...prev, [qIdx]: true }));
   };
 
+  const tocSections = [
+    { id: 'topic-summary', label: language === 'hinglish' ? 'Summary' : 'Summary' },
+    ...(hasEditorialNotes ? [{ id: 'faculty-notes', label: 'Faculty Notes' }] : []),
+    ...(learningTier === 'all' || learningTier === 'basic'
+      ? [{ id: 'level-1', label: 'Level 1 · Beginner' }]
+      : []),
+    ...(learningTier === 'all' || learningTier === 'intermediate'
+      ? [{ id: 'level-2', label: 'Level 2 · Core Mechanism' }]
+      : []),
+    ...(learningTier === 'all' || learningTier === 'advanced'
+      ? [
+          { id: 'level-3', label: 'Level 3 · Exam Traps' },
+          { id: 'cross-references', label: 'Cross-References' },
+        ]
+      : []),
+    { id: 'practice-quiz', label: 'Practice Quiz' },
+    { id: 'references', label: 'References' },
+  ];
+
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      {/* Navigation Breadcrumbs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500 border-b border-slate-200 pb-4">
-        <div className="flex items-center gap-2 flex-wrap">
-          <Link to="/subjects" className="hover:text-slate-900 font-medium">
-            Subjects
-          </Link>
-          <span>/</span>
-          <Link to={`/subjects/${slug}`} className="hover:text-slate-900 font-medium">
-            {subject?.name.en || 'Subject'}
-          </Link>
-          <span>/</span>
-          <span className="text-slate-900 font-semibold truncate max-w-sm">
-            {language === 'hinglish' ? topicData.title.hinglish : topicData.title.en}
-          </span>
-        </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="lg:flex lg:items-start lg:gap-10">
+        {/* Sticky Desktop Sidebar Table of Contents */}
+        <aside className="hidden lg:block w-64 shrink-0 sticky top-24 space-y-4">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold">
+              Table of Contents
+            </div>
+            <nav className="space-y-1 text-xs" aria-label="Topic Table of Contents">
+              {tocSections.map((sec) => (
+                <a
+                  key={sec.id}
+                  href={`#${sec.id}`}
+                  className="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-cyan-800 hover:bg-cyan-50/70 font-medium transition-colors"
+                >
+                  {sec.label}
+                </a>
+              ))}
+            </nav>
+            <div className="pt-3 border-t border-slate-100 space-y-2 text-[11px]">
+              <div className="flex items-center justify-between text-slate-600">
+                <span>Read Time</span>
+                <span className="font-mono font-semibold text-slate-900">{studyMeta.readTimeMin} min</span>
+              </div>
+              <div className="flex items-center justify-between text-slate-600">
+                <span>Exam Weightage</span>
+                <span
+                  className={`font-semibold px-2 py-0.5 rounded-full ${
+                    studyMeta.examWeightage === 'High'
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                      : 'bg-blue-50 text-blue-800 border border-blue-200'
+                  }`}
+                >
+                  {studyMeta.examWeightage}
+                </span>
+              </div>
+            </div>
+          </div>
+        </aside>
 
-        <button
-          onClick={() => setIsBookmarked(!isBookmarked)}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs transition-colors self-start sm:self-auto ${
-            isBookmarked
-              ? 'bg-cyan-50 text-cyan-800 border-cyan-300 font-bold'
-              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-cyan-700 text-cyan-700' : ''}`} />
-          <span>{isBookmarked ? 'Bookmarked' : 'Save for Revision'}</span>
-        </button>
-      </div>
+        {/* Main Comfortable Reading Column */}
+        <div className="flex-1 max-w-3xl mx-auto lg:mx-0 space-y-10 min-w-0">
+          {/* Navigation Breadcrumbs */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500 border-b border-slate-200 pb-4">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Link to="/subjects" className="hover:text-slate-900 font-medium">
+                Subjects
+              </Link>
+              <span>/</span>
+              <Link to={`/subjects/${slug}`} className="hover:text-slate-900 font-medium">
+                {subject?.name.en || 'Subject'}
+              </Link>
+              <span>/</span>
+              <span className="text-slate-900 font-semibold truncate max-w-sm">
+                {language === 'hinglish' ? topicData.title.hinglish : topicData.title.en}
+              </span>
+            </div>
 
-      {/* Main Title & Metadata */}
-      <div>
-        <div className="flex items-center gap-2.5 text-xs text-slate-500 mb-2 flex-wrap">
-          <span className="font-bold text-cyan-700 uppercase tracking-wider font-mono bg-cyan-50 px-2 py-0.5 rounded">
-            {topicData.difficulty} Tier
-          </span>
-          <span>·</span>
-          <span className="flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5 text-slate-400" /> {topicData.readTimeMin} min read
-          </span>
-          <span>·</span>
-          <span className="text-emerald-700 font-semibold flex items-center gap-1">
-            <Award className="w-3.5 h-3.5" /> Basic to Advanced Masterclass
-          </span>
-        </div>
+            <button
+              onClick={() => setIsBookmarked(!isBookmarked)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs transition-colors self-start sm:self-auto ${
+                isBookmarked
+                  ? 'bg-cyan-50 text-cyan-800 border-cyan-300 font-bold'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-cyan-700 text-cyan-700' : ''}`} />
+              <span>{isBookmarked ? 'Bookmarked' : 'Save for Revision'}</span>
+            </button>
+          </div>
 
-        <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-          {language === 'hinglish' ? topicData.title.hinglish : topicData.title.en}
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-          {language === 'hinglish' ? topicData.basicLevel.overview.hinglish : topicData.basicLevel.overview.en}
-        </p>
-      </div>
+          {/* Main Title & Metadata */}
+          <div id="topic-summary" className="scroll-mt-24">
+            <div className="flex items-center gap-2 text-xs text-slate-500 mb-3 flex-wrap">
+              <span className="font-bold text-cyan-700 uppercase tracking-wider font-mono bg-cyan-50 px-2.5 py-0.5 rounded-full border border-cyan-200">
+                {topicData.difficulty} Tier
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-medium">
+                <Clock className="w-3 h-3 text-slate-500" /> {studyMeta.readTimeMin} min read
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-semibold border ${
+                  studyMeta.examWeightage === 'High'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-blue-50 text-blue-800 border-blue-200'
+                }`}
+              >
+                <Award className="w-3 h-3" /> CSIR-NET / GATE: {studyMeta.examWeightage} Weightage
+              </span>
+            </div>
 
-      {/* MULTI-LEVEL LEARNING TIER SELECTOR */}
-      <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
-        <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold px-3 py-1 mb-1">
-          Select Learning Depth Level:
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <button
-            onClick={() => setLearningTier('all')}
-            className={`p-3 rounded-xl text-left border transition-all ${
-              learningTier === 'all'
-                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-            }`}
-          >
-            <div className="text-xs font-bold flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-cyan-400" />
-              <span>All Levels</span>
-            </div>
-            <div className={`text-[10px] mt-0.5 ${learningTier === 'all' ? 'text-slate-300' : 'text-slate-500'}`}>
-              Complete In-Depth Syllabus
-            </div>
-          </button>
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              {language === 'hinglish' ? topicData.title.hinglish : topicData.title.en}
+            </h1>
+            <p className="text-sm text-slate-600 mt-3 leading-relaxed">
+              {language === 'hinglish' ? topicData.basicLevel.overview.hinglish : topicData.basicLevel.overview.en}
+            </p>
+          </div>
 
-          <button
-            onClick={() => setLearningTier('basic')}
-            className={`p-3 rounded-xl text-left border transition-all ${
-              learningTier === 'basic'
-                ? 'bg-cyan-700 text-white border-cyan-700 shadow-sm'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-            }`}
-          >
-            <div className="text-xs font-bold flex items-center gap-1.5">
-              <span>⭐</span>
-              <span>Level 1: Basic</span>
+          {/* MULTI-LEVEL LEARNING TIER SELECTOR */}
+          <div className="bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold px-3 py-1 mb-1">
+              Select Learning Depth Level:
             </div>
-            <div className={`text-[10px] mt-0.5 ${learningTier === 'basic' ? 'text-cyan-100' : 'text-slate-500'}`}>
-              Foundations & Analogies
-            </div>
-          </button>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button
+                onClick={() => setLearningTier('all')}
+                className={`p-3 rounded-xl text-left border transition-all ${
+                  learningTier === 'all'
+                    ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                <div className="text-xs font-bold flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>All Levels</span>
+                </div>
+                <div className={`text-[10px] mt-0.5 ${learningTier === 'all' ? 'text-slate-300' : 'text-slate-500'}`}>
+                  Complete Syllabus
+                </div>
+              </button>
 
-          <button
-            onClick={() => setLearningTier('intermediate')}
-            className={`p-3 rounded-xl text-left border transition-all ${
-              learningTier === 'intermediate'
-                ? 'bg-indigo-700 text-white border-indigo-700 shadow-sm'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-            }`}
-          >
-            <div className="text-xs font-bold flex items-center gap-1.5">
-              <span>⚡</span>
-              <span>Level 2: Mechanisms</span>
-            </div>
-            <div className={`text-[10px] mt-0.5 ${learningTier === 'intermediate' ? 'text-indigo-100' : 'text-slate-500'}`}>
-              Steps, Assays & Pathways
-            </div>
-          </button>
+              <button
+                onClick={() => setLearningTier('basic')}
+                className={`p-3 rounded-xl text-left border transition-all ${
+                  learningTier === 'basic'
+                    ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+                    : 'bg-emerald-50/50 text-emerald-900 border-emerald-200 hover:bg-emerald-50'
+                }`}
+              >
+                <div className="text-xs font-bold flex items-center gap-1.5">
+                  <span>Level 1 · Beginner</span>
+                </div>
+                <div className={`text-[10px] mt-0.5 ${learningTier === 'basic' ? 'text-emerald-100' : 'text-emerald-700'}`}>
+                  Foundations & Analogies
+                </div>
+              </button>
 
-          <button
-            onClick={() => setLearningTier('advanced')}
-            className={`p-3 rounded-xl text-left border transition-all ${
-              learningTier === 'advanced'
-                ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-            }`}
-          >
-            <div className="text-xs font-bold flex items-center gap-1.5">
-              <span>🔬</span>
-              <span>Level 3: Advanced</span>
+              <button
+                onClick={() => setLearningTier('intermediate')}
+                className={`p-3 rounded-xl text-left border transition-all ${
+                  learningTier === 'intermediate'
+                    ? 'bg-blue-700 text-white border-blue-700 shadow-sm'
+                    : 'bg-blue-50/50 text-blue-900 border-blue-200 hover:bg-blue-50'
+                }`}
+              >
+                <div className="text-xs font-bold flex items-center gap-1.5">
+                  <span>Level 2 · Core Mechanism</span>
+                </div>
+                <div className={`text-[10px] mt-0.5 ${learningTier === 'intermediate' ? 'text-blue-100' : 'text-blue-700'}`}>
+                  Steps, Assays & Pathways
+                </div>
+              </button>
+
+              <button
+                onClick={() => setLearningTier('advanced')}
+                className={`p-3 rounded-xl text-left border transition-all ${
+                  learningTier === 'advanced'
+                    ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
+                    : 'bg-purple-50/50 text-purple-900 border-purple-200 hover:bg-purple-50'
+                }`}
+              >
+                <div className="text-xs font-bold flex items-center gap-1.5">
+                  <span>Level 3 · Exam Traps</span>
+                </div>
+                <div className={`text-[10px] mt-0.5 ${learningTier === 'advanced' ? 'text-purple-100' : 'text-purple-700'}`}>
+                  Biophysics & Pitfalls
+                </div>
+              </button>
             </div>
-            <div className={`text-[10px] mt-0.5 ${learningTier === 'advanced' ? 'text-purple-100' : 'text-slate-500'}`}>
-              Biophysics & Exam Traps
-            </div>
-          </button>
-        </div>
-      </div>
+          </div>
 
       {/* EDITORIAL CMS STUDY NOTES & KEY POINTS (IF CONFIGURED IN ADMIN) */}
-      {(editorialNotesText.trim() || editorialKeyPoints.length > 0 || topicArticles.length > 0) && (
-        <section className="bg-cyan-50/70 rounded-2xl border border-cyan-200 p-6 sm:p-8 space-y-5 shadow-2xs">
+      {hasEditorialNotes && (
+        <section id="faculty-notes" className="scroll-mt-24 bg-cyan-50/70 rounded-2xl border border-cyan-200 p-6 sm:p-8 space-y-5 shadow-2xs">
           <div className="border-b border-cyan-200/80 pb-3 flex items-center justify-between">
             <h2 className="text-sm font-bold uppercase tracking-wider text-cyan-900 font-mono flex items-center gap-2">
               <FileText className="w-4 h-4 text-cyan-700" />
@@ -478,16 +539,16 @@ export const TopicDetailPage: React.FC = () => {
 
       {/* SECTION 1: LEVEL 1 BASIC FOUNDATIONS */}
       {(learningTier === 'all' || learningTier === 'basic') && (
-        <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-2xs">
-          <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-cyan-800 font-mono flex items-center gap-2">
-              <span className="w-6 h-6 rounded-md bg-cyan-100 text-cyan-800 flex items-center justify-center text-xs">
+        <section id="level-1" className="scroll-mt-24 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-2xs">
+          <div className="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-emerald-900 font-mono flex items-center gap-2">
+              <span className="w-6 h-6 rounded-md bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs">
                 01
               </span>
               <span>Level 1: Basic Foundations & Conceptual Analogies</span>
             </h2>
-            <span className="text-[11px] font-mono text-cyan-700 font-semibold bg-cyan-50 px-2 py-0.5 rounded">
-              Beginner Friendly
+            <span className="text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+              Level 1 · Beginner
             </span>
           </div>
 
@@ -538,16 +599,16 @@ export const TopicDetailPage: React.FC = () => {
 
       {/* SECTION 2: LEVEL 2 INTERMEDIATE MECHANISMS */}
       {(learningTier === 'all' || learningTier === 'intermediate') && (
-        <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-2xs">
-          <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-indigo-800 font-mono flex items-center gap-2">
-              <span className="w-6 h-6 rounded-md bg-indigo-100 text-indigo-800 flex items-center justify-center text-xs">
+        <section id="level-2" className="scroll-mt-24 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-2xs">
+          <div className="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-blue-900 font-mono flex items-center gap-2">
+              <span className="w-6 h-6 rounded-md bg-blue-100 text-blue-800 flex items-center justify-center text-xs">
                 02
               </span>
-              <span>Level 2: Intermediate Molecular Mechanisms & Reaction Steps</span>
+              <span>Level 2: Core Molecular Mechanisms & Reaction Steps</span>
             </h2>
-            <span className="text-[11px] font-mono text-indigo-700 font-semibold bg-indigo-50 px-2 py-0.5 rounded">
-              Molecular Detail
+            <span className="text-[11px] font-semibold bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-0.5 rounded-full">
+              Level 2 · Core Mechanism
             </span>
           </div>
 
@@ -608,16 +669,16 @@ export const TopicDetailPage: React.FC = () => {
 
       {/* SECTION 3: LEVEL 3 ADVANCED & RESEARCH FRONTIER */}
       {(learningTier === 'all' || learningTier === 'advanced') && (
-        <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-2xs">
-          <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <section id="level-3" className="scroll-mt-24 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-2xs">
+          <div className="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold uppercase tracking-wider text-purple-900 font-mono flex items-center gap-2">
               <span className="w-6 h-6 rounded-md bg-purple-100 text-purple-900 flex items-center justify-center text-xs">
                 03
               </span>
               <span>Level 3: Advanced Biophysics & Competitive Exam Traps</span>
             </h2>
-            <span className="text-[11px] font-mono text-purple-700 font-semibold bg-purple-50 px-2 py-0.5 rounded">
-              Research & Exam Frontier
+            <span className="text-[11px] font-semibold bg-purple-50 text-purple-800 border border-purple-200 px-2.5 py-0.5 rounded-full">
+              Level 3 · Exam Traps
             </span>
           </div>
 
@@ -641,7 +702,7 @@ export const TopicDetailPage: React.FC = () => {
                 <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest block font-bold">
                   {eq.name}
                 </span>
-                <div className="text-sm text-amber-300 block overflow-x-auto py-0.5">
+                <div className="text-sm text-amber-300 block overflow-x-auto overflow-y-hidden py-2">
                   <MathFormula formula={eq.formula} />
                 </div>
                 <span className="text-xs text-slate-300 block leading-relaxed">{eq.description}</span>
@@ -670,7 +731,7 @@ export const TopicDetailPage: React.FC = () => {
           </div>
 
           {/* SCIENCE SKILLS DATABASE INTEGRATION HUB */}
-          <div className="p-5 bg-gradient-to-br from-slate-900 to-slate-950 text-white rounded-xl border border-slate-800 space-y-4">
+          <div id="cross-references" className="scroll-mt-24 p-5 bg-gradient-to-br from-slate-900 to-slate-950 text-white rounded-xl border border-slate-800 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <Database className="w-4 h-4 text-cyan-400" />
@@ -760,7 +821,7 @@ export const TopicDetailPage: React.FC = () => {
       )}
 
       {/* SECTION 4: INTERACTIVE PRACTICE QUIZ */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-2xs">
+      <section id="practice-quiz" className="scroll-mt-24 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-2xs">
         <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 font-mono flex items-center gap-2">
             <HelpCircle className="w-4 h-4 text-cyan-700" />
@@ -849,7 +910,7 @@ export const TopicDetailPage: React.FC = () => {
       />
 
       {/* SECTION 6: PRIMARY REFERENCES */}
-      <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 text-xs text-slate-600">
+      <div id="references" className="scroll-mt-24 bg-slate-50 p-5 rounded-xl border border-slate-200 text-xs text-slate-600">
         <h4 className="font-semibold text-slate-800 mb-2 uppercase tracking-wider text-[11px] font-mono">
           Authoritative Literature & Standard References
         </h4>
@@ -913,15 +974,17 @@ export const TopicDetailPage: React.FC = () => {
             Exam Syllabus Directory
           </Link>
           <span className="text-slate-300">·</span>
-          <a
-            href={masteryExamsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-cyan-700 hover:text-cyan-900 flex items-center gap-1"
-          >
-            <span>Mastery Practice Portal</span>
-            <ExternalLink className="w-3 h-3" />
-          </a>
+            <a
+              href={masteryExamsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-cyan-700 hover:text-cyan-900 flex items-center gap-1"
+            >
+              <span>Mastery Practice Portal</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        </div>
         </div>
       </div>
     </div>

@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
-import { BIOTECH_JOBS } from '../../data/jobsData.ts';
 import { resolveOpportunityStatus, isOpportunityVerified } from '../../utils/opportunityStatus.ts';
 import {
   Briefcase,
@@ -27,30 +26,29 @@ export const JobsPage: React.FC = () => {
   const [experienceFilter, setExperienceFilter] = useState<string>('All');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'OPEN' | 'EXPIRED'>('ALL');
   const [liveDbJobs, setLiveDbJobs] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
-  // Fetch live opportunities published by the Autonomous AI engine & Admin CMS
+  // Fetch live verified, non-expired opportunities published via Admin CMS & Autonomous AI engine
   useEffect(() => {
-    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities?type=job')
+    let active = true;
+    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities?type=job', { cache: 'no-store' })
       .then((res) => {
+        if (!active) return;
         if (res.ok && res.data && res.data.opportunities && Array.isArray(res.data.opportunities)) {
           setLiveDbJobs(res.data.opportunities);
         }
       })
-      .catch((e) => console.warn('Could not load live database jobs:', e));
+      .catch((e) => console.warn('Could not load live database jobs:', e))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  // Merge static catalog with live published opportunities (live takes precedence)
   const combinedJobs = useMemo(() => {
-    const map = new Map<string, any>();
-    // Live published items first
-    liveDbJobs.forEach((job) => map.set(job.id, job));
-    // Base static items
-    BIOTECH_JOBS.forEach((job) => {
-      if (!map.has(job.id)) {
-        map.set(job.id, job);
-      }
-    });
-    return Array.from(map.values()).map((job) => {
+    return liveDbJobs.map((job) => {
       const resolvedStatus = resolveOpportunityStatus(job);
       const isVerifiedOfficial = isOpportunityVerified(job);
       return {
@@ -194,11 +192,21 @@ export const JobsPage: React.FC = () => {
           <span>Never marks expired opportunities as active</span>
         </div>
 
-        {filteredJobs.length === 0 ? (
+        {loading ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-xs text-slate-500">
+            Loading verified opportunities...
+          </div>
+        ) : filteredJobs.length === 0 ? (
           <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
             <Briefcase className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-sm font-semibold text-slate-800">No matching jobs found</h3>
-            <p className="text-xs text-slate-500 mt-1">Try switching status filters or clearing your search query.</p>
+            <h3 className="text-sm font-semibold text-slate-800">
+              {combinedJobs.length === 0 ? 'Currently auditing & verifying new official job calls' : 'No matching jobs found'}
+            </h3>
+            <p className="text-xs text-slate-500 mt-1">
+              {combinedJobs.length === 0
+                ? 'Expired or unverified openings have been moved to Admin drafts until verified official circulars are published.'
+                : 'Try switching status filters or clearing your search query.'}
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4">

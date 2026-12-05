@@ -55,9 +55,9 @@ export const AdminSettingsPage: React.FC = () => {
   const [websiteSettings, setWebsiteSettings] = useState({
     siteName: 'BioScience Hub',
     tagline: 'Indian Biotechnology Knowledge Ecosystem',
-    officialEmail: 'contact@biosciencehub.edu.in',
-    whatsappChannel: 'https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j',
-    linkedinPage: 'https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/',
+    officialEmail: '',
+    whatsappChannel: '',
+    linkedinPage: '',
   });
 
   // Category 4: Maintenance mini-game toggles
@@ -105,11 +105,11 @@ export const AdminSettingsPage: React.FC = () => {
 
       if (seoRes.ok && seoRes.data) {
         setWebsiteSettings((prev) => ({
-          siteName: seoRes.data.siteName || prev.siteName,
-          tagline: seoRes.data.tagline || prev.tagline,
-          officialEmail: seoRes.data.officialEmail || prev.officialEmail,
-          whatsappChannel: seoRes.data.socialLinks?.whatsappChannel ?? prev.whatsappChannel,
-          linkedinPage: seoRes.data.socialLinks?.linkedinPage || seoRes.data.socialLinks?.linkedin || prev.linkedinPage,
+          siteName: seoRes.data.siteName ?? prev.siteName,
+          tagline: seoRes.data.tagline ?? prev.tagline,
+          officialEmail: seoRes.data.officialEmail ?? '',
+          whatsappChannel: seoRes.data.socialLinks?.whatsappChannel ?? '',
+          linkedinPage: seoRes.data.socialLinks?.linkedinPage || seoRes.data.socialLinks?.linkedin || '',
         }));
       }
 
@@ -454,6 +454,7 @@ export const AdminSettingsPage: React.FC = () => {
                   type="email"
                   value={websiteSettings.officialEmail}
                   onChange={(e) => setWebsiteSettings({ ...websiteSettings, officialEmail: e.target.value })}
+                  placeholder="Enter your official admin/contact email"
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                 />
               </div>
@@ -478,6 +479,7 @@ export const AdminSettingsPage: React.FC = () => {
                   type="url"
                   value={websiteSettings.whatsappChannel}
                   onChange={(e) => setWebsiteSettings({ ...websiteSettings, whatsappChannel: e.target.value })}
+                  placeholder="https://whatsapp.com/channel/..."
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-[11px]"
                 />
               </div>
@@ -490,6 +492,7 @@ export const AdminSettingsPage: React.FC = () => {
                   type="url"
                   value={websiteSettings.linkedinPage}
                   onChange={(e) => setWebsiteSettings({ ...websiteSettings, linkedinPage: e.target.value })}
+                  placeholder="https://www.linkedin.com/company/..."
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono text-[11px]"
                 />
               </div>

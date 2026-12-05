@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
 import { Search, Sparkles, ExternalLink, RefreshCw, Send, BookOpen, AlertCircle } from 'lucide-react';
@@ -22,11 +22,32 @@ export const GroundedSearchAssistant: React.FC<GroundedSearchAssistantProps> = (
   subjectName = 'BioScience Hub',
 }) => {
   const { language } = useLanguage();
+  const [isDisabled, setIsDisabled] = useState(false);
   const [query, setQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [resultText, setResultText] = useState<string | null>(null);
   const [sources, setSources] = useState<{ title: string; url: string }[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    safeFetchJson<{ enabled?: boolean }>('/api/assistant/config', {
+      cache: 'no-store',
+    })
+      .then((res) => {
+        if (active && res.ok && res.data && res.data.enabled === false) {
+          setIsDisabled(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (isDisabled) {
+    return null;
+  }
 
   const samplePrompts = [
     `What are the most recent 2026 discoveries and structural breakthroughs in ${initialTopicTitle}?`,

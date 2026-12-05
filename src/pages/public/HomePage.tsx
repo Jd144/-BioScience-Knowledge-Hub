@@ -6,11 +6,6 @@ import { safeFetchJson } from '../../utils/safeApi.ts';
 import { CORE_SUBJECTS } from '../../data/subjectsData.ts';
 import type { Subject } from '../../types/index.ts';
 import { COMPETITIVE_EXAMINATIONS } from '../../data/examsData.ts';
-import { BIOTECH_JOBS } from '../../data/jobsData.ts';
-import { INTERNSHIP_OPPORTUNITIES } from '../../data/internshipsData.ts';
-import { SCHOLARSHIPS_ADMISSIONS } from '../../data/scholarshipsAdmissionsData.ts';
-import { BIOTECH_NEWS } from '../../data/newsData.ts';
-import { RESEARCH_PROPOSAL_SCHEMES } from '../../data/researchCommunityData.ts';
 import { resolveOpportunityStatus, formatPlural } from '../../utils/opportunityStatus.ts';
 import { getActualSubjectCounts } from '../../utils/subjectCounts.ts';
 import {
@@ -90,71 +85,44 @@ export const HomePage: React.FC = () => {
   }, []);
 
   const mergedJobs = useMemo(() => {
-    const map = new Map<string, any>();
-    liveOpportunities.filter((o) => o.type === 'job').forEach((o) => map.set(o.id, o));
-    BIOTECH_JOBS.forEach((o) => {
-      if (!map.has(o.id)) map.set(o.id, o);
-    });
-    return Array.from(map.values()).map((o) => ({
-      ...o,
-      resolvedStatus: resolveOpportunityStatus(o),
-    }));
+    return liveOpportunities
+      .filter((o) => o.type === 'job')
+      .map((o) => ({
+        ...o,
+        resolvedStatus: resolveOpportunityStatus(o),
+      }));
   }, [liveOpportunities]);
 
   const mergedInternships = useMemo(() => {
-    const map = new Map<string, any>();
-    liveOpportunities.filter((o) => o.type === 'internship').forEach((o) => map.set(o.id, o));
-    INTERNSHIP_OPPORTUNITIES.forEach((o) => {
-      if (!map.has(o.id)) map.set(o.id, o);
-    });
-    return Array.from(map.values()).map((o) => ({
-      ...o,
-      resolvedStatus: resolveOpportunityStatus(o),
-    }));
+    return liveOpportunities
+      .filter((o) => o.type === 'internship')
+      .map((o) => ({
+        ...o,
+        resolvedStatus: resolveOpportunityStatus(o),
+      }));
   }, [liveOpportunities]);
 
   const mergedScholarships = useMemo(() => {
-    const map = new Map<string, any>();
-    liveOpportunities
+    return liveOpportunities
       .filter((o) => ['scholarship', 'admission', 'fellowship'].includes(o.type))
-      .forEach((o) => map.set(o.id, o));
-    SCHOLARSHIPS_ADMISSIONS.forEach((o) => {
-      if (!map.has(o.id)) map.set(o.id, o);
-    });
-    return Array.from(map.values()).map((o) => ({
-      ...o,
-      resolvedStatus: resolveOpportunityStatus(o),
-    }));
+      .map((o) => ({
+        ...o,
+        resolvedStatus: resolveOpportunityStatus(o),
+      }));
   }, [liveOpportunities]);
 
   const mergedGrants = useMemo(() => {
-    const map = new Map<string, any>();
-    liveOpportunities
+    return liveOpportunities
       .filter((o) => o.type === 'research')
-      .forEach((opp) =>
-        map.set(opp.id, {
-          id: opp.id,
-          schemeName: opp.title,
-          fundingAgency: opp.organization,
-          grantBudgetRange: opp.salaryOrStipend || 'As per official guidelines',
-          submissionDeadline: opp.applicationDeadline,
-          officialCallUrl: opp.officialApplicationUrl || opp.officialNotificationUrl,
-          resolvedStatus: resolveOpportunityStatus(opp),
-        })
-      );
-    RESEARCH_PROPOSAL_SCHEMES.forEach((g) => {
-      if (!map.has(g.id)) {
-        map.set(g.id, {
-          ...g,
-          resolvedStatus: resolveOpportunityStatus({
-            deadline: g.submissionDeadline,
-            status: g.isActive ? 'OPEN' : 'EXPIRED',
-            verificationStatus: 'VERIFIED_OFFICIAL',
-          }),
-        });
-      }
-    });
-    return Array.from(map.values());
+      .map((opp) => ({
+        id: opp.id,
+        schemeName: opp.title,
+        fundingAgency: opp.organization,
+        grantBudgetRange: opp.salaryOrStipend || 'As per official guidelines',
+        submissionDeadline: opp.applicationDeadline,
+        officialCallUrl: opp.officialApplicationUrl || opp.officialNotificationUrl,
+        resolvedStatus: resolveOpportunityStatus(opp),
+      }));
   }, [liveOpportunities]);
 
   const mergedExams = useMemo(() => {
@@ -238,7 +206,7 @@ export const HomePage: React.FC = () => {
   }, [mergedExams, mergedInternships, mergedGrants, mergedJobs, language]);
 
   const homeNewsSpotlights = useMemo(() => {
-    const src = liveNews !== null ? liveNews : BIOTECH_NEWS;
+    const src = Array.isArray(liveNews) ? liveNews : [];
     return src.slice(0, 2).map((n) => ({
       id: n.id,
       category: n.category || 'Biotechnology',
@@ -250,8 +218,8 @@ export const HomePage: React.FC = () => {
   }, [liveNews]);
 
   const siteBrandName = seo.siteName || 'BioScience Hub';
-  const whatsappUrl = seo.socialLinks?.whatsappChannel || 'https://whatsapp.com/channel/0029VbBeWMxA89MgAovtkf2j';
-  const linkedinUrl = seo.socialLinks?.linkedinPage || 'https://www.linkedin.com/company/https-bioscienceknowledge-hub.vercel.app-/';
+  const whatsappUrl = seo.socialLinks?.whatsappChannel || '';
+  const linkedinUrl = seo.socialLinks?.linkedinPage || '';
 
   const getSubjectIcon = (iconName: string) => {
     switch (iconName) {
@@ -911,42 +879,57 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {homeNewsSpotlights.map((news) => (
-            <div
-              key={news.id}
-              className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between hover:border-slate-300 hover:shadow-xs transition-all space-y-4"
-            >
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-cyan-800 bg-cyan-50 px-2 py-0.5 rounded">
-                    {news.category}
-                  </span>
-                  <span className="text-[11px] text-slate-400 font-mono">
-                    {news.publishedDate}
-                  </span>
-                </div>
-                <h3 className="text-base font-bold text-slate-900 leading-snug">
-                  {news.title}
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
-                  {news.summary}
-                </p>
-              </div>
-
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-[11px] text-slate-400 truncate max-w-[200px]">
-                  {t('Source:', 'Source:')} {news.sourceOutlet}
-                </span>
-                <Link
-                  to="/news"
-                  className="font-medium text-cyan-700 hover:text-cyan-800 flex items-center gap-1"
-                >
-                  <span>{t('Read Dispatch', 'News Padhein')}</span>
-                  <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
+          {homeNewsSpotlights.length === 0 ? (
+            <div className="md:col-span-2 bg-white border border-slate-200 rounded-xl p-6 text-center space-y-1.5">
+              <Newspaper className="w-6 h-6 text-slate-400 mx-auto" />
+              <p className="text-xs font-semibold text-slate-800">
+                {t('Verified news dispatches are being audited', 'Verified news dispatches audit ki ja rahi hain')}
+              </p>
+              <p className="text-[11px] text-slate-500">
+                {t(
+                  'Only verified, active official dispatches published through Admin CMS appear here.',
+                  'Sirf verified aur published official dispatches hi yahan display ki jaati hain.'
+                )}
+              </p>
             </div>
-          ))}
+          ) : (
+            homeNewsSpotlights.map((news) => (
+              <div
+                key={news.id}
+                className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between hover:border-slate-300 hover:shadow-xs transition-all space-y-4"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold text-cyan-800 bg-cyan-50 px-2 py-0.5 rounded">
+                      {news.category}
+                    </span>
+                    <span className="text-[11px] text-slate-400 font-mono">
+                      {news.publishedDate}
+                    </span>
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 leading-snug">
+                    {news.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                    {news.summary}
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <span className="text-[11px] text-slate-400 truncate max-w-[200px]">
+                    {t('Source:', 'Source:')} {news.sourceOutlet}
+                  </span>
+                  <Link
+                    to="/news"
+                    className="font-medium text-cyan-700 hover:text-cyan-800 flex items-center gap-1"
+                  >
+                    <span>{t('Read Dispatch', 'News Padhein')}</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </section>
 
@@ -978,45 +961,59 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {mergedGrants.slice(0, 3).map((grant) => {
-              const isGrantExpired = grant.resolvedStatus === 'EXPIRED';
-              return (
-                <div
-                  key={grant.id}
-                  className={`bg-white p-4 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3 ${
-                    isGrantExpired ? 'opacity-90 bg-slate-50/70' : ''
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between text-[11px] mb-1.5 gap-2">
-                      <span className="font-bold text-slate-800">{grant.fundingAgency}</span>
-                      <span className={`font-medium px-1.5 py-0.5 rounded font-mono text-[10px] ${
-                        isGrantExpired
-                          ? 'bg-slate-100 text-slate-600 border border-slate-200'
-                          : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      }`}>
-                        {isGrantExpired ? `EXPIRED (${grant.submissionDeadline})` : `OPEN · ${grant.submissionDeadline}`}
-                      </span>
-                    </div>
-                    <h4 className="text-xs font-bold text-slate-900 leading-snug line-clamp-2">
-                      {grant.schemeName}
-                    </h4>
-                    <p className="text-[11px] text-emerald-700 font-semibold mt-1">
-                      {grant.grantBudgetRange}
-                    </p>
-                  </div>
-                  <a
-                    href={grant.officialCallUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] text-cyan-700 hover:underline flex items-center gap-1 font-medium"
+            {mergedGrants.length === 0 ? (
+              <div className="md:col-span-3 bg-white p-6 rounded-xl border border-slate-200 text-center space-y-1">
+                <p className="text-xs font-semibold text-slate-800">
+                  {t('No active verified grant calls published right now', 'Abhi koi active verified grant call published nahi hai')}
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  {t(
+                    'Expired cycles are kept in Admin drafts while active official BIRAC/SERB/DBT grant openings are re-verified.',
+                    'Expired cycles Admin drafts me move kar diye gaye hain aur naye official calls verify ho rahe hain.'
+                  )}
+                </p>
+              </div>
+            ) : (
+              mergedGrants.slice(0, 3).map((grant) => {
+                const isGrantExpired = grant.resolvedStatus === 'EXPIRED';
+                return (
+                  <div
+                    key={grant.id}
+                    className={`bg-white p-4 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3 ${
+                      isGrantExpired ? 'opacity-90 bg-slate-50/70' : ''
+                    }`}
                   >
-                    <span>{isGrantExpired ? t('Archive Portal', 'Archive Portal') : t('Official Call', 'Official Call')}</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              );
-            })}
+                    <div>
+                      <div className="flex items-center justify-between text-[11px] mb-1.5 gap-2">
+                        <span className="font-bold text-slate-800">{grant.fundingAgency}</span>
+                        <span className={`font-medium px-1.5 py-0.5 rounded font-mono text-[10px] ${
+                          isGrantExpired
+                            ? 'bg-slate-100 text-slate-600 border border-slate-200'
+                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        }`}>
+                          {isGrantExpired ? `EXPIRED (${grant.submissionDeadline})` : `OPEN · ${grant.submissionDeadline}`}
+                        </span>
+                      </div>
+                      <h4 className="text-xs font-bold text-slate-900 leading-snug line-clamp-2">
+                        {grant.schemeName}
+                      </h4>
+                      <p className="text-[11px] text-emerald-700 font-semibold mt-1">
+                        {grant.grantBudgetRange}
+                      </p>
+                    </div>
+                    <a
+                      href={grant.officialCallUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] text-cyan-700 hover:underline flex items-center gap-1 font-medium"
+                    >
+                      <span>{isGrantExpired ? t('Archive Portal', 'Archive Portal') : t('Official Call', 'Official Call')}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
       </section>
@@ -1206,63 +1203,65 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* WhatsApp Card */}
-            {whatsappUrl && (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-emerald-500/40 hover:border-emerald-500 flex items-center justify-between group transition-all"
-              >
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider font-bold block">
-                    {t('Official WhatsApp Channel', 'Official WhatsApp Channel')}
+          {(whatsappUrl || linkedinUrl) && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* WhatsApp Card */}
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-emerald-500/40 hover:border-emerald-500 flex items-center justify-between group transition-all"
+                >
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider font-bold block">
+                      {t('Official WhatsApp Channel', 'Official WhatsApp Channel')}
+                    </span>
+                    <h4 className="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">
+                      {t('Follow BioScience Mastery ™ on WhatsApp', 'WhatsApp par BioScience Mastery ™ Follow Karein')}
+                    </h4>
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      {t(
+                        'Instant exam date alerts, government recruitment PDFs, and curated study notes delivered to your phone.',
+                        'Exam alerts, recruitment PDFs aur curated study notes seedhe aapke WhatsApp par.'
+                      )}
+                    </p>
+                  </div>
+                  <span className="shrink-0 ml-4 px-3 py-1.5 rounded-lg bg-emerald-600 group-hover:bg-emerald-500 text-white font-bold text-xs whitespace-nowrap">
+                    {t('Follow Channel →', 'Channel Join →')}
                   </span>
-                  <h4 className="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">
-                    {t('Follow BioScience Mastery ™ on WhatsApp', 'WhatsApp par BioScience Mastery ™ Follow Karein')}
-                  </h4>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    {t(
-                      'Instant exam date alerts, government recruitment PDFs, and curated study notes delivered to your phone.',
-                      'Exam alerts, recruitment PDFs aur curated study notes seedhe aapke WhatsApp par.'
-                    )}
-                  </p>
-                </div>
-                <span className="shrink-0 ml-4 px-3 py-1.5 rounded-lg bg-emerald-600 group-hover:bg-emerald-500 text-white font-bold text-xs whitespace-nowrap">
-                  {t('Follow Channel →', 'Channel Join →')}
-                </span>
-              </a>
-            )}
+                </a>
+              )}
 
-            {/* LinkedIn Card */}
-            {linkedinUrl && (
-              <a
-                href={linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-sky-500/40 hover:border-sky-500 flex items-center justify-between group transition-all"
-              >
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono text-sky-400 uppercase tracking-wider font-bold block">
-                    {t('Official Professional Network', 'Official LinkedIn Page')}
+              {/* LinkedIn Card */}
+              {linkedinUrl && (
+                <a
+                  href={linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-sky-500/40 hover:border-sky-500 flex items-center justify-between group transition-all"
+                >
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-mono text-sky-400 uppercase tracking-wider font-bold block">
+                      {t('Official Professional Network', 'Official LinkedIn Page')}
+                    </span>
+                    <h4 className="text-sm font-bold text-white group-hover:text-sky-300 transition-colors">
+                      {siteBrandName} on LinkedIn
+                    </h4>
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      {t(
+                        'Connect with biotechnology researchers, industry experts, and academic career roadmaps.',
+                        'Biotech researchers, industry experts aur career roadmaps ke saath connect karein.'
+                      )}
+                    </p>
+                  </div>
+                  <span className="shrink-0 ml-4 px-3 py-1.5 rounded-lg bg-sky-600 group-hover:bg-sky-500 text-white font-bold text-xs whitespace-nowrap">
+                    {t('Follow on LinkedIn →', 'LinkedIn Follow →')}
                   </span>
-                  <h4 className="text-sm font-bold text-white group-hover:text-sky-300 transition-colors">
-                    {siteBrandName} on LinkedIn
-                  </h4>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    {t(
-                      'Connect with biotechnology researchers, industry experts, and academic career roadmaps.',
-                      'Biotech researchers, industry experts aur career roadmaps ke saath connect karein.'
-                    )}
-                  </p>
-                </div>
-                <span className="shrink-0 ml-4 px-3 py-1.5 rounded-lg bg-sky-600 group-hover:bg-sky-500 text-white font-bold text-xs whitespace-nowrap">
-                  {t('Follow on LinkedIn →', 'LinkedIn Follow →')}
-                </span>
-              </a>
-            )}
-          </div>
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </section>
 

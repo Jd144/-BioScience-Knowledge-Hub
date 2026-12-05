@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useLanguage } from '../../context/LanguageContext.tsx';
-import { BIOTECH_NEWS } from '../../data/newsData.ts';
 import { safeFetchJson } from '../../utils/safeApi.ts';
 import {
   Search,
@@ -28,6 +27,7 @@ export const BiotechNewsPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [liveNews, setLiveNews] = useState<any[] | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     let active = true;
@@ -37,45 +37,37 @@ export const BiotechNewsPage: React.FC = () => {
           setLiveNews(res.data.news);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
   }, []);
 
   const articles: NormalizedNewsItem[] = useMemo(() => {
-    if (liveNews !== null) {
-      return liveNews.map((item) => {
-        const rawParagraphs = Array.isArray(item.content)
-          ? item.content
-          : typeof item.content === 'string' && item.content.trim()
-          ? item.content.split(/\n{2,}|\n/).map((s: string) => s.trim()).filter(Boolean)
-          : [];
-        return {
-          id: item.id,
-          title: item.title,
-          summary: item.summary,
-          paragraphs: rawParagraphs,
-          category: item.category || 'Biotechnology',
-          sourceOutlet: item.sourceName || item.sourceOutlet || 'BioScience Hub Editorial',
-          sourceUrl: item.sourceUrl || undefined,
-          publishedDate: item.publishedDate || '',
-          keyTakeaways: Array.isArray(item.keyTakeaways) ? item.keyTakeaways : [],
-        };
-      });
+    if (!Array.isArray(liveNews)) {
+      return [];
     }
-
-    return BIOTECH_NEWS.map((item) => ({
-      id: item.id,
-      title: item.title,
-      summary: item.summary,
-      paragraphs: item.content,
-      category: item.category,
-      sourceOutlet: item.sourceOutlet,
-      sourceUrl: item.sourceUrl,
-      publishedDate: item.publishedDate,
-      keyTakeaways: item.keyTakeaways,
-    }));
+    return liveNews.map((item) => {
+      const rawParagraphs = Array.isArray(item.content)
+        ? item.content
+        : typeof item.content === 'string' && item.content.trim()
+        ? item.content.split(/\n{2,}|\n/).map((s: string) => s.trim()).filter(Boolean)
+        : [];
+      return {
+        id: item.id,
+        title: item.title,
+        summary: item.summary,
+        paragraphs: rawParagraphs,
+        category: item.category || 'Biotechnology',
+        sourceOutlet: item.sourceName || item.sourceOutlet || 'BioScience Hub Editorial',
+        sourceUrl: item.sourceUrl || undefined,
+        publishedDate: item.publishedDate || '',
+        keyTakeaways: Array.isArray(item.keyTakeaways) ? item.keyTakeaways : [],
+      };
+    });
   }, [liveNews]);
 
   const categories = useMemo(() => {
@@ -150,7 +142,23 @@ export const BiotechNewsPage: React.FC = () => {
           <span>Zero sensationalism · Primary source backed</span>
         </div>
 
-        {filteredNews.map((article) => (
+        {loading ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-xs text-slate-500">
+            Loading verified biotechnology dispatches...
+          </div>
+        ) : filteredNews.length === 0 ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-2">
+            <h3 className="text-sm font-semibold text-slate-800">
+              {articles.length === 0 ? 'Currently auditing & verifying news dispatches' : 'No matching dispatches found'}
+            </h3>
+            <p className="text-xs text-slate-500">
+              {articles.length === 0
+                ? 'Unverified dispatches have been moved to Admin drafts until primary source circulars are confirmed.'
+                : 'Try adjusting your category filter or search query.'}
+            </p>
+          </div>
+        ) : (
+          filteredNews.map((article) => (
           <article
             key={article.id}
             className="bg-white border border-slate-200 rounded-xl p-6 hover:border-slate-300 transition-all space-y-4"
@@ -223,7 +231,8 @@ export const BiotechNewsPage: React.FC = () => {
               )}
             </div>
           </article>
-        ))}
+        ))
+        )}
       </div>
     </div>
   );

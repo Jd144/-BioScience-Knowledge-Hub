@@ -2,8 +2,11 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Shield, FileText, Mail, CheckCircle2, AlertCircle, Info, Send } from 'lucide-react';
 import { safeFetchJson } from '../../utils/safeApi.ts';
+import { useSiteConfig } from '../../context/SiteConfigContext.tsx';
 
 export const PrivacyPolicyPage: React.FC = () => {
+  const { seo } = useSiteConfig();
+  const officialEmail = seo.officialEmail?.trim() || '';
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
@@ -59,11 +62,17 @@ export const PrivacyPolicyPage: React.FC = () => {
           4. Privacy Inquiries
         </h2>
         <p>
-          For data removal requests or editorial privacy questions, reach us at{' '}
-          <a href="mailto:privacy@biosciencehub.org" className="text-cyan-700 dark:text-cyan-400 underline font-medium">
-            privacy@biosciencehub.org
-          </a>{' '}
-          or via our{' '}
+          For data removal requests or editorial privacy questions, reach us{' '}
+          {officialEmail ? (
+            <>
+              at{' '}
+              <a href={`mailto:${officialEmail}`} className="text-cyan-700 dark:text-cyan-400 underline font-medium">
+                {officialEmail}
+              </a>{' '}
+              or{' '}
+            </>
+          ) : null}
+          via our{' '}
           <Link to="/contact" className="text-cyan-700 dark:text-cyan-400 underline font-medium">
             Contact Editorial Desk
           </Link>.
@@ -146,6 +155,8 @@ export const DisclaimerPage: React.FC = () => {
 };
 
 export const ContactPage: React.FC = () => {
+  const { seo } = useSiteConfig();
+  const officialEmail = seo.officialEmail?.trim() || '';
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -193,17 +204,17 @@ export const ContactPage: React.FC = () => {
         setSubmittedId(res.data.id || 'SUBMITTED');
         setForm({ name: '', email: '', subject: '', message: '' });
       } else {
-        setErrorMessage(res.data?.error || res.error || 'Unable to submit inquiry right now. You may email editorial@biosciencehub.org directly.');
+        setErrorMessage(res.data?.error || res.error || 'Unable to submit inquiry right now. Please try again shortly.');
       }
     } catch {
-      setErrorMessage('Network error submitting inquiry. You may email editorial@biosciencehub.org directly.');
+      setErrorMessage('Network error submitting inquiry. Please try again shortly.');
     } finally {
       setSubmitting(false);
     }
   };
 
   const buildMailtoHref = () =>
-    `mailto:editorial@biosciencehub.org?subject=${encodeURIComponent(
+    `mailto:${officialEmail}?subject=${encodeURIComponent(
       `[BioScience Hub Inquiry] ${form.subject.trim() || 'Academic Inquiry'}`
     )}&body=${encodeURIComponent(
       `Name: ${form.name.trim()}\nEmail: ${form.email.trim()}\n\nMessage:\n${form.message.trim()}`
@@ -226,11 +237,16 @@ export const ContactPage: React.FC = () => {
       <div className="p-4 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-700 dark:text-slate-300 leading-relaxed flex items-start gap-3">
         <Info className="w-4 h-4 text-cyan-700 dark:text-cyan-400 shrink-0 mt-0.5" />
         <div>
-          <span className="font-semibold text-slate-900 dark:text-white">Direct Editorial Email:</span>{' '}
-          <a href="mailto:editorial@biosciencehub.org" className="text-cyan-700 dark:text-cyan-400 underline font-medium">
-            editorial@biosciencehub.org
-          </a>
-          . Submissions sent via this form are recorded directly in our editorial inbox for review.
+          {officialEmail ? (
+            <>
+              <span className="font-semibold text-slate-900 dark:text-white">Direct Editorial Email:</span>{' '}
+              <a href={`mailto:${officialEmail}`} className="text-cyan-700 dark:text-cyan-400 underline font-medium">
+                {officialEmail}
+              </a>
+              .{' '}
+            </>
+          ) : null}
+          Submissions sent via this form are recorded directly in our editorial inbox for review.
         </div>
       </div>
 
@@ -335,13 +351,15 @@ export const ContactPage: React.FC = () => {
             <span>{submitting ? 'Submitting Inquiry...' : 'Submit to Editorial Desk'}</span>
           </button>
 
-          <a
-            href={buildMailtoHref()}
-            className="py-2.5 px-4 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors flex items-center justify-center gap-2"
-          >
-            <Mail className="w-3.5 h-3.5" />
-            <span>Open Email Client</span>
-          </a>
+          {officialEmail && (
+            <a
+              href={buildMailtoHref()}
+              className="py-2.5 px-4 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors flex items-center justify-center gap-2"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              <span>Open Email Client</span>
+            </a>
+          )}
         </div>
       </form>
     </div>

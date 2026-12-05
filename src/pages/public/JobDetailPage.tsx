@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { safeFetchJson } from '../../utils/safeApi.ts';
-import { BIOTECH_JOBS } from '../../data/jobsData.ts';
 import { resolveOpportunityStatus, isOpportunityVerified } from '../../utils/opportunityStatus.ts';
 import {
   ArrowLeft,
@@ -23,29 +22,47 @@ export const JobDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { language, t } = useLanguage();
 
-  const [liveJob, setLiveJob] = useState<any | null>(null);
+  const [job, setJob] = useState<any | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    if (!slug) return;
-    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities?type=job')
+    if (!slug) {
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    safeFetchJson<{ opportunities: any[] }>('/api/public/opportunities?type=job', { cache: 'no-store' })
       .then((res) => {
+        if (!active) return;
         if (res.ok && res.data && Array.isArray(res.data.opportunities)) {
           const match = res.data.opportunities.find((j: any) => j.slug === slug);
-          if (match) setLiveJob(match);
+          setJob(match || null);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [slug]);
 
-  const job = liveJob || BIOTECH_JOBS.find((j) => j.slug === slug);
+  if (loading) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-xs text-slate-500">
+        Loading verified opportunity details...
+      </div>
+    );
+  }
 
   if (!job) {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center space-y-4">
         <Briefcase className="w-12 h-12 text-slate-300 mx-auto" />
-        <h1 className="text-xl font-bold text-slate-900">Job Opportunity Not Found</h1>
+        <h1 className="text-xl font-bold text-slate-900">Job Opportunity Not Available Live</h1>
         <p className="text-xs text-slate-500">
-          The requested opportunity link may have been updated or moved to our historical archives.
+          This listing may have expired, moved to Admin drafts for review, or been updated with a newer official circular.
         </p>
         <Link
           to="/jobs"

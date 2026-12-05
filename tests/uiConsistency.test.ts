@@ -5,14 +5,21 @@ import {
   isOpportunityVerified,
   resolveOpportunityStatus,
   formatPlural,
+  dedupeInternships,
+  extractEligibilityTag,
+  formatCompensationTag,
+  getHowToApplySummary,
 } from '../src/utils/opportunityStatus.ts';
 import {
   getSubjectDisplayUnits,
   getActualSubjectCounts,
+  getSubjectStudyMeta,
+  getTopicStudyMeta,
 } from '../src/utils/subjectCounts.ts';
 import { INTERNSHIP_OPPORTUNITIES } from '../src/data/internshipsData.ts';
 import { RESEARCH_PROPOSAL_SCHEMES } from '../src/data/researchCommunityData.ts';
 import { CORE_SUBJECTS } from '../src/data/subjectsData.ts';
+import { TOPICS_COMPREHENSIVE_KNOWLEDGE } from '../src/data/topicsKnowledgeBase.ts';
 
 const REFERENCE_NOW = new Date('2026-12-04T12:00:00Z');
 
@@ -68,7 +75,35 @@ test('formatPlural produces grammatically accurate singular and plural strings',
   assert.equal(formatPlural(12, 'Topic', 'Topics'), '12 Topics');
 });
 
-test('Subject cards render clean two-digit numbering (01-11) and synced unit/topic counts', () => {
+test('dedupeInternships collapses duplicate SRFP seed row and curated catalog entry into one SRFP 2027 record', () => {
+  const srfpStatic = INTERNSHIP_OPPORTUNITIES.find((item) => item.id === 'intern-iasc-srfp');
+  assert.ok(srfpStatic);
+
+  const dbDuplicate = {
+    id: 'opp-02',
+    title: 'Science Academies Summer Research Fellowship Programme (SRFP)',
+    slug: 'science-academies-summer-research-fellowship-programme-srfp',
+    institution: 'IASc / INSA / NASI',
+  };
+
+  const deduped = dedupeInternships([dbDuplicate, srfpStatic]);
+  assert.equal(deduped.length, 1);
+  assert.equal(deduped[0].id, 'intern-iasc-srfp');
+});
+
+test('Cell Cycle Checkpoints topic contains accurate Cyclin/CDK/p53/Rb biology without enzyme boilerplate', () => {
+  const topic = TOPICS_COMPREHENSIVE_KNOWLEDGE['cell-cycle-checkpoints'];
+  assert.ok(topic, 'cell-cycle-checkpoints topic should exist in knowledge base');
+
+  const serialized = JSON.stringify(topic);
+  assert.match(serialized, /Cyclin/i);
+  assert.match(serialized, /CDK/i);
+  assert.match(serialized, /p53/i);
+  assert.match(serialized, /Rb/);
+  assert.equal(/Arrhenius|Keq/i.test(serialized), false, 'Must not contain mismatched enzyme/Arrhenius boilerplate');
+});
+
+test('Subject and topic study metadata return valid readTimeMin and CSIR-NET/GATE weightage across all 11 subjects', () => {
   assert.equal(CORE_SUBJECTS.length, 11);
 
   CORE_SUBJECTS.forEach((subject, idx) => {
@@ -81,5 +116,37 @@ test('Subject cards render clean two-digit numbering (01-11) and synced unit/top
 
     assert.equal(counts.unitsCount, displayUnits.length);
     assert.equal(counts.topicsCount, expectedTopicsCount);
+
+    const subjMeta = getSubjectStudyMeta(subject);
+    assert.ok(subjMeta.avgReadTimeMin > 0);
+    assert.ok(subjMeta.totalReadTimeMin > 0);
+    assert.ok(subjMeta.examWeightage === 'High' || subjMeta.examWeightage === 'Medium');
+
+    displayUnits.forEach((unit) => {
+      unit.topics.forEach((topic) => {
+        const topicMeta = getTopicStudyMeta(topic.slug, subject.slug, topic.readTimeMin);
+        assert.ok(topicMeta.readTimeMin > 0);
+        assert.ok(topicMeta.examWeightage === 'High' || topicMeta.examWeightage === 'Medium');
+      });
+    });
   });
+});
+
+test('Opportunity structured helper tags and How-to-Apply summaries return non-empty actionable strings', () => {
+  const elig = extractEligibilityTag('M.Sc. / B.Tech in Biotechnology', 'Qualified CSIR-NET or GATE');
+  const comp = formatCompensationTag('₹37,000 + HRA (Revised DST-OM)');
+  const applyEn = getHowToApplySummary(
+    { resolvedStatus: 'OPEN', isVerifiedOfficial: true, deadline: '2027-01-15', kind: 'job' },
+    'en'
+  );
+  const applyHi = getHowToApplySummary(
+    { resolvedStatus: 'EXPIRED', isVerifiedOfficial: true, deadline: '2026-11-30', kind: 'internship' },
+    'hinglish'
+  );
+
+  assert.ok(elig.includes('M.Sc.'));
+  assert.ok(elig.includes('NET/GATE'));
+  assert.equal(comp, '₹37,000 + HRA');
+  assert.ok(applyEn.length > 20);
+  assert.ok(applyHi.length > 20);
 });

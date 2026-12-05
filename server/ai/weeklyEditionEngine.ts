@@ -300,7 +300,7 @@ export class WeeklyEditionEngine {
         const res = await safeFetchPublicUrl(safeUrl, {
           timeoutMs: 6500,
           headers: {
-            'User-Agent': 'BioScienceWeeklyBot/1.0 (+https://biosciencehub.edu)',
+            'User-Agent': 'BioScienceWeeklyBot/1.0 (+https://bioscienceknowledge-hub.vercel.app)',
             Accept: 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.8',
           },
         });
