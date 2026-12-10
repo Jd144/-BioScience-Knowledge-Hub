@@ -8,11 +8,11 @@
   "adminUsers": [
     {
       "id": "usr-superadmin-01",
-      "email": "charanjaydeep712@gmail.com",
+      "email": "mrcharan016@gmail.com",
       "fullName": "Super Administrator",
       "role": "superadmin",
-      "passwordHash": "",
-      "isInitialSetupPending": true,
+      "passwordHash": "$2b$12$LzjVp1ZClVFXlqp2/51VTOQgSfpdpCnShUudVQZNtlW6rAlVrYK6e",
+      "isInitialSetupPending": false,
       "createdAt": "2026-11-07T10:27:07.123Z",
       "failedLoginAttempts": 0
     }
@@ -917,7 +917,7 @@
       "content": "<h2>Molecular Structure of Cas9 Endonuclease</h2><p>Streptococcus pyogenes Cas9 (SpCas9) is a multi-domain endonuclease that associates with a chimeric single guide RNA (sgRNA). Cas9 comprises two structural lobes: the Recognition (REC) lobe and the Nuclease (NUC) lobe.</p><h3>PAM Recognition & Strand Cleavage</h3><p>Target search involves scanning genomic DNA for the 5'-NGG-3' protospacer adjacent motif (PAM) by the PAM-interacting domain (PID). Strand separation is initiated, followed by RNA-DNA hybridization.</p>",
       "status": "published",
       "sourceUrl": "https://doi.org/10.1126/science.1225829",
-      "verifiedBy": "charanjaydeep712@gmail.com",
+      "verifiedBy": "mrcharan016@gmail.com",
       "lastVerifiedDate": "2026-10-15",
       "nextReviewDate": "2027-04-15",
       "author": "BioScience Editorial Board",
@@ -946,7 +946,7 @@
       "publicationStatus": "draft",
       "lastVerifiedDate": "2026-11-01",
       "nextReviewDate": "2026-11-20",
-      "verifiedBy": "charanjaydeep712@gmail.com",
+      "verifiedBy": "mrcharan016@gmail.com",
       "createdAt": "2026-11-07T10:27:07.123Z",
       "updatedAt": "2026-12-05T15:38:31.729Z"
     },
@@ -969,7 +969,7 @@
       "publicationStatus": "draft",
       "lastVerifiedDate": "2026-11-01",
       "nextReviewDate": "2026-11-12",
-      "verifiedBy": "charanjaydeep712@gmail.com",
+      "verifiedBy": "mrcharan016@gmail.com",
       "createdAt": "2026-11-07T10:27:07.123Z",
       "updatedAt": "2026-12-05T15:38:31.729Z"
     },
@@ -992,7 +992,7 @@
       "publicationStatus": "draft",
       "lastVerifiedDate": "2026-10-25",
       "nextReviewDate": "2026-12-01",
-      "verifiedBy": "charanjaydeep712@gmail.com",
+      "verifiedBy": "mrcharan016@gmail.com",
       "createdAt": "2026-11-07T10:27:07.123Z",
       "updatedAt": "2026-12-05T15:38:31.729Z"
     },

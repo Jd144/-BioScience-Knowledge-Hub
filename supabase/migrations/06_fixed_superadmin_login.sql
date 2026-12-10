@@ -3,7 +3,7 @@
 -- Target: Supabase PostgreSQL
 -- Purpose:
 --   1. Idempotently configure the single fixed Super Administrator account
---      (`charanjaydeep712@gmail.com`) with a pre-computed bcrypt cost-12 hash.
+--      (`mrcharan016@gmail.com`) with a pre-computed bcrypt cost-12 hash.
 --   2. Permanently lock initial setup (`admin_system_setup.completed = TRUE`) so
 --      the Admin Initial Account Setup wizard is permanently disabled.
 --   3. Preserve all other admin users, student profiles, and CMS data intact.
@@ -11,8 +11,8 @@
 
 DO $$
 DECLARE
-  v_email TEXT := 'charanjaydeep712@gmail.com';
-  v_hash  TEXT := '$2b$12$vgX3Nqd7VFDvElGq0q5KLeMx8hi6VIc9H15VYxP.aGAkxLw76l8c2';
+  v_email TEXT := 'mrcharan016@gmail.com';
+  v_hash  TEXT := '$2b$12$LzjVp1ZClVFXlqp2/51VTOQgSfpdpCnShUudVQZNtlW6rAlVrYK6e';
 BEGIN
   -- Clear foreign-key pointer temporarily if pointing to a stale superadmin ID
   UPDATE public.admin_system_setup

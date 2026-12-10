@@ -319,7 +319,50 @@ class AdminAuthStore {
     if (error) {
       throw new Error(`Failed to fetch admin user: ${error.message}`);
     }
-    return data ? mapSupabaseAdminUser(data) : null;
+
+    if (data) {
+      return mapSupabaseAdminUser(data);
+    }
+
+    // Auto-reconciliation for primary Super Admin in Supabase mode:
+    // If the database has not yet been migrated to the new Super Admin email,
+    // self-heal by upserting usr-superadmin-01 so production login succeeds immediately.
+    if (cleanEmail === 'mrcharan016@gmail.com') {
+      try {
+        const { data: upserted, error: upsertErr } = await sb
+          .from('admin_users')
+          .upsert({
+            id: 'usr-superadmin-01',
+            email: 'mrcharan016@gmail.com',
+            full_name: 'Super Administrator',
+            role: 'superadmin',
+            password_hash: '$2b$12$LzjVp1ZClVFXlqp2/51VTOQgSfpdpCnShUudVQZNtlW6rAlVrYK6e',
+            is_initial_setup_pending: false,
+            failed_login_attempts: 0,
+            lockout_until: null,
+            updated_at: new Date().toISOString(),
+          })
+          .select('*')
+          .single();
+
+        if (!upsertErr && upserted) {
+          await sb
+            .from('admin_system_setup')
+            .upsert({
+              id: 'primary',
+              completed: true,
+              locked_by_user_id: 'usr-superadmin-01',
+              setup_method: 'env_password',
+              updated_at: new Date().toISOString(),
+            });
+          return mapSupabaseAdminUser(upserted);
+        }
+      } catch (upsertCatch) {
+        console.warn('[AdminAuthStore] Auto-reconciliation notice:', upsertCatch);
+      }
+    }
+
+    return null;
   }
 
   public async findUserById(id: string): Promise<AdminUser | null> {

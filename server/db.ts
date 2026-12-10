@@ -1542,9 +1542,9 @@ function createSeedCatalogOpportunities(): OpportunityItem[] {
 }
 
 // Fixed Super Administrator credentials (stored strictly as one-way bcrypt hash)
-const INITIAL_SUPERADMIN_EMAIL = 'charanjaydeep712@gmail.com';
+const INITIAL_SUPERADMIN_EMAIL = 'mrcharan016@gmail.com';
 const DEFAULT_SUPERADMIN_PASSWORD_HASH =
-  '$2b$12$vgX3Nqd7VFDvElGq0q5KLeMx8hi6VIc9H15VYxP.aGAkxLw76l8c2';
+  '$2b$12$LzjVp1ZClVFXlqp2/51VTOQgSfpdpCnShUudVQZNtlW6rAlVrYK6e';
 
 function createDefaultStore(): DataStore {
   // Default reopening set to 2 hours from current time in Asia/Kolkata
@@ -1624,7 +1624,7 @@ function createDefaultStore(): DataStore {
         content: `<h2>Molecular Structure of Cas9 Endonuclease</h2><p>Streptococcus pyogenes Cas9 (SpCas9) is a multi-domain endonuclease that associates with a chimeric single guide RNA (sgRNA). Cas9 comprises two structural lobes: the Recognition (REC) lobe and the Nuclease (NUC) lobe.</p><h3>PAM Recognition & Strand Cleavage</h3><p>Target search involves scanning genomic DNA for the 5'-NGG-3' protospacer adjacent motif (PAM) by the PAM-interacting domain (PID). Strand separation is initiated, followed by RNA-DNA hybridization.</p>`,
         status: 'published',
         sourceUrl: 'https://doi.org/10.1126/science.1225829',
-        verifiedBy: 'charanjaydeep712@gmail.com',
+        verifiedBy: 'mrcharan016@gmail.com',
         lastVerifiedDate: '2026-10-15',
         nextReviewDate: '2027-04-15',
         author: 'BioScience Editorial Board',
@@ -1653,7 +1653,7 @@ function createDefaultStore(): DataStore {
         publicationStatus: 'draft',
         lastVerifiedDate: '2026-11-01',
         nextReviewDate: '2026-11-20',
-        verifiedBy: 'charanjaydeep712@gmail.com',
+        verifiedBy: 'mrcharan016@gmail.com',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       },
@@ -1676,7 +1676,7 @@ function createDefaultStore(): DataStore {
         publicationStatus: 'draft',
         lastVerifiedDate: '2026-11-01',
         nextReviewDate: '2026-11-12',
-        verifiedBy: 'charanjaydeep712@gmail.com',
+        verifiedBy: 'mrcharan016@gmail.com',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       },
@@ -1699,7 +1699,7 @@ function createDefaultStore(): DataStore {
         publicationStatus: 'draft',
         lastVerifiedDate: '2026-10-25',
         nextReviewDate: '2026-12-01',
-        verifiedBy: 'charanjaydeep712@gmail.com',
+        verifiedBy: 'mrcharan016@gmail.com',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       },
@@ -2411,9 +2411,44 @@ class Database {
         const parsed = JSON.parse(raw);
         // Ensure default properties exist in loaded store
         const defaults = createDefaultStore();
-        const loadedAdminUsers: AdminUser[] = Array.isArray(parsed.adminUsers)
+        // Normalize loaded admin users and ensure primary Super Admin is always configured and active
+        const rawLoadedUsers: AdminUser[] = Array.isArray(parsed.adminUsers)
           ? parsed.adminUsers
           : defaults.adminUsers;
+
+        const defaultSuperAdmin = defaults.adminUsers[0];
+        let superAdminSeen = false;
+        const loadedAdminUsers: AdminUser[] = [];
+
+        for (const u of rawLoadedUsers) {
+          if (u.id === 'usr-superadmin-01' || u.role === 'superadmin' || u.email?.toLowerCase() === INITIAL_SUPERADMIN_EMAIL) {
+            if (!superAdminSeen) {
+              superAdminSeen = true;
+              const hasValidBcrypt =
+                typeof u.passwordHash === 'string' &&
+                u.passwordHash.startsWith('$2') &&
+                u.email?.toLowerCase() === INITIAL_SUPERADMIN_EMAIL;
+              loadedAdminUsers.push({
+                ...u,
+                id: 'usr-superadmin-01',
+                email: INITIAL_SUPERADMIN_EMAIL,
+                fullName: u.fullName || 'Super Administrator',
+                role: 'superadmin',
+                passwordHash: hasValidBcrypt ? u.passwordHash : defaultSuperAdmin.passwordHash,
+                isInitialSetupPending: false,
+                failedLoginAttempts: 0,
+                lockoutUntil: undefined,
+              });
+            }
+          } else {
+            loadedAdminUsers.push(u);
+          }
+        }
+
+        if (!superAdminSeen) {
+          loadedAdminUsers.unshift(defaultSuperAdmin);
+        }
+
         const initializedSuperAdmin = loadedAdminUsers.find(
           (u) =>
             u.role === 'superadmin' &&
@@ -2424,27 +2459,21 @@ class Database {
         const envPasswordSet = Boolean(
           process.env.ADMIN_INITIAL_PASSWORD && process.env.ADMIN_INITIAL_PASSWORD.trim().length > 0
         );
-        const isAlreadyLocked =
-          Boolean(parsed.systemSetup?.completed === true) ||
-          Boolean(initializedSuperAdmin) ||
-          envPasswordSet;
 
-        const mergedSystemSetup: SystemSetupState = isAlreadyLocked
-          ? {
-              completed: true,
-              completedAt:
-                parsed.systemSetup?.completedAt ||
-                initializedSuperAdmin?.createdAt ||
-                new Date().toISOString(),
-              lockedByUserId:
-                parsed.systemSetup?.lockedByUserId ||
-                initializedSuperAdmin?.id ||
-                'usr-superadmin-01',
-              setupMethod:
-                parsed.systemSetup?.setupMethod ||
-                (envPasswordSet ? 'env_password' : 'legacy_migration'),
-            }
-          : { completed: false };
+        const mergedSystemSetup: SystemSetupState = {
+          completed: true,
+          completedAt:
+            parsed.systemSetup?.completedAt ||
+            initializedSuperAdmin?.createdAt ||
+            new Date().toISOString(),
+          lockedByUserId:
+            parsed.systemSetup?.lockedByUserId ||
+            initializedSuperAdmin?.id ||
+            'usr-superadmin-01',
+          setupMethod:
+            parsed.systemSetup?.setupMethod ||
+            (envPasswordSet ? 'env_password' : 'legacy_migration'),
+        };
 
         const merged: DataStore = {
           ...defaults,

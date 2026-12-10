@@ -385,6 +385,7 @@ describe('BioScience Weekly Edition End-to-End Integration & Scheduler Suite', (
     const { db } = await import('../server/db.js');
     const store = db.getData();
     store.weeklyEditionSettings.autoGenerateEnabled = true;
+    store.weeklyEditions = store.weeklyEditions.filter((e) => e.editionWeekKey !== '2026-W50');
 
     // 2026-12-08 Tuesday 02:15 UTC = 07:45 IST (after 07:00 window close)
     const pastWindowDate = new Date('2026-12-08T02:15:00Z');

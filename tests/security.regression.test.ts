@@ -1255,9 +1255,32 @@ describe('BioScience Hub Defensive Security Regression Suite', () => {
 
       const fixedSuper = store.adminUsers.find((u) => u.id === 'usr-superadmin-01');
       assert.ok(fixedSuper);
-      assert.equal(fixedSuper.email, 'charanjaydeep712@gmail.com');
+      assert.equal(fixedSuper.email, 'mrcharan016@gmail.com');
       assert.equal(fixedSuper.isInitialSetupPending, false);
       assert.equal(store.systemSetup?.completed, true);
+
+      // Verify that direct login with the actual fixed Super Admin credentials works immediately
+      const superLoginRes = await fetch(`${baseUrl}/api/admin/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Forwarded-For': '198.51.105.9',
+        },
+        body: JSON.stringify({
+          email: 'mrcharan016@gmail.com',
+          password: 'Jaydeep@admin.com',
+        }),
+      });
+      assert.equal(superLoginRes.status, 200);
+      const superLoginBody = (await superLoginRes.json()) as {
+        success?: boolean;
+        token?: string;
+        user?: { email?: string; role?: string };
+      };
+      assert.equal(superLoginBody.success, true);
+      assert.ok(superLoginBody.token && superLoginBody.token.length >= 32);
+      assert.equal(superLoginBody.user?.email, 'mrcharan016@gmail.com');
+      assert.equal(superLoginBody.user?.role, 'superadmin');
 
       const savedSecretCode = process.env.ADMIN_SECRET_CODE;
       const tempDirectUserId = 'usr-temp-direct-login';

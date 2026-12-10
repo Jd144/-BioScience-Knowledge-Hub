@@ -255,7 +255,7 @@ export const AdminUsersAuditPage: React.FC = () => {
                     {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : 'Never logged in'}
                   </td>
                   <td className="p-3.5 text-right">
-                    {u.email !== 'charanjaydeep712@gmail.com' && (
+                    {u.role !== 'superadmin' && u.email !== 'mrcharan016@gmail.com' && (
                       <button
                         onClick={() => handleDeleteUser(u.id, u.email)}
                         className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-400"
