@@ -45,26 +45,28 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const fetchCurrentUser = useCallback(
     async (activeToken: string | null) => {
-      if (!activeToken) {
-        applySession(null, null);
-        setLoading(false);
-        return;
-      }
+      const requestInit: RequestInit = activeToken
+        ? { headers: { Authorization: `Bearer ${activeToken}` } }
+        : {};
 
       try {
-        const res = await safeFetchJson<AdminUser>('/api/admin/auth/me', {
-          headers: {
-            Authorization: `Bearer ${activeToken}`,
-          },
-        });
+        let res = await safeFetchJson<AdminUser>('/api/admin/auth/me', requestInit);
+
+        // Retry once on transient network or 5xx error when a session token is present
+        if (!res.ok && activeToken && (res.status === 0 || res.status >= 500)) {
+          await new Promise((resolve) => setTimeout(resolve, 350));
+          res = await safeFetchJson<AdminUser>('/api/admin/auth/me', requestInit);
+        }
 
         if (res.ok && res.data && res.data.id) {
           setAdminUser(res.data);
-        } else {
+        } else if (res.status === 401 || res.status === 403 || !activeToken) {
           applySession(null, null);
         }
       } catch {
-        applySession(null, null);
+        if (!activeToken) {
+          applySession(null, null);
+        }
       } finally {
         setLoading(false);
       }
@@ -111,11 +113,9 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const logout = async () => {
     try {
-      if (token) {
-        await safeFetchJson('/api/admin/auth/logout', {
-          method: 'POST',
-        });
-      }
+      await safeFetchJson('/api/admin/auth/logout', {
+        method: 'POST',
+      });
     } catch {
       // Proceed with local token clearance regardless of network errors
     } finally {

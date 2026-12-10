@@ -1,5 +1,6 @@
 import { db, ExamChangeProposal, ExaminationConfig } from '../db.js';
 import { aiEngine } from './aiEngine.js';
+import { parseAiJsonResponse } from './types.js';
 
 export class ExaminationMonitorEngine {
   public readonly SUPPORTED_EXAMS: {
@@ -73,17 +74,14 @@ Has any official bulletin update or schedule change been released? If yes, provi
         { enableSearchGrounding: true }
       );
 
-      const rawJson = (response.text || '[]')
-        .replace(/^```json\s*/i, '')
-        .replace(/^```\s*/i, '')
-        .replace(/```\s*$/i, '')
-        .trim();
-      const jsonStart = rawJson.indexOf('[');
-      const jsonEnd = rawJson.lastIndexOf(']');
-      const cleanJson = jsonStart !== -1 && jsonEnd > jsonStart ? rawJson.slice(jsonStart, jsonEnd + 1) : rawJson;
-      const parsed = JSON.parse(cleanJson);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        for (const item of parsed) {
+      const { parsed, ok } = parseAiJsonResponse<any>(response.text, []);
+      const items = Array.isArray(parsed)
+        ? parsed
+        : parsed && Array.isArray((parsed as any).items)
+        ? (parsed as any).items
+        : [];
+      if (ok && items.length > 0) {
+        for (const item of items) {
           if (!item.field || !item.proposedValue) continue;
 
           const currentValue = String((currentExam as any)[item.field] || '');

@@ -80,7 +80,8 @@ export const AdminOpportunitiesPage: React.FC = () => {
     try {
       const res = await fetch(`/api/admin/cms/opportunities/${id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'same-origin',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (res.ok) {
         setSuccessMsg(`Deleted "${title}".`);

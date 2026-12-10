@@ -1,6 +1,6 @@
 import { db, ResearchRecord, VerificationStatus } from '../db.js';
 import { aiEngine } from './aiEngine.js';
-import { sanitizeUntrustedContent } from './types.js';
+import { sanitizeUntrustedContent, parseAiJsonResponse } from './types.js';
 import { safeFetchPublicUrl } from '../security/urlGuard.js';
 
 export interface ResearchQueryOptions {
@@ -125,7 +125,24 @@ Return a bulleted summary and list all official URLs found.`;
         return geminiRes.sources.map((s) => ({
           title: s.title,
           url: s.url,
-          snippet: geminiRes.text.substring(0, 200),
+          snippet: geminiRes.text.substring(0, 350),
+        }));
+      }
+
+      // If grounding metadata didn't populate chunks, extract any official HTTPS URLs mentioned in text
+      const urlMatches = Array.from(
+        new Set(
+          (geminiRes.text.match(/https:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s)\]"'<>]*)?/g) || []).filter(
+            (u) => this.AUTHORITATIVE_DOMAINS.some((dom) => u.toLowerCase().includes(dom))
+          )
+        )
+      ).slice(0, 6);
+
+      if (urlMatches.length > 0) {
+        return urlMatches.map((u) => ({
+          title: 'Official Institutional Announcement',
+          url: u,
+          snippet: geminiRes.text.substring(0, 400),
         }));
       }
     } catch (e) {
@@ -164,6 +181,23 @@ Return a bulleted summary and list all official URLs found.`;
     const searchResults = await this.searchOfficialSources(queryTopic);
     const discoveredUrls = searchResults.map((r) => r.url);
 
+    if (searchResults.length === 0) {
+      db.addAiActivityLog(
+        'system',
+        'RESEARCH_CYCLE_NO_LEADS',
+        'DISCOVERY',
+        [],
+        0,
+        'warning',
+        {
+          queryTopic,
+          reason: 'No official leads discovered from Tavily or Search Grounding in this cycle.',
+        }
+      );
+      db.save();
+      return [];
+    }
+
     // 2. Prompt LLM to extract structured records from discovered information
     const extractionSystemPrompt = `You are the Scientific Research & Verification Engine of BioScience Hub.
 Your task is to analyze discovered notifications and extract strictly genuine records.
@@ -175,9 +209,9 @@ RULES:
    - "Verified Official": Original official agency notification URL is confirmed.
    - "Official Source Found – Further Review Needed": Official page found but incomplete criteria.
    - "Unverified": Secondary lead, requires inspection.
-4. Return an exact JSON array of objects.
+4. Return a strict JSON object with key "items" containing an array of objects: { "items": [ ... ] }.
 
-JSON schema per item:
+JSON schema per item inside "items":
 {
   "title": string,
   "category": "job" | "internship" | "scholarship" | "admission" | "research" | "fellowship" | "conference" | "exam",
@@ -205,7 +239,7 @@ ${searchResults
   )
   .join('\n\n')}
 
-Extract up to ${maxItems} verified opportunities in valid JSON format only.`;
+Extract up to ${maxItems} verified opportunities as a strict JSON object { "items": [...] }.`;
 
     let extractedItems: any[] = [];
     let providerUsed = 'unknown';
@@ -215,22 +249,28 @@ Extract up to ${maxItems} verified opportunities in valid JSON format only.`;
         systemPrompt: extractionSystemPrompt,
         userPrompt,
         responseMimeType: 'application/json',
+        maxTokens: 3072,
       });
 
       providerUsed = aiResponse.provider;
-      const cleanJsonText = aiResponse.text
-        .replace(/^```(?:json)?\s*/i, '')
-        .replace(/\s*```\s*$/, '')
-        .trim();
-      const parsed = JSON.parse(cleanJsonText);
-      if (Array.isArray(parsed)) {
-        extractedItems = parsed;
-      } else if (parsed && Array.isArray(parsed.items)) {
-        extractedItems = parsed.items;
+      const { parsed, ok, reason } = parseAiJsonResponse<any>(aiResponse.text, null);
+      if (ok && parsed) {
+        if (Array.isArray(parsed)) {
+          extractedItems = parsed;
+        } else if (Array.isArray(parsed.items)) {
+          extractedItems = parsed.items;
+        } else if (Array.isArray(parsed.opportunities)) {
+          extractedItems = parsed.opportunities;
+        } else if (Array.isArray(parsed.results)) {
+          extractedItems = parsed.results;
+        } else if (parsed.title && parsed.institution) {
+          extractedItems = [parsed];
+        }
+      } else if (!ok) {
+        console.warn(`[WebResearchEngine] Extraction JSON parsing notice (${providerUsed}): ${reason}`);
       }
     } catch (e: any) {
-      console.warn('[WebResearchEngine] Extraction JSON parsing warning:', e);
-      // Fallback empty if model did not return array
+      console.warn('[WebResearchEngine] Extraction cycle warning:', e?.message || e);
       extractedItems = [];
     }
 

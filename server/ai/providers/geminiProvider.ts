@@ -168,7 +168,7 @@ export class GeminiProvider {
           config: buildConfig(useGrounding),
         });
 
-        const text = response.text || '';
+        const text = (response.text || '').trim();
         const durationMs = Date.now() - start;
 
         const rawChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
@@ -178,6 +178,10 @@ export class GeminiProvider {
             url: chunk.web?.uri || '',
           }))
           .filter((s: any) => Boolean(s.url));
+
+        if (!text && sources.length === 0) {
+          throw new Error(`Gemini model ${candidate} returned an empty response.`);
+        }
 
         return {
           text,
@@ -199,7 +203,7 @@ export class GeminiProvider {
               contents: request.userPrompt,
               config: buildConfig(false),
             });
-            const text = ungroundedResponse.text || '';
+            const text = (ungroundedResponse.text || '').trim();
             if (text.length > 0) {
               return {
                 text,

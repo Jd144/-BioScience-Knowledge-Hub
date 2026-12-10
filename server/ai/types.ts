@@ -76,3 +76,130 @@ export function sanitizeUntrustedContent(raw: string, maxChars: number = 25000):
 
   return `<untrusted_web_source_content>\n${cleaned}\n</untrusted_web_source_content>`;
 }
+
+/**
+ * Resiliently parses JSON returned by LLMs across Gemini, Groq, OpenRouter, and Ollama.
+ * Handles empty responses, markdown code fences, prose wrappers, and truncated arrays
+ * without throwing SyntaxError: Unexpected end of JSON input.
+ */
+export function parseAiJsonResponse<T = any>(
+  rawText: string | undefined | null,
+  fallback: T
+): { parsed: T; ok: boolean; reason?: string } {
+  if (!rawText || typeof rawText !== 'string') {
+    return { parsed: fallback, ok: false, reason: 'Empty AI response' };
+  }
+
+  let candidate = rawText.trim();
+  if (!candidate) {
+    return { parsed: fallback, ok: false, reason: 'Empty AI response' };
+  }
+
+  // 1. Prefer content inside ```json ... ``` or ``` ... ``` block if present
+  const fenceMatch = candidate.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenceMatch && fenceMatch[1]) {
+    candidate = fenceMatch[1].trim();
+  } else {
+    candidate = candidate
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/\s*```\s*$/i, '')
+      .trim();
+  }
+
+  if (!candidate) {
+    return { parsed: fallback, ok: false, reason: 'Blank JSON payload after fence stripping' };
+  }
+
+  // 2. Direct parse attempt
+  try {
+    return { parsed: JSON.parse(candidate) as T, ok: true };
+  } catch {
+    // Continue to balanced extraction & truncated recovery
+  }
+
+  // 3. Extract outermost JSON object or array
+  const firstObj = candidate.indexOf('{');
+  const firstArr = candidate.indexOf('[');
+  let startIdx = -1;
+  let endChar = '}';
+
+  if (firstArr !== -1 && (firstObj === -1 || firstArr < firstObj)) {
+    startIdx = firstArr;
+    endChar = ']';
+  } else if (firstObj !== -1) {
+    startIdx = firstObj;
+    endChar = '}';
+  }
+
+  if (startIdx !== -1) {
+    const lastIdx = candidate.lastIndexOf(endChar);
+    if (lastIdx > startIdx) {
+      const sliced = candidate.slice(startIdx, lastIdx + 1);
+      try {
+        return { parsed: JSON.parse(sliced) as T, ok: true };
+      } catch {
+        // Fall through to partial-object recovery
+      }
+    }
+
+    // 4. Truncated JSON array/object recovery: salvage complete top-level {...} items
+    const recoveredItems: any[] = [];
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    let objStart = -1;
+
+    const startsWithArray = candidate[startIdx] === '[';
+    const targetDepth = startsWithArray ? 0 : 1;
+
+    for (let i = startIdx; i < candidate.length; i++) {
+      const ch = candidate[i];
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === '\\') {
+          escaped = true;
+        } else if (ch === '"') {
+          inString = false;
+        }
+        continue;
+      }
+
+      if (ch === '"') {
+        inString = true;
+      } else if (ch === '{') {
+        if (depth === targetDepth) {
+          objStart = i;
+        }
+        depth++;
+      } else if (ch === '}') {
+        depth--;
+        if (depth === targetDepth && objStart !== -1) {
+          const slice = candidate.slice(objStart, i + 1);
+          try {
+            const obj = JSON.parse(slice);
+            if (obj && typeof obj === 'object') {
+              recoveredItems.push(obj);
+            }
+          } catch {
+            // Skip malformed fragment
+          }
+          objStart = -1;
+        }
+      }
+    }
+
+    if (recoveredItems.length > 0) {
+      if (Array.isArray(fallback)) {
+        return { parsed: recoveredItems as unknown as T, ok: true };
+      }
+      if (recoveredItems.length === 1) {
+        return { parsed: recoveredItems[0] as T, ok: true };
+      }
+      return { parsed: { items: recoveredItems } as unknown as T, ok: true };
+    }
+  }
+
+  return { parsed: fallback, ok: false, reason: 'Could not extract valid JSON from AI response' };
+}
+

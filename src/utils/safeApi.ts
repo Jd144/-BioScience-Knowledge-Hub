@@ -13,6 +13,7 @@ export interface ApiResponse<T = any> {
   error?: string;
 }
 
+const ADMIN_SESSION_STORAGE_KEY = 'bsh_admin_session_token';
 let inMemoryAdminToken: string | null = null;
 
 // Purge legacy persisted admin credential artifacts from browser storage
@@ -23,16 +24,43 @@ if (typeof window !== 'undefined') {
     window.localStorage.removeItem('bioscience_admin_custom_pass');
     window.sessionStorage.removeItem('bioscience_temp_token');
     window.sessionStorage.removeItem('bioscience_active_otp');
+
+    const storedSessionToken = window.sessionStorage.getItem(ADMIN_SESSION_STORAGE_KEY);
+    if (storedSessionToken && storedSessionToken.trim()) {
+      inMemoryAdminToken = storedSessionToken.trim();
+    }
   } catch {
     // Ignore storage access errors in restricted frames
   }
 }
 
 export function setInMemoryAdminToken(token: string | null): void {
-  inMemoryAdminToken = token && token.trim() ? token.trim() : null;
+  const clean = token && token.trim() ? token.trim() : null;
+  inMemoryAdminToken = clean;
+  if (typeof window !== 'undefined') {
+    try {
+      if (clean) {
+        window.sessionStorage.setItem(ADMIN_SESSION_STORAGE_KEY, clean);
+      } else {
+        window.sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage access errors in restricted frames
+    }
+  }
 }
 
 export function getInMemoryAdminToken(): string | null {
+  if (!inMemoryAdminToken && typeof window !== 'undefined') {
+    try {
+      const stored = window.sessionStorage.getItem(ADMIN_SESSION_STORAGE_KEY);
+      if (stored && stored.trim()) {
+        inMemoryAdminToken = stored.trim();
+      }
+    } catch {
+      // Ignore storage access errors in restricted frames
+    }
+  }
   return inMemoryAdminToken;
 }
 
@@ -41,10 +69,11 @@ export async function safeFetchJson<T = any>(
   options?: RequestInit
 ): Promise<ApiResponse<T>> {
   const headers = new Headers(options?.headers || {});
+  const activeToken = getInMemoryAdminToken();
 
-  // Automatically attach Admin Token from JS memory if not specified
-  if (!headers.has('Authorization') && inMemoryAdminToken) {
-    headers.set('Authorization', `Bearer ${inMemoryAdminToken}`);
+  // Automatically attach Admin Token from JS memory / sessionStorage if not specified
+  if (!headers.has('Authorization') && activeToken) {
+    headers.set('Authorization', `Bearer ${activeToken}`);
   }
 
   // Default to application/json for non-GET if body is a string
@@ -54,6 +83,7 @@ export async function safeFetchJson<T = any>(
 
   try {
     const res = await fetch(url, {
+      credentials: options?.credentials ?? 'same-origin',
       ...options,
       headers,
     });

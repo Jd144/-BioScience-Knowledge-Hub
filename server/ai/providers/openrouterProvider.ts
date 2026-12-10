@@ -111,64 +111,73 @@ export class OpenRouterProvider {
 
     const safeModel = this.validateFreeModel(modelName);
     const start = Date.now();
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 25000);
 
-    const messages = [
-      { role: 'system', content: request.systemPrompt },
-      { role: 'user', content: request.userPrompt },
-    ];
-
-    const body: any = {
-      model: safeModel,
-      messages,
-      temperature: request.temperature ?? 0.2,
-      max_tokens: request.maxTokens ?? 2048,
-    };
-
-    if (request.responseMimeType === 'application/json') {
-      body.response_format = { type: 'json_object' };
-    }
-
-    try {
-      const res = await fetch(this.endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-          'HTTP-Referer': 'https://bioscienceknowledge-hub.vercel.app',
-          'X-Title': 'BioScience Hub',
-        },
-        body: JSON.stringify(body),
-        signal: controller.signal,
-      });
-      clearTimeout(timeout);
-
-      const durationMs = Date.now() - start;
-
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => ({}));
-        const errMsg = errJson?.error?.message || `OpenRouter API error HTTP ${res.status}`;
-        if (res.status === 429) {
-          throw new Error(`RATE_LIMIT: ${errMsg}`);
-        }
-        throw new Error(`OpenRouter request failed: ${errMsg}`);
+    const sendReq = async (useJsonObjectFormat: boolean) => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 25000);
+      const body: any = {
+        model: safeModel,
+        messages: [
+          { role: 'system', content: request.systemPrompt },
+          { role: 'user', content: request.userPrompt },
+        ],
+        temperature: request.temperature ?? 0.2,
+        max_tokens: request.maxTokens ?? 2048,
+      };
+      if (useJsonObjectFormat && request.responseMimeType === 'application/json') {
+        body.response_format = { type: 'json_object' };
       }
 
-      const data = await res.json();
-      const text = data.choices?.[0]?.message?.content || '';
-      const tokensUsed = data.usage?.total_tokens || 0;
+      try {
+        const res = await fetch(this.endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+            'HTTP-Referer': 'https://bioscienceknowledge-hub.vercel.app',
+            'X-Title': 'BioScience Hub',
+          },
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        });
+        clearTimeout(timeout);
+        return res;
+      } catch (err) {
+        clearTimeout(timeout);
+        throw err;
+      }
+    };
 
-      return {
-        text,
-        provider: 'openrouter',
-        model: safeModel,
-        tokensUsed,
-        durationMs,
-      };
-    } catch (err) {
-      clearTimeout(timeout);
-      throw err;
+    let res = await sendReq(true);
+    if (!res.ok && res.status === 400 && request.responseMimeType === 'application/json') {
+      res = await sendReq(false);
     }
+
+    const durationMs = Date.now() - start;
+
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => ({}));
+      const errMsg = errJson?.error?.message || `OpenRouter API error HTTP ${res.status}`;
+      if (res.status === 429) {
+        throw new Error(`RATE_LIMIT: ${errMsg}`);
+      }
+      throw new Error(`OpenRouter request failed: ${errMsg}`);
+    }
+
+    const data = await res.json();
+    const msg = data.choices?.[0]?.message;
+    const text = String(msg?.content || msg?.reasoning || '').trim();
+    if (!text) {
+      throw new Error(`OpenRouter model ${safeModel} returned an empty response.`);
+    }
+    const tokensUsed = data.usage?.total_tokens || 0;
+
+    return {
+      text,
+      provider: 'openrouter',
+      model: safeModel,
+      tokensUsed,
+      durationMs,
+    };
   }
 }

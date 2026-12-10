@@ -243,4 +243,36 @@ describe('BioScience Hub Content Audit, Quarantine & AI Reactivation Suite', () 
       if (savedOpenRouter !== undefined) process.env.OPENROUTER_API_KEY = savedOpenRouter;
     }
   });
+
+  it('safely parses empty, fenced, prose-wrapped, and truncated AI JSON without Unexpected end of JSON input errors', async () => {
+    const { parseAiJsonResponse } = await import('../server/ai/types.js');
+    const { webResearchEngine } = await import('../server/ai/webResearchEngine.js');
+
+    // Empty / whitespace outputs never throw SyntaxError
+    assert.deepEqual(parseAiJsonResponse('', []).parsed, []);
+    assert.equal(parseAiJsonResponse('   \n```json\n```  ', null).ok, false);
+
+    // Prose-wrapped and fenced JSON object
+    const fenced = 'Here are the results:\n```json\n{"items":[{"title":"JRF Biotech","institution":"RCB"}]}\n```\nEnd.';
+    const resFenced = parseAiJsonResponse<{ items: any[] }>(fenced, { items: [] });
+    assert.equal(resFenced.ok, true);
+    assert.equal(resFenced.parsed.items[0].title, 'JRF Biotech');
+
+    // Truncated array recovers complete objects cleanly
+    const truncated = '[{"title":"DBT JRF","institution":"DBT"},{"title":"Partial';
+    const resTruncated = parseAiJsonResponse<any[]>(truncated, []);
+    assert.equal(resTruncated.ok, true);
+    assert.equal(resTruncated.parsed.length, 1);
+    assert.equal(resTruncated.parsed[0].title, 'DBT JRF');
+
+    // WebResearchEngine returns [] cleanly when no official leads are found without calling JSON.parse("")
+    const origSearch = webResearchEngine.searchOfficialSources.bind(webResearchEngine);
+    (webResearchEngine as any).searchOfficialSources = async () => [];
+    try {
+      const records = await webResearchEngine.conductResearchCycle({ category: 'job' });
+      assert.deepEqual(records, []);
+    } finally {
+      (webResearchEngine as any).searchOfficialSources = origSearch;
+    }
+  });
 });

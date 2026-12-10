@@ -1389,6 +1389,51 @@ describe('BioScience Hub Defensive Security Regression Suite', () => {
       assert.ok(found);
       assert.equal(found.email, 'kavita.rao@university.edu.in');
     });
+
+    it('persists admin session via HttpOnly cookie across page refreshes and revokes cleanly on logout', async () => {
+      const loginRes = await fetch(`${baseUrl}/api/admin/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Forwarded-For': '198.51.106.20',
+        },
+        body: JSON.stringify({
+          email: 'mrcharan016@gmail.com',
+          password: 'Jaydeep@admin.com',
+        }),
+      });
+      assert.equal(loginRes.status, 200);
+
+      const setCookie = loginRes.headers.get('set-cookie') || '';
+      assert.ok(setCookie.includes('bsh_admin_session='), 'Expected HttpOnly bsh_admin_session cookie');
+      assert.ok(setCookie.toLowerCase().includes('httponly'), 'Expected HttpOnly flag on session cookie');
+
+      const cookiePair = setCookie.split(';')[0];
+
+      // Simulate browser page refresh: /auth/me authenticated solely by HttpOnly cookie (no Authorization header)
+      const meCookieRes = await fetch(`${baseUrl}/api/admin/auth/me`, {
+        headers: { Cookie: cookiePair },
+      });
+      assert.equal(meCookieRes.status, 200);
+      const meData = (await meCookieRes.json()) as { email?: string; role?: string };
+      assert.equal(meData.email, 'mrcharan016@gmail.com');
+      assert.equal(meData.role, 'superadmin');
+
+      // Logout via cookie must revoke server session and clear cookie
+      const logoutRes = await fetch(`${baseUrl}/api/admin/auth/logout`, {
+        method: 'POST',
+        headers: { Cookie: cookiePair },
+      });
+      assert.equal(logoutRes.status, 200);
+
+      const afterLogoutMe = await fetch(`${baseUrl}/api/admin/auth/me`, {
+        headers: { Cookie: cookiePair },
+      });
+      assert.equal(afterLogoutMe.status, 401);
+
+      const safeApiSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/utils/safeApi.ts'), 'utf-8');
+      assert.ok(safeApiSrc.includes('bsh_admin_session_token'));
+      assert.ok(safeApiSrc.includes('sessionStorage'));
+    });
   });
 });
-

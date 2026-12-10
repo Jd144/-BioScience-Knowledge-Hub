@@ -107,19 +107,81 @@ function getClientIp(req: Request): string {
   return req.ip || req.socket.remoteAddress || 'unknown';
 }
 
-// Auth Middleware: verifies cryptographically issued server session token
+const ADMIN_SESSION_COOKIE_NAME = 'bsh_admin_session';
+
+function parseCookies(cookieHeader: string | undefined): Record<string, string> {
+  const result: Record<string, string> = {};
+  if (!cookieHeader || typeof cookieHeader !== 'string') return result;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    const rawVal = part.slice(idx + 1).trim();
+    if (!key) continue;
+    try {
+      result[key] = decodeURIComponent(rawVal);
+    } catch {
+      result[key] = rawVal;
+    }
+  }
+  return result;
+}
+
+function isHttpsRequest(req: Request): boolean {
+  if (req.secure) return true;
+  const proto = String(req.headers['x-forwarded-proto'] || '').toLowerCase();
+  if (proto.includes('https')) return true;
+  const origin = String(req.headers.origin || req.headers.referer || '').toLowerCase();
+  return origin.startsWith('https://');
+}
+
+function setAdminSessionCookie(req: Request, res: Response, token: string): void {
+  const policyHours = Number(db.getData().securityPolicy?.sessionTimeoutHours ?? 24);
+  const clampedHours = Number.isFinite(policyHours) ? Math.min(168, Math.max(1, Math.round(policyHours))) : 24;
+  const https = isHttpsRequest(req);
+  res.cookie(ADMIN_SESSION_COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: https,
+    sameSite: https ? 'none' : 'lax',
+    path: '/api',
+    maxAge: clampedHours * 60 * 60 * 1000,
+  });
+}
+
+function clearAdminSessionCookie(req: Request, res: Response): void {
+  const https = isHttpsRequest(req);
+  res.clearCookie(ADMIN_SESSION_COOKIE_NAME, {
+    httpOnly: true,
+    secure: https,
+    sameSite: https ? 'none' : 'lax',
+    path: '/api',
+  });
+}
+
+function extractAdminTokenFromRequest(req: Request): { token: string; fromCookie: boolean } {
+  const authHeader = req.headers.authorization;
+  if (authHeader?.startsWith('Bearer ')) {
+    return { token: authHeader.substring(7).trim(), fromCookie: false };
+  }
+  if (typeof req.headers['x-admin-token'] === 'string' && req.headers['x-admin-token'].trim()) {
+    return { token: req.headers['x-admin-token'].trim(), fromCookie: false };
+  }
+  const cookies = parseCookies(req.headers.cookie);
+  const cookieToken = cookies[ADMIN_SESSION_COOKIE_NAME];
+  if (typeof cookieToken === 'string' && cookieToken.trim()) {
+    return { token: cookieToken.trim(), fromCookie: true };
+  }
+  return { token: '', fromCookie: false };
+}
+
+// Auth Middleware: verifies cryptographically issued server session token (header or HttpOnly cookie)
 export interface AuthenticatedRequest extends Request {
   adminUser?: AdminUser;
 }
 
 export async function requireAdminAuth(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
-    const authHeader = req.headers.authorization;
-    const rawToken = authHeader?.startsWith('Bearer ')
-      ? authHeader.substring(7).trim()
-      : typeof req.headers['x-admin-token'] === 'string'
-      ? req.headers['x-admin-token'].trim()
-      : '';
+    const { token: rawToken, fromCookie } = extractAdminTokenFromRequest(req);
 
     if (!rawToken || rawToken.length < 32) {
       return res.status(401).json({ error: 'Unauthorized: Authentication token is required' });
@@ -127,9 +189,11 @@ export async function requireAdminAuth(req: AuthenticatedRequest, res: Response,
 
     const verified = await adminAuthStore.verifySessionToken(rawToken);
     if (!verified) {
+      if (fromCookie) clearAdminSessionCookie(req, res);
       return res.status(401).json({ error: 'Unauthorized: Invalid or expired session' });
     }
     if ('expired' in verified) {
+      if (fromCookie) clearAdminSessionCookie(req, res);
       return res.status(401).json({ error: 'Unauthorized: Session has expired. Please sign in again.' });
     }
 
@@ -342,6 +406,8 @@ adminRouter.post('/auth/setup', async (req: Request, res: Response) => {
       db.flushSave();
     }
 
+    setAdminSessionCookie(req, res, token);
+
     return res.json({
       success: true,
       setupLocked: true,
@@ -473,6 +539,8 @@ adminRouter.post('/auth/login', async (req: Request, res: Response) => {
       { userAgent: String(req.headers['user-agent'] || '').slice(0, 120) },
       ip
     );
+
+    setAdminSessionCookie(req, res, token);
 
     res.json({
       success: true,
@@ -607,6 +675,8 @@ adminRouter.post('/auth/verify-2fa', async (req: Request, res: Response) => {
       },
       ip
     );
+
+    setAdminSessionCookie(req, res, token);
 
     res.json({
       success: true,
@@ -763,10 +833,18 @@ adminRouter.get('/auth/me', requireAdminAuth, (req: AuthenticatedRequest, res: R
 // Admin Logout
 adminRouter.post('/auth/logout', requireAdminAuth, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const authHeader = req.headers.authorization;
-    const token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7).trim() : (req.headers['x-admin-token'] as string);
+    const { token } = extractAdminTokenFromRequest(req);
+    const cookies = parseCookies(req.headers.cookie);
+    const cookieToken = cookies[ADMIN_SESSION_COOKIE_NAME];
 
-    await adminAuthStore.revokeSessionToken(token || '');
+    if (token) {
+      await adminAuthStore.revokeSessionToken(token);
+    }
+    if (cookieToken && cookieToken !== token) {
+      await adminAuthStore.revokeSessionToken(cookieToken);
+    }
+    clearAdminSessionCookie(req, res);
+
     await adminAuthStore.addAuthAuditLog(
       req.adminUser!.email,
       req.adminUser!.role,
@@ -779,6 +857,7 @@ adminRouter.post('/auth/logout', requireAdminAuth, async (req: AuthenticatedRequ
     res.json({ success: true, message: 'Logged out successfully.' });
   } catch (err) {
     console.error('[Auth] logout error:', err);
+    clearAdminSessionCookie(req, res);
     res.json({ success: true, message: 'Logged out successfully.' });
   }
 });
@@ -797,12 +876,7 @@ adminRouter.post('/auth/change-password', requireAdminAuth, async (req: Authenti
       return res.status(400).json({ error: 'Current password verification failed.' });
     }
 
-    const authHeader = req.headers.authorization;
-    const currentToken = authHeader?.startsWith('Bearer ')
-      ? authHeader.substring(7).trim()
-      : typeof req.headers['x-admin-token'] === 'string'
-      ? req.headers['x-admin-token'].trim()
-      : '';
+    const { token: currentToken } = extractAdminTokenFromRequest(req);
 
     const updatedHash = await bcrypt.hash(newPassword, 12);
     await adminAuthStore.updatePassword(user.id, updatedHash, currentToken || undefined);

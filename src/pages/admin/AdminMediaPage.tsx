@@ -63,7 +63,8 @@ export const AdminMediaPage: React.FC = () => {
     try {
       const res = await fetch(`/api/admin/cms/media/${id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'same-origin',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (res.ok) {
         setSuccessMsg(`File "${name}" removed.`);

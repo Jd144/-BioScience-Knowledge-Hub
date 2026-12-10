@@ -545,7 +545,7 @@ class AdminAuthStore {
         user.failedLoginAttempts = 0;
         user.lockoutUntil = undefined;
         user.lastLoginAt = nowIso;
-        db.save();
+        db.flushSave();
       }
       return nowIso;
     }
@@ -585,7 +585,7 @@ class AdminAuthStore {
       store.adminSessions = store.adminSessions.filter(
         (s) => s.userId !== userId || (keepRawSessionToken && s.token === keepRawSessionToken)
       );
-      db.save();
+      db.flushSave();
       return;
     }
 
@@ -641,7 +641,7 @@ class AdminAuthStore {
         ip: params.ip,
         userAgent: params.userAgent,
       });
-      db.save();
+      db.flushSave();
       return;
     }
 
@@ -710,7 +710,7 @@ class AdminAuthStore {
     if (this.getMode() === 'file') {
       const store = db.getData();
       store.adminSessions = store.adminSessions.filter((s) => s.token !== rawToken);
-      db.save();
+      db.flushSave();
       return;
     }
 

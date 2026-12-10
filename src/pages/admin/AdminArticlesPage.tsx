@@ -74,7 +74,8 @@ export const AdminArticlesPage: React.FC = () => {
     try {
       const res = await fetch(`/api/admin/cms/articles/${id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'same-origin',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (res.ok) {
         setSuccessMsg(`Article "${title}" deleted.`);

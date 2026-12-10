@@ -1,5 +1,6 @@
 import { db, WebsitePopup } from '../db.js';
 import { aiEngine } from './aiEngine.js';
+import { parseAiJsonResponse } from './types.js';
 import { COMPETITIVE_EXAMINATIONS } from '../../src/data/examsData.ts';
 
 export type DeadlineFieldCategory =
@@ -426,13 +427,11 @@ export class DeadlineMonitorEngine {
         maxTokens: 256,
       });
 
-      const cleaned = response.text
-        .replace(/^```json\s*/i, '')
-        .replace(/^```\s*/i, '')
-        .replace(/```\s*$/i, '')
-        .trim();
-      const parsed = JSON.parse(cleaned);
-      if (parsed?.title && parsed?.message) {
+      const { parsed, ok } = parseAiJsonResponse<{ title?: string; message?: string } | null>(
+        response.text,
+        null
+      );
+      if (ok && parsed?.title && parsed?.message) {
         return {
           title: String(parsed.title).trim().slice(0, 120),
           message: String(parsed.message).trim().slice(0, 360),

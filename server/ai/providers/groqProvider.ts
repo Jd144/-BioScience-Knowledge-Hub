@@ -234,7 +234,8 @@ export class GroqProvider {
 
   private async sendCompletion(
     request: AiModelRequest,
-    modelName: string
+    modelName: string,
+    disableJsonFormat: boolean = false
   ): Promise<{
     ok: boolean;
     status: number;
@@ -259,7 +260,7 @@ export class GroqProvider {
       max_tokens: request.maxTokens ?? 2048,
     };
 
-    if (request.responseMimeType === 'application/json') {
+    if (!disableJsonFormat && request.responseMimeType === 'application/json') {
       body.response_format = { type: 'json_object' };
     }
 
@@ -306,6 +307,15 @@ export class GroqProvider {
     let activeModel = modelName;
     let result = await this.sendCompletion(request, activeModel);
 
+    if (
+      !result.ok &&
+      result.status === 400 &&
+      request.responseMimeType === 'application/json' &&
+      !this.isModelAccessError(result.status, result.errMsg || '', result.errCode)
+    ) {
+      result = await this.sendCompletion(request, activeModel, true);
+    }
+
     if (!result.ok && this.isModelAccessError(result.status, result.errMsg || '', result.errCode)) {
       const available = await this.fetchAvailableModels();
       const candidate = available.chatModels.find((id) => id !== activeModel) || available.chatModels[0];
@@ -322,7 +332,10 @@ export class GroqProvider {
       throw new Error(`Groq request failed: ${result.errMsg}`);
     }
 
-    const text = result.data?.choices?.[0]?.message?.content || '';
+    const text = (result.data?.choices?.[0]?.message?.content || '').trim();
+    if (!text) {
+      throw new Error(`Groq model ${activeModel} returned an empty response.`);
+    }
     const tokensUsed = result.data?.usage?.total_tokens || 0;
 
     return {
